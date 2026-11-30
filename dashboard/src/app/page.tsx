@@ -5,6 +5,7 @@ import AuthGuard from "../components/AuthGuard";
 import ServerMetrics from "../components/ServerMetrics";
 import AiStatus from "../components/AiStatus";
 import MiningStatus from "../components/MiningStatus";
+import OllamaConsole from "../components/OllamaConsole";
 import { fetchLatestTelemetry, TelemetryData, getCloudRelayBaseUrl, setCloudRelayBaseUrl } from "../lib/api";
 import { clearSessionToken } from "../lib/crypto";
 import { Server, Terminal, RefreshCw, LogOut, Settings, ShieldCheck, Wifi } from "lucide-react";
@@ -131,6 +132,8 @@ export default function DashboardPage() {
             <AiStatus data={telemetry} />
             <MiningStatus data={telemetry} />
           </div>
+
+          <OllamaConsole />
 
           {/* Network & Management Panel */}
           <div className="bg-cardbg border border-bordercolor rounded-xl p-5 shadow-lg">
