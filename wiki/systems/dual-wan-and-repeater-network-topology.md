@@ -88,3 +88,46 @@ La disponibilidad de dos conexiones a Internet independientes y activas 24/7 baj
 ### Caso de Uso de Doble Monetización Residencial (Grass Network):
 Las redes de compartición de ancho de banda descentralizado (DePIN) recompensan nodos según su dirección IP pública única:
 * Colocar la laptop en la red de Megacable y el servidor en la de EniNetworks (o viceversa mediante dos interfaces de red) permite operar **dos nodos residenciales genuinos simultáneos**, duplicando la acumulación de recompensas de forma legítima sin incurrir en penalizaciones por duplicidad de IP.
+
+## 6. Acceso administrativo remoto durante viajes (propuesta pendiente)
+
+Consulta a Gemini Notebook del 2026-11-30: la opción preferida para administrar la infraestructura desde una red externa es una VPN privada tipo mesh/overlay (por ejemplo, Tailscale sobre WireGuard), instalada en AlmaLinux y en los dispositivos que viajarán. No se recomienda publicar SSH, Cockpit, RDP ni iLO mediante reenvío de puertos. Esta es una recomendación, no una configuración ya implementada.
+
+### Diseño propuesto y límites
+
+* **Servidor AlmaLinux:** mantenerlo conectado al repetidor y usarlo como nodo VPN de acceso a SSH y Cockpit. Restringir esos servicios al túnel o a la LAN de administración, usar una cuenta administrativa no-root, llaves SSH, MFA y reglas de acceso mínimas.
+* **iLO 100i:** identificar primero su dirección de gestión y confirmar conectividad desde la LAN. Solo anunciar o enrutar el destino de iLO mediante la VPN; evitar anunciar toda la red doméstica si no es necesario. Si el gateway VPN está instalado en AlmaLinux, iLO no será alcanzable remotamente cuando AlmaLinux esté apagado o bloqueado. Para conservar acceso fuera de banda en ese caso se requiere otro gateway VPN siempre encendido en la misma red, por ejemplo un router compatible o un nodo auxiliar.
+* **Laptop Windows 11:** si viaja con el usuario, puede ser cliente de la VPN para llegar al servidor. Si permanece en casa, Windows debe permanecer encendido, conectado y sin suspensión para aceptar administración remota; no depender de Wake-on-LAN hasta verificar soporte y funcionamiento a través de su enlace de red.
+* **Túnel administrado:** puede ser una alternativa de contingencia para un servicio concreto, pero no sustituye automáticamente la conectividad IP privada necesaria para iLO. No exponer paneles administrativos directamente en Internet.
+
+### Validaciones obligatorias antes del viaje
+
+1. Reemplazar la batería CMOS agotada y probar varios arranques en frío y reinicios con la laptop apagada; verificar que AlmaLinux arranque desde el disco local sin depender de PXE ejecutado en la laptop.
+2. Confirmar la IP, interfaz, firmware y capacidades/licencia reales de iLO 100i. No asumir que habrá consola remota gráfica o medios virtuales.
+3. Comprobar si Megacable o EniNetworks usan CGNAT o entregan IP pública y probar el failover real. La fuente consultada afirma CGNAT, mientras esta Wiki documenta un pool público para EniNetworks; la condición actual queda sin verificar. Una VPN de conexiones salientes puede funcionar aun detrás de CGNAT.
+4. Probar desde datos móviles: SSH, Cockpit sobre la VPN, RDP si la laptop queda en casa, ruta a iLO, reconexión después de reiniciar AlmaLinux y recuperación tras un cambio de WAN.
+5. Confirmar MFA, ACL de VPN, firewall de mínimo privilegio, copias de seguridad y un método de recuperación que no dependa únicamente de la laptop.
+
+La respuesta del Notebook no se aplicó literalmente: las afirmaciones sobre CGNAT, licencia de iLO, suspensión y rutas requieren verificación local. No se incorporan aquí credenciales ni valores de autenticación.
+
+### Dashboard actual y ampliación futura (análisis 2026-11-30)
+
+El dashboard Next.js usa `output: 'export'` y se publica como archivos estáticos en GitHub Pages. Actualmente consulta el último snapshot de telemetría, muestra estado del Xeon y presenta enlaces/indicadores de administración; no ejecuta acciones. El Cloud Relay solo implementa autenticación, salud, ingestión de telemetría y lectura de muestras. El daemon AlmaLinux envía telemetría saliente cada cinco segundos; no hay cola de comandos, agente de laptop ni canal de respuesta de instrucciones.
+
+Para administrar y enviar prompts a modelos locales, la evolución segura sería:
+
+1. Mantener el dashboard estático como interfaz, pero añadir al Cloud Relay una API de trabajos autenticada y una cola persistente con destino (`laptop` o `xeon`), vencimiento, estado, respuesta y auditoría. La cola actual de telemetría es volátil; no es una base apropiada para tareas remotas.
+2. Ejecutar un agente limitado en cada equipo (servicio `systemd` en AlmaLinux y tarea/servicio de Windows en la laptop). Cada agente debe iniciar automáticamente y solicitar trabajos por una conexión saliente HTTPS autenticada; no abrir puertos entrantes en los módems. El agente llama únicamente al Ollama/LiteLLM local del equipo correspondiente y devuelve resultado/estado al Relay.
+3. Separar usuario y dispositivos con credenciales distintas, permisos por nodo, MFA, expiración y rotación. Restringir CORS a los orígenes reales, usar almacenamiento duradero para trabajos y añadir límites de tamaño, frecuencia, reintentos y caducidad.
+4. Tratar un prompt como texto para inferencia, no como permiso para ejecutar shell o herramientas MCP. Para acciones operativas, usar una lista cerrada de operaciones, validación de parámetros, confirmación humana, registros de auditoría y un interruptor de revocación. No enviar secretos al modelo ni al Relay.
+5. Mostrar explícitamente “online/desactualizado” por equipo y estado de cada trabajo. El endpoint de telemetría actual puede devolver datos de ejemplo cuando aún no hay muestras; esos valores no deben habilitar ni aparentar control remoto.
+
+El acceso inmediato durante el viaje debería ser una VPN privada entre los dispositivos del usuario, la laptop y el servidor; usar SSH/Cockpit/RDP solo dentro de esa red. El acceso al dashboard no sustituye la VPN. La laptop debe permanecer encendida y sin suspensión si se quiere enviarle prompts desde fuera; su agente puede usar el stack local solo si Windows/WSL y los servicios de modelo siguen ejecutándose. Para instrucciones sensibles, evitar que el contenido transite o quede almacenado en un Relay SaaS y preferir una ruta privada directa.
+
+### Condiciones de disponibilidad con UPS
+
+El UPS debe alimentar también ONT/módem, router, repetidor y cualquier gateway VPN, no solo el Xeon. Conectar su interfaz de señalización al host y configurar apagado ordenado cuando la batería llegue a un umbral seguro; probar el tiempo real de autonomía. Verificar además el arranque automático del servidor al restablecerse la energía y reemplazar la batería CMOS agotada antes del viaje: un UPS no evita una caída larga ni corrige la pérdida de configuración de BIOS.
+
+### Observaciones de seguridad del código existente
+
+El flujo de login del frontend envía un SHA-256 determinista, que funciona como credencial reutilizable; el guard del navegador solo valida expiración y no es una frontera de autorización. El Relay verifica JWT en sus rutas protegidas, pero existen valores de autenticación por defecto en código, y el middleware CORS permite cualquier origen. Antes de añadir control remoto se deben eliminar esos valores por defecto, rotar credenciales reales, fijar secretos mediante configuración segura, endurecer autenticación y restringir orígenes. No copiar los valores actuales a esta Wiki ni a NotebookLM.

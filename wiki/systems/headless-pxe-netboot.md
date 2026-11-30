@@ -53,7 +53,7 @@ Para evitar que el cliente iPXE descargue cíclicamente su propio binario en ent
 - Aceptación automática de licencia (`eula --agreed`).
 - Particionamiento automático MBR/BIOS (`bootloader --location=mbr`, `clearpart --all --initlabel`, `autopart --type=plain`).
 - Red por DHCP en enlace activo (`network --bootproto=dhcp --device=link --activate --onboot=yes`).
-- Contraseña de root preconfigurada (`rootpw --plaintext nexusadmin2026!`).
+- Contraseña de root preconfigurada (`rootpw --plaintext [REDACTED]`).
 - SSH habilitado automáticamente (`services --enabled="sshd"`).
 - Reinicio automático al terminar (`reboot`).
 
@@ -156,4 +156,4 @@ Durante las sesiones de laboratorio y pruebas en vivo con el HP ProLiant ML150 G
 La arquitectura en dos fases (Vía B con `inst.stage2` oficial) resolvió de forma definitiva el límite de ramdisk de 228 MB en Legacy BIOS:
 1. **Fase de Instalación:** Anaconda completó el particionado de discos SAS de 15,000 RPM, descargó 1.4 GB de paquetes RPM base por Gigabit y configuró OpenSSH y NTP antes del reinicio.
 2. **Fase de Producción:** Con la opción predeterminada `local_sas` (`sanboot --no-describe --drive 0x80`) en `boot.ipxe`, el servidor arranca de forma autónoma desde el almacenamiento SAS local.
-3. **Acceso Operativo:** Puerto SSH 22 disponible en `192.168.137.50` con credencial `root` / `nexusadmin2026!`.
+3. **Acceso Operativo:** Puerto SSH 22 disponible en `192.168.137.50` con credencial `root` / `[REDACTED]`.

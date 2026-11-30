@@ -33,6 +33,7 @@ Bienvenido a la memoria central de **Xeon-Nexus-Sentinel**. Este índice es la r
 * [remote-admin-android-cloud-relay.md](file:///wiki/systems/remote-admin-android-cloud-relay.md) — Viabilidad del Cloud Relay como plano de control y acceso seguro desde Android con VPN, SSH/Cockpit y escritorio remoto.
 * [remote-admin-setup-scripts.md](file:///wiki/systems/remote-admin-setup-scripts.md) — Enrolamiento Tailscale de Android y setup de Tailscale/OpenSSH restringido para Windows 11 y AlmaLinux 9, con auditorías y pruebas desde Telcel.
 * [remote-prompt-dispatch.md](file:///wiki/systems/remote-prompt-dispatch.md) — Diseño seguro para enviar prompts de inferencia desde el dashboard a Ollama en nodos privados.
+* [remote-mcp-over-tailscale.md](file:///wiki/systems/remote-mcp-over-tailscale.md) — Diferencia entre MCP stdio y HTTP remoto, publicación privada con Tailscale Serve y configuración para VS Code Copilot.
 * [nextjs-dashboard.md](file:///wiki/systems/nextjs-dashboard.md) — Frontend estático exportado para GitHub Pages con panel interactivo y gráficos en tiempo real.
 * [headless-pxe-netboot.md](file:///wiki/systems/headless-pxe-netboot.md) — Servidor PXE/TFTP/HTTP autónomo y pipeline de despliegue desatendido para servidores sin monitor ni teclado.
 * [local-autonomous-agent-stack-vixl-litellm.md](file:///wiki/systems/local-autonomous-agent-stack-vixl-litellm.md) — Stack de agente autónomo local con Vixl IDE, LiteLLM Proxy, Ollama y servidores MCP.

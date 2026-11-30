@@ -4,7 +4,7 @@ title: "Stack de Agente Autónomo Local: Vixl, LiteLLM, Ollama y Servidores MCP"
 description: "Documentación técnica del stack agéntico local sin suscripciones: interfaz Vixl, proxy LiteLLM para bypass de thinking en Qwen3, servidor Ollama y herramientas MCP"
 tags: [vixl, litellm, ollama, qwen3-8b, mcp, autonomous-agent, local-ai, tool-calling]
 created: 2026-11-27
-updated: 2026-11-27
+updated: 2026-11-28
 ---
 
 # Stack de Agente Autónomo Local: Vixl, LiteLLM, Ollama y Servidores MCP
@@ -24,7 +24,7 @@ El objetivo del stack es transformar un modelo de lenguaje local (`qwen3:8b-8k` 
     ▼
 [ Vixl (Host MCP) ] ─── (Peticiones OpenAI-compatible en puerto 4000) ──► [ LiteLLM (Proxy) ]
     │                                                                           │
-    ├─► [ MCP: filesystem ]                                                     │ (Inyección de reasoning_effort: "none")
+    ├─► [ MCP: filesystem ]                                                     │ (Ollama think: false)
     ├─► [ MCP: web-search ]                                                     ▼
     ├─► [ MCP: memory ]                                                 [ Ollama (API /v1 en puerto 11434) ]
     └─► [ MCP: local-vision ] ◄── (Visión con qwen3-vl:8b-instruct) ──── [ qwen3:8b-agent (16K context) ]
@@ -54,6 +54,8 @@ PARAMETER num_ctx 16384
 SYSTEM /no_think
 ```
 *Comando de generación:* `ollama create qwen3:8b-agent -f Modelfile`
+
+`SYSTEM /no_think` es una instrucción de prompt, no un control fiable del modo thinking. Ollama informa para esta variante que `think` admite `false` y `true`, con `true` como valor predeterminado; para desactivarlo en una petición se debe enviar `think: false`.
 
 ---
 
@@ -88,7 +90,7 @@ Para prevenir conflictos de dependencias entre librerías (como el conflicto ent
 * **Instalación:** `pip install "litellm[proxy]"`
 
 ### 4.3. Configuración del Proxy (`config.yaml`)
-LiteLLM intercepta las peticiones de Vixl e inyecta la orden estricta de desactivar el razonamiento antes de despachar a Ollama:
+LiteLLM intercepta las peticiones de Vixl y pasa el control `think: false` que Ollama reconoce:
 
 ```yaml
 model_list:
@@ -97,19 +99,22 @@ model_list:
       model: openai/qwen3:8b-agent
       api_base: http://127.0.0.1:11434/v1
       api_key: "ollama"
-      reasoning_effort: "none" # Desactiva el modo thinking en Ollama
+      extra_body:
+        think: false
 
 litellm_settings:
   drop_params: true # Descarta parámetros de OpenAI no soportados por Ollama
 
 general_settings:
-  master_key: "sk-litellm-local-key-12345" # Clave de autorización local
+  master_key: "os.environ/LITELLM_MASTER_KEY" # Clave de autorización local
 ```
+
+`reasoning_effort: "none"` no debe usarse como sustituto de `think: false` para esta ruta local. `extra_body` introduce el campo Ollama en el cuerpo de `/v1/chat/completions`; en una respuesta textual simple se verificó contenido final sin un campo de razonamiento. En una prueba separada con `tool_calls`, Ollama todavía devolvió metadatos de razonamiento; no se debe asumir que `think: false` los elimina en todos los flujos agénticos.
 
 ### 4.4. Configuración en Vixl (`settings.json`)
 * **Proveedor Custom:** `providers.custom.litellm`
 * **Base URL:** `http://localhost:4000/v1`
-* **API Key:** `sk-litellm-local-key-12345`
+* **API Key:** `os.environ/LITELLM_MASTER_KEY`
 * **Model ID:** `qwen3-agent-no-think` (mapeado a roles de agente, orquestador y planificación).
 
 ---
@@ -203,6 +208,81 @@ Para un análisis detallado sobre el impacto de esta alucinación en entornos au
 
 1. **Ruta Real de Configuración de Vixl:** Vixl lee de forma primaria `C:\Users\lenin\.vix\` (sin 'l' final) para `providers.json`, mientras que las sesiones, LSPs y extensiones residen en `~/.vixl/`.
 2. **Mínimo de Contexto para Agentes:** Los modelos de 8K tokens no son viables para agentes con múltiples herramientas MCP. Se requiere un mínimo de **16,384 tokens** (`num_ctx 16384`) para dar espacio a los esquemas JSON de las funciones.
-3. **Gobierno del Razonamiento en Qwen3:** Los modelos de la familia Qwen3 requieren el parámetro `reasoning_effort: "none"` en peticiones de API o el comando de sistema `/no_think` en su Modelfile para operar como agentes de herramientas directas.
+3. **Gobierno del Razonamiento en Qwen3:** En Ollama, controlar el modo thinking con `think: false` en la petición API. Para el alias LiteLLM local se pasa mediante `extra_body`; `reasoning_effort: "none"` y `SYSTEM /no_think` no sustituyen ese control.
 4. **Utilidad de los Proxies de Protocolo:** LiteLLM permite corregir diferencias de especificación entre interfaces agénticas y motores locales sin alterar el código fuente de ninguna de las herramientas.
 5. **Verificación de Binarios en Windows:** Todo comando en `mcp.json` debe comprobarse previamente en la consola del sistema (`where.exe <comando>`) para garantizar que el runtime del host pueda invocarlo sin errores `ENOENT`.
+
+## 10. Integración de Groq GPT-OSS en LiteLLM y Vixl
+
+Cuando Vixl envía el historial de GPT-OSS a Groq, un mensaje previo del asistente puede incluir el campo interno `reasoning_content`. El endpoint de Groq no acepta ese campo de entrada. Si LiteLLM enruta el modelo mediante el adaptador genérico `openai/`, el campo puede llegar intacto al endpoint y producir un error 400 indicando que `messages[n].reasoning_content` no está soportado.
+
+Configurar GPT-OSS con el proveedor nativo de LiteLLM para Groq:
+
+```yaml
+- model_name: groq-gpt-oss-120b
+  litellm_params:
+    model: groq/openai/gpt-oss-120b
+    api_key: "os.environ/GROQ_API_KEY"
+```
+
+El adaptador nativo `groq/` normaliza los mensajes del asistente y elimina los campos internos de LiteLLM antes de reenviar el historial, manteniendo el soporte para herramientas. `drop_params: true` no sustituye esta transformación de mensajes. Guarda `GROQ_API_KEY` en el entorno del usuario de Windows, no como texto literal dentro de `config.yaml`, y reinicia LiteLLM tras cambiar la ruta del modelo.
+
+Para comprobar la llamada a un modelo sin permisos elevados, consulta el espacio disponible con PowerShell y `System.IO.DriveInfo`:
+
+```powershell
+$drive = [System.IO.DriveInfo]::new('C:\')
+[pscustomobject]@{
+    FreeGB = [math]::Round($drive.AvailableFreeSpace / 1GB, 2)
+    TotalGB = [math]::Round($drive.TotalSize / 1GB, 2)
+}
+```
+
+`fsutil volume diskfree C:` puede devolver `Access is denied` si la terminal no está elevada; ese permiso es independiente de la configuración de Groq y el proxy. Durante el diagnóstico del 27 de noviembre de 2026, C: tenía 21.74 GB libres de 952.52 GB.
+
+## 11. Límite TPM de Groq y fallback local
+
+El error `Request too large ... tokens per minute (TPM): Limit 8000, Requested 8110` procede del límite de cuota de Groq, no de PowerShell, del sandbox ni de la conexión de los servidores MCP. En modo agente, la llamada posterior a una herramienta vuelve a incluir el historial, las instrucciones, los esquemas de herramientas y el resultado recibido; repetir la misma solicitud puede volver a superar el mismo umbral. Mantener los cuatro MCP conectados no implica que el sandbox del sistema operativo esté disponible.
+
+Para evitar que un rechazo de Groq termine el turno, el proxy LiteLLM configura un fallback del alias remoto al modelo local de Ollama:
+
+```yaml
+litellm_settings:
+  fallbacks:
+    - groq-gpt-oss-120b: ["qwen3-agent-no-think"]
+```
+
+LiteLLM intenta `qwen3-agent-no-think` si falla `groq-gpt-oss-120b`; el fallback conserva el historial y las herramientas, pero ejecuta la inferencia en `qwen3:8b-agent` por Ollama local y su ventana configurada de 16K. La primera llamada puede tardar más mientras el modelo se carga en memoria. Si el proxy sigue devolviendo `No fallback was attempted`, comprobar que se reinició con este `config.yaml` y que la petición usa el alias `groq-gpt-oss-120b`.
+
+Validación del 28 de noviembre de 2026: LiteLLM 1.111.0 cargó la configuración; salud y catálogo respondieron HTTP 200; una prueba de fallback simulada llegó al destino alternativo. `/api/show` confirma que Qwen tiene thinking habilitado por defecto. Con el modelo cargado, `think: false` respondió sin razonamiento tanto directamente por Ollama como a través del alias LiteLLM. La primera llamada en frío superó el timeout de 10 segundos; no se ejecutó una prueba real de extremo a extremo ante un 429 de Groq.
+
+El fallback no evita que la petición inicial llegue al endpoint de Groq; para contenido confidencial, seleccionar directamente el alias local `qwen3-agent-no-think`. Un `SANDBOX_UNAVAILABLE` sigue siendo un problema independiente del permiso de ejecución de Vixl.
+
+## 12. Selección de la variante Qwen y estado de carga
+
+Para el agente local de Vixl, MCP y fallback de Groq, usar `qwen3:8b-agent` mediante el alias LiteLLM `qwen3-agent-no-think`. Esta variante está derivada del modelo local `qwen3:8b-8k` y se creó con contexto de 16,384 tokens, más apropiado para el prompt del agente y esquemas de herramientas. `qwen3:8b-8k` es la base de 8K y no es la opción recomendada para sesiones agénticas con varios MCP. Reservar `qwen3-vl:8b-instruct` para análisis de imágenes; no es el modelo general del agente y su carga simultánea con el 8B puede forzar intercambio de memoria en una GPU de 8 GB.
+
+El comando `ollama run qwen3:8b-agent` se conecta directamente a Ollama y no pasa por LiteLLM ni hereda `extra_body: {think: false}`. Por eso mostró el flujo de pensamiento: `/api/show` confirma que el valor predeterminado del modelo es `think: true`. Para Vixl, seleccionar `qwen3-agent-no-think`; para una llamada directa al API, enviar `think: false` como documenta [Ollama Thinking](https://docs.ollama.com/capabilities/thinking). Aun así, una prueba de llamada a herramienta devolvió un campo de razonamiento junto con el `tool_call`, por lo que este parámetro no debe tratarse como garantía de ausencia de ese metadato en el camino de herramientas.
+
+En la salida compartida, `ollama ps` mostró 16,384 de contexto y uso mixto CPU/GPU. Que una ejecución posterior muestre `ollama ps` vacío después de unos minutos es normal: indica que el modelo se descargó de memoria por inactividad, no que se eliminó. `ollama list` confirma los modelos instalados.
+
+## 13. Turno de Groq GPT-OSS sin respuesta ni ejecución de herramienta
+
+En el chat `New Agent` del 28 de noviembre, Vixl seleccionó `litellm::groq-gpt-oss-120b`. El registro local muestra un turno terminado normalmente (`finish=stop`, `reason=completed`) y una parte `reasoning`, pero ninguna parte de texto final ni evento `tool-run`. El uso registrado para la llamada principal fue 5,680 tokens de entrada y 532 de salida (374 de razonamiento y 158 de texto); no se registró un error HTTP 429. Por tanto, el fallback Groq→Qwen no se activó: LiteLLM solo aplica el fallback cuando la llamada primaria falla, no cuando el turno termina sin una acción utilizable.
+
+Una sesión anterior de auditoría usó el mismo alias Groq y sí generó eventos `tool-run`; además, una prueba sintética independiente produjo un `tool_call` de Groq a través de LiteLLM. Esto confirma que el proveedor y el ejecutor pueden funcionar, pero no identifica por sí solo si la respuesta de este turno omitió la llamada o si Vixl descartó parte del contenido. El uso indicó 158 tokens de texto, mientras que el mensaje guardado en Vixl solo contiene la parte de razonamiento; sin el cuerpo bruto de esa respuesta no se puede atribuir definitivamente la pérdida al modelo o al adaptador de Vixl.
+
+La corrección anterior del proveedor nativo `groq/` evita reenviar campos internos de razonamiento en el historial; no garantiza que cada turno emita una llamada a herramienta ni que Vixl renderice cualquier respuesta de GPT-OSS. La configuración `think: false` pertenece exclusivamente al alias Ollama y no afecta una conversación que en el selector use Groq. Después de este incidente, cambiar a `qwen3-agent-no-think` debe considerarse una prueba comparativa, no una solución confirmada: el mismo síntoma se reprodujo con ambos alias. `MCP 4/4` confirma conectividad MCP, no que se haya ejecutado PowerShell.
+
+## 14. Reproducción del turno sin respuesta con Qwen y estado del proxy
+
+El 28 de noviembre, alrededor de las 11:00, un chat nuevo seleccionó `litellm::qwen3-agent-no-think` y usó el mismo prompt de auditoría de 741 caracteres que el intento anterior con Groq. El registro de Vixl volvió a terminar normalmente, pero guardó solo una parte `reasoning` de 3,018 caracteres: no hay parte `text` ni evento `tool-run`. El uso de la llamada principal fue 5,680 tokens de entrada y 804 de salida (636 de razonamiento y 168 de texto); el total visible de Vixl incluye además la generación del título. No aparece un error del proveedor en el registro del turno.
+
+El fingerprint del prompt coincide con el de la ejecución Groq fallida y con el de un turno anterior que sí produjo eventos `tool-run` en Vixl. Esto descarta un cambio del texto como explicación suficiente. La repetición con dos proveedores y la discrepancia entre `text_tokens` registrados y la ausencia de una parte de texto en Vixl apuntan a investigar el manejo/persistencia de la respuesta en la ruta Vixl↔LiteLLM; no prueban qué componente descartó el contenido ni si se emitió un `tool_call`.
+
+Comprobaciones locales del mismo momento: el proceso LiteLLM seguía activo y escuchaba en el puerto 4000; `/health/liveliness` devolvió HTTP 200. Una consulta no autenticada a `/v1/models` devolvió HTTP 401, lo cual por sí solo no indica fallo del proxy. Ollama respondió HTTP 200 a `/api/version` (0.40.18) y `/api/ps` mostró `qwen3:8b-agent` cargado con contexto 16,384. No se encontraron archivos `*.log` en el directorio de configuración ni en las ubicaciones comunes consultadas; la configuración revisada tampoco declara logging a archivo o base de datos.
+
+No se pudo leer el buffer visual de la terminal de LiteLLM porque esta sesión de Copilot corre desatendida y Computer Use está deshabilitado. Para separar el parser de Vixl de la salida del modelo, el siguiente diagnóstico requiere revisar esa terminal alrededor de la llamada y registrar, sin prompts ni claves, el `finish_reason`, el conteo de `tool_calls` y cualquier error/correlation ID. No activar logging bruto de solicitudes/respuestas: podría exponer prompts, datos locales o credenciales.
+
+La evidencia, la matriz para distinguir fallos de proveedor/sandbox y la secuencia de diagnóstico están modularizadas en [Diagnóstico de turnos agénticos sin respuesta en Vixl](../concepts/vixl-agent-no-response-troubleshooting.md).
+
+La autenticación de la sincronización con Gemini Notebook depende del contexto Windows/WSL que inicia el MCP; ver [Autenticación y sincronización de Gemini Notebook](./gemini-notebook-authentication.md).

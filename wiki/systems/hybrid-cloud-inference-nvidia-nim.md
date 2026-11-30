@@ -102,7 +102,7 @@ litellm_settings:
   drop_params: true
 
 general_settings:
-  master_key: "sk-litellm-local-key-12345"
+  master_key: "os.environ/LITELLM_MASTER_KEY"
 ```
 
 ### 4.2. Registro en Vixl IDE (`providers.json`)
@@ -156,6 +156,6 @@ Para replicar y superar las capacidades del servidor MCP `ollama-local`, se impl
 ## 8. Política de Seguridad y Cero Secretos
 
 Siguiendo el estándar de DevSecOps del proyecto:
-* La clave real `NVIDIA_API_KEY=nvapi-...` reside exclusivamente en `.env` (ignorado por `.gitignore`) y en la configuración local de Antigravity IDE.
-* En el repositorio Git únicamente se rastrea `.env.example` con la plantilla pública `NVIDIA_API_KEY=nvapi-tu_clave_personal_de_nvidia_nim`.
+* La clave real `NVIDIA_API_KEY=[REDACTED]` reside exclusivamente en `.env` (ignorado por `.gitignore`) y en la configuración local de Antigravity IDE.
+* En el repositorio Git únicamente se rastrea `.env.example` con la plantilla pública `NVIDIA_API_KEY=[REDACTED]`.
 * Toda rotación o adición de proveedores en la nube debe cumplir con la validación de GitGuardian antes de ser enviada al control de versiones.

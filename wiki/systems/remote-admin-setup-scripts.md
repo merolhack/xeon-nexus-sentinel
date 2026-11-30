@@ -63,6 +63,12 @@ $log = Get-ChildItem "$env:LOCALAPPDATA\Xeon-Nexus-Sentinel\logs\remote-admin-wi
 Get-Content $log.FullName
 ```
 
+### Resultado CHECK-ONLY en Windows 11 (2026-11-30, 13:05)
+
+La ejecución desde PowerShell usando la ruta UNC de WSL terminó con `PASS=2`, `WARN=4`, `FAIL=0` y código de salida `0`. Se confirmaron Windows 11 Pro y privilegios de administrador. Las advertencias indican prerequisitos pendientes: no está instalado OpenSSH Server, Tailscale no fue detectado, no existe el servicio `sshd` y todavía no hay una conexión TCP local a `localhost:22`. El puerto cerrado es esperable antes de instalar y configurar SSH.
+
+CHECK-ONLY no modificó servicios ni firewall. Instala OpenSSH Server desde Características opcionales, instala e inicia sesión en Tailscale y vuelve a ejecutar CHECK-ONLY. Solo después de validar una cuenta local estándar con clave pública procede con `-Apply`. Esta auditoría no demuestra conectividad desde Android ni desde Telcel.
+
 Si la cuenta estándar necesita conectarse también desde la laptop u otro equipo de administración, incluye la IP de ese dispositivo en una política de firewall revisada; no amplíes el alcance a toda la red sin evaluar las ACL. Revisa además que no haya otras reglas de entrada que permitan TCP/22 de forma general.
 
 ## HP ProLiant con AlmaLinux 9
