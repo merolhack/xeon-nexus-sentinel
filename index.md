@@ -30,11 +30,15 @@ Bienvenido a la memoria central de **Xeon-Nexus-Sentinel**. Este índice es la r
 ### 1. Sistemas Operacionales (`wiki/systems/`)
 * [almalinux-daemon.md](file:///wiki/systems/almalinux-daemon.md) — Agente en Python para recolección de telemetría de hardware y estado de procesos.
 * [cloud-relay-api.md](file:///wiki/systems/cloud-relay-api.md) — Microservicio FastAPI para ingestión de telemetría y emisión de tokens de acceso en nubes gratuitas.
-* [remote-admin-setup-scripts.md](file:///wiki/systems/remote-admin-setup-scripts.md) — Scripts de auditoría y configuración de Tailscale/OpenSSH para Windows 11 y AlmaLinux 9.
+* [remote-admin-android-cloud-relay.md](file:///wiki/systems/remote-admin-android-cloud-relay.md) — Viabilidad del Cloud Relay como plano de control y acceso seguro desde Android con VPN, SSH/Cockpit y escritorio remoto.
+* [remote-admin-setup-scripts.md](file:///wiki/systems/remote-admin-setup-scripts.md) — Enrolamiento Tailscale de Android y setup de Tailscale/OpenSSH restringido para Windows 11 y AlmaLinux 9, con auditorías y pruebas desde Telcel.
+* [remote-prompt-dispatch.md](file:///wiki/systems/remote-prompt-dispatch.md) — Diseño seguro para enviar prompts de inferencia desde el dashboard a Ollama en nodos privados.
 * [nextjs-dashboard.md](file:///wiki/systems/nextjs-dashboard.md) — Frontend estático exportado para GitHub Pages con panel interactivo y gráficos en tiempo real.
 * [headless-pxe-netboot.md](file:///wiki/systems/headless-pxe-netboot.md) — Servidor PXE/TFTP/HTTP autónomo y pipeline de despliegue desatendido para servidores sin monitor ni teclado.
 * [local-autonomous-agent-stack-vixl-litellm.md](file:///wiki/systems/local-autonomous-agent-stack-vixl-litellm.md) — Stack de agente autónomo local con Vixl IDE, LiteLLM Proxy, Ollama y servidores MCP.
 * [hybrid-cloud-inference-nvidia-nim.md](file:///wiki/systems/hybrid-cloud-inference-nvidia-nim.md) — Topología de inferencia híbrida con NVIDIA NIM, Moonshot Kimi K3 Pro (1M contexto) y LiteLLM Proxy.
+* [github-copilot-byok-nvidia-groq.md](file:///wiki/systems/github-copilot-byok-nvidia-groq.md) — Diferencia entre el catálogo de Copilot y BYOK de VS Code para enrutar modelos NVIDIA NIM/Groq por LiteLLM; incluye resultados de validación local.
+* [gemini-notebook-authentication.md](file:///wiki/systems/gemini-notebook-authentication.md) — Autenticación del MCP de NotebookLM y diferencias entre ejecutar la sincronización en Windows y WSL.
 
 ### 2. Conceptos y Protocolos de Ingeniería (`wiki/concepts/`)
 * [cpu-inference-tuning.md](file:///wiki/concepts/cpu-inference-tuning.md) — Optimización de inferencia cuantizada (GGUF Q4_K_M) en arquitecturas Intel Xeon legadas sin AVX2.
@@ -48,6 +52,7 @@ Bienvenido a la memoria central de **Xeon-Nexus-Sentinel**. Este índice es la r
 * [headless-boot-diagnostics-and-telemetry.md](file:///wiki/concepts/headless-boot-diagnostics-and-telemetry.md) — Diagnóstico de arranque sin monitor, telemetría de capa física PHY (100M/1G) y automatización de inicio iPXE (sanboot).
 * [local-vlm-hallucinations-and-autonomous-harness-limits.md](file:///wiki/concepts/local-vlm-hallucinations-and-autonomous-harness-limits.md) — Límites de modelos VLM locales (8B), riesgos en harnesses autónomos y la paradoja de la verificación humana.
 * [dual-mcp-governance-ollama-and-nvidia.md](file:///wiki/concepts/dual-mcp-governance-ollama-and-nvidia.md) — Gobernanza dual de inferencia secundaria (Ollama Local vs NVIDIA NIM) y mandato de auto-indexación en Codebase Memory.
+* [vixl-agent-no-response-troubleshooting.md](file:///wiki/concepts/vixl-agent-no-response-troubleshooting.md) — Diagnóstico de turnos agénticos sin respuesta, tool calls ausentes y fallos de sandbox en Vixl.
 
 ### 3. Entidades de Hardware e Infraestructura (`wiki/entities/`)
 * [hp-server-node.md](file:///wiki/entities/hp-server-node.md) — Servidor empresarial HP ProLiant ML150 G6 en modo headless con AlmaLinux 9 Minimal.

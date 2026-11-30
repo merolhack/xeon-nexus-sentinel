@@ -4,7 +4,7 @@ title: "Nodo Físico: Servidor HP ProLiant ML150 G6"
 description: "Servidor empresarial torre de doble zócalo Xeon operando en modo headless con AlmaLinux 9 Minimal"
 tags: [servidor, hp-proliant, almalinux, headless, ilo, xeon, smart-array, ipxe]
 created: 2026-11-22
-updated: 2026-11-23
+updated: 2026-11-30
 ---
 
 # Nodo Físico: Servidor HP ProLiant ML150 G6 (`hp-server-node`)
@@ -20,7 +20,7 @@ updated: 2026-11-23
 ## 2. Puntos de Entrada y Control
 
 * **HP iLO 100i (BMC):** Puerto Ethernet dedicado o compartido. Permite control de energía (power-on/reboot forzado) e inspección de salud térmica.
-* **OpenSSH (Puerto 22):** Acceso administrativo seguro preconfigurado con usuario `root`, contraseña `nexusadmin2026!` y directiva `PermitRootLogin yes`.
+* **OpenSSH (Puerto 22):** Requiere endurecimiento antes de acceso remoto: cuenta no-root, autenticación por clave pública y `PermitRootLogin no`. No almacenar credenciales en esta ficha.
 * **Cockpit (Puerto 9090):** Panel web nativo para gestión de discos, red, paquetes y terminal web directa.
 * **Daemon Local (xeon-sentinel):** Servicio systemd que recopila telemetría y controla el gobernador de alternancia.
 
@@ -70,7 +70,7 @@ updated: 2026-11-23
   * Anaconda completó el particionado de los discos SAS 15K RPM (`/dev/sda`), instaló el cargador GRUB en el MBR, ejecutó la configuración `%post` de SSH y sincronizador `chronyd`, y ejecutó el reinicio autónomo hacia el disco SAS local.
 ## 5. Telemetría y Estado Operativo en Vivo de AlmaLinux 9 (Noviembre 2026)
 
-Tras el reinicio del servidor y la cesión de control al almacenamiento SAS local, la conexión SSH administrativa (`ssh root@192.168.137.50`) quedó plenamente operativa. La telemetría en vivo auditada por el agente reporta:
+Tras el reinicio del servidor y la cesión de control al almacenamiento SAS local, se reportó históricamente acceso SSH administrativo con root en la red local. Ese estado no cumple el requisito de acceso remoto seguro: antes de habilitarlo, configura una cuenta no-root con clave pública y deshabilita el login SSH de root. La telemetría auditada en esa sesión reportó:
 
 * **Sistema Operativo y Kernel:** `AlmaLinux release 9.9 (Chartreuse Bobcat)` con kernel Linux `5.14.0-741.27.1.el9_9.x86_64`.
 * **Procesador Físico:** Intel Xeon E5504 @ 2.00 GHz, 4 núcleos físicos (0-3), 1 zócalo poblado, SSE4.2, 4 MB L3 caché, nodo NUMA 0.
