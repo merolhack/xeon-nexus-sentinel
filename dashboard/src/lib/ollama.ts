@@ -1,14 +1,61 @@
-export interface OllamaModelsResponse {
+export interface OllamaOrchestrationInfo {
+  auto: boolean;
+  providers: {
+    ollama: string[];
+    groq: string[];
+    nvidia: string[];
+  };
+}
+
+export interface OllamaModelsCatalog {
   models: string[];
+  orchestration?: OllamaOrchestrationInfo;
+}
+
+export interface WslProject {
+  name: string;
+  has_git: boolean;
+  branch: string | null;
+}
+
+export interface WslProjectsResponse {
+  root_configured: boolean;
+  projects: WslProject[];
+}
+
+export interface OllamaNodeProfile {
+  id: string;
+  name: string;
+  endpoint: string;
+  token: string;
+}
+
+export type OllamaChatMode = "chat" | "propose_diff";
+
+export interface OllamaMetaInfo {
+  provider: string;
+  model: string;
+  reason?: string;
+  fallback_from?: string;
 }
 
 export type OllamaStreamEvent =
+  | { type: "meta"; provider: string; model: string; reason?: string; fallback_from?: string }
   | { type: "token"; content: string }
   | { type: "done" }
   | { type: "error"; detail: string };
 
+export interface StreamOllamaOptions {
+  project?: string;
+  files?: string[];
+  mode?: OllamaChatMode;
+  onMeta?: (meta: OllamaMetaInfo) => void;
+}
+
 const CONNECT_TIMEOUT_MS = 20000;
-const IDLE_TIMEOUT_MS = 30000;
+const IDLE_TIMEOUT_MS = 45000;
+const PROFILES_STORAGE_KEY = "xeon_ollama_profiles";
+const ACTIVE_PROFILE_STORAGE_KEY = "xeon_ollama_active_profile_id";
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value);
@@ -47,6 +94,99 @@ export function normalizeOllamaAgentUrl(value: string): string {
   return url.origin;
 }
 
+export function loadOllamaProfiles(): OllamaNodeProfile[] {
+  if (typeof window === "undefined") {
+    return [];
+  }
+  try {
+    const raw = window.localStorage.getItem(PROFILES_STORAGE_KEY);
+    if (!raw) {
+      return [];
+    }
+    const parsed = JSON.parse(raw) as unknown;
+    if (!Array.isArray(parsed)) {
+      return [];
+    }
+    return parsed.filter(
+      (item): item is OllamaNodeProfile =>
+        isRecord(item) &&
+        typeof item.id === "string" &&
+        typeof item.name === "string" &&
+        typeof item.endpoint === "string" &&
+        typeof item.token === "string" &&
+        item.endpoint.trim().length > 0 &&
+        item.token.trim().length > 0,
+    );
+  } catch {
+    return [];
+  }
+}
+
+function saveOllamaProfiles(profiles: OllamaNodeProfile[]): void {
+  if (typeof window !== "undefined") {
+    window.localStorage.setItem(PROFILES_STORAGE_KEY, JSON.stringify(profiles));
+  }
+}
+
+export function getActiveOllamaProfileId(): string {
+  if (typeof window === "undefined") {
+    return "";
+  }
+  return window.localStorage.getItem(ACTIVE_PROFILE_STORAGE_KEY) || "";
+}
+
+export function setActiveOllamaProfileId(profileId: string): void {
+  if (typeof window === "undefined") {
+    return;
+  }
+  if (profileId) {
+    window.localStorage.setItem(ACTIVE_PROFILE_STORAGE_KEY, profileId);
+  } else {
+    window.localStorage.removeItem(ACTIVE_PROFILE_STORAGE_KEY);
+  }
+}
+
+export function upsertOllamaProfile(input: {
+  id?: string;
+  name: string;
+  endpoint: string;
+  token: string;
+}): { profiles: OllamaNodeProfile[]; saved: OllamaNodeProfile } {
+  const normalizedEndpoint = normalizeOllamaAgentUrl(input.endpoint);
+  const cleanToken = requireToken(input.token);
+  const cleanName = input.name.trim() || new URL(normalizedEndpoint).hostname;
+  const existing = loadOllamaProfiles();
+
+  const targetId =
+    input.id ||
+    existing.find((p) => p.endpoint === normalizedEndpoint)?.id ||
+    `node-${Date.now()}`;
+
+  const saved: OllamaNodeProfile = {
+    id: targetId,
+    name: cleanName,
+    endpoint: normalizedEndpoint,
+    token: cleanToken,
+  };
+
+  const next = existing.some((p) => p.id === targetId)
+    ? existing.map((p) => (p.id === targetId ? saved : p))
+    : [...existing, saved];
+
+  saveOllamaProfiles(next);
+  setActiveOllamaProfileId(saved.id);
+  return { profiles: next, saved };
+}
+
+export function deleteOllamaProfile(profileId: string): OllamaNodeProfile[] {
+  const next = loadOllamaProfiles().filter((p) => p.id !== profileId);
+  saveOllamaProfiles(next);
+  if (getActiveOllamaProfileId() === profileId) {
+    setActiveOllamaProfileId(next[0]?.id || "");
+  }
+  return next;
+}
+
 async function readJson(response: Response): Promise<unknown> {
   try {
     return (await response.json()) as unknown;
@@ -73,17 +213,18 @@ function requireToken(token: string): string {
   return normalized;
 }
 
-export async function fetchOllamaModels(
+async function fetchAgentJson(
   endpoint: string,
   token: string,
-): Promise<string[]> {
+  path: string,
+): Promise<unknown> {
   const baseUrl = normalizeOllamaAgentUrl(endpoint);
   const controller = new AbortController();
   const timeout = setTimeout(() => controller.abort(), CONNECT_TIMEOUT_MS);
   let response: Response;
 
   try {
-    response = await fetch(`${baseUrl}/api/models`, {
+    response = await fetch(`${baseUrl}${path}`, {
       headers: { Authorization: `Bearer ${requireToken(token)}` },
       signal: controller.signal,
     });
@@ -105,6 +246,14 @@ export async function fetchOllamaModels(
   if (!response.ok) {
     throw responseError(payload, response.status);
   }
+  return payload;
+}
+
+export async function fetchOllamaCatalog(
+  endpoint: string,
+  token: string,
+): Promise<OllamaModelsCatalog> {
+  const payload = await fetchAgentJson(endpoint, token, "/api/models");
   if (!isRecord(payload) || !Array.isArray(payload.models)) {
     throw new Error("El agente devolvió una lista de modelos inválida.");
   }
@@ -112,7 +261,74 @@ export async function fetchOllamaModels(
   const models = payload.models.filter(
     (model): model is string => typeof model === "string",
   );
-  return models;
+
+  let orchestration: OllamaOrchestrationInfo | undefined;
+  if (isRecord(payload.orchestration) && isRecord(payload.orchestration.providers)) {
+    const p = payload.orchestration.providers;
+    const toStringList = (val: unknown): string[] =>
+      Array.isArray(val) ? val.filter((x): x is string => typeof x === "string") : [];
+    orchestration = {
+      auto: Boolean(payload.orchestration.auto),
+      providers: {
+        ollama: toStringList(p.ollama),
+        groq: toStringList(p.groq),
+        nvidia: toStringList(p.nvidia),
+      },
+    };
+  }
+
+  return { models, orchestration };
+}
+
+export async function fetchOllamaModels(
+  endpoint: string,
+  token: string,
+): Promise<string[]> {
+  const catalog = await fetchOllamaCatalog(endpoint, token);
+  return catalog.models;
+}
+
+export async function fetchWslProjects(
+  endpoint: string,
+  token: string,
+): Promise<WslProjectsResponse> {
+  const payload = await fetchAgentJson(endpoint, token, "/api/projects");
+  if (!isRecord(payload) || !Array.isArray(payload.projects)) {
+    return { root_configured: false, projects: [] };
+  }
+
+  const projects = payload.projects
+    .filter(
+      (item): item is Record<string, unknown> =>
+        isRecord(item) && typeof item.name === "string",
+    )
+    .map((item) => ({
+      name: item.name as string,
+      has_git: Boolean(item.has_git),
+      branch: typeof item.branch === "string" ? item.branch : null,
+    }));
+
+  return {
+    root_configured: Boolean(payload.root_configured),
+    projects,
+  };
+}
+
+export async function fetchWslProjectFiles(
+  endpoint: string,
+  token: string,
+  project: string,
+): Promise<string[]> {
+  const encoded = encodeURIComponent(project);
+  const payload = await fetchAgentJson(
+    endpoint,
+    token,
+    `/api/projects/${encoded}/files`,
+  );
+  if (!isRecord(payload) || !Array.isArray(payload.files)) {
+    return [];
+  }
+  return payload.files.filter((item): item is string => typeof item === "string");
 }
 
 function parseEventFrame(frame: string): OllamaStreamEvent | null {
@@ -135,6 +351,20 @@ function parseEventFrame(frame: string): OllamaStreamEvent | null {
 
   if (!isRecord(payload) || typeof payload.type !== "string") {
     throw new Error("El agente envió un evento inválido.");
+  }
+  if (
+    payload.type === "meta" &&
+    typeof payload.provider === "string" &&
+    typeof payload.model === "string"
+  ) {
+    return {
+      type: "meta",
+      provider: payload.provider,
+      model: payload.model,
+      reason: typeof payload.reason === "string" ? payload.reason : undefined,
+      fallback_from:
+        typeof payload.fallback_from === "string" ? payload.fallback_from : undefined,
+    };
   }
   if (payload.type === "token" && typeof payload.content === "string") {
     return { type: "token", content: payload.content };
@@ -159,7 +389,7 @@ async function readWithIdleTimeout(
       new Promise<ReadableStreamReadResult<Uint8Array>>((_, reject) => {
         timeout = setTimeout(() => {
           controller.abort();
-          reject(new Error("Ollama no envió datos durante 30 segundos."));
+          reject(new Error("El modelo no envió datos durante 45 segundos."));
         }, IDLE_TIMEOUT_MS);
       }),
     ]);
@@ -176,6 +406,7 @@ export async function streamOllamaPrompt(
   model: string,
   prompt: string,
   onToken: (token: string) => void,
+  options?: StreamOllamaOptions,
 ): Promise<void> {
   const baseUrl = normalizeOllamaAgentUrl(endpoint);
   const controller = new AbortController();
@@ -185,6 +416,18 @@ export async function streamOllamaPrompt(
   );
   let response: Response;
 
+  const requestBody: Record<string, unknown> = {
+    model,
+    prompt,
+    mode: options?.mode || "chat",
+  };
+  if (options?.project) {
+    requestBody.project = options.project;
+    if (options.files && options.files.length > 0) {
+      requestBody.files = options.files;
+    }
+  }
+
   try {
     response = await fetch(`${baseUrl}/api/chat`, {
       method: "POST",
@@ -193,7 +436,7 @@ export async function streamOllamaPrompt(
         "Content-Type": "application/json",
         Accept: "text/event-stream",
       },
-      body: JSON.stringify({ model, prompt }),
+      body: JSON.stringify(requestBody),
       signal: controller.signal,
     });
   } catch (error) {
@@ -227,7 +470,14 @@ export async function streamOllamaPrompt(
     if (!event) {
       return;
     }
-    if (event.type === "token") {
+    if (event.type === "meta") {
+      options?.onMeta?.({
+        provider: event.provider,
+        model: event.model,
+        reason: event.reason,
+        fallback_from: event.fallback_from,
+      });
+    } else if (event.type === "token") {
       onToken(event.content);
     } else if (event.type === "error") {
       throw new Error(event.detail);
