@@ -7,8 +7,8 @@ export type OllamaStreamEvent =
   | { type: "done" }
   | { type: "error"; detail: string };
 
-const CONNECT_TIMEOUT_MS = 5000;
-const IDLE_TIMEOUT_MS = 10000;
+const CONNECT_TIMEOUT_MS = 20000;
+const IDLE_TIMEOUT_MS = 30000;
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value);
@@ -89,7 +89,7 @@ export async function fetchOllamaModels(
     });
   } catch (error) {
     if (controller.signal.aborted) {
-      throw new Error("El agente no respondió en 5 segundos.");
+      throw new Error("El agente no respondió en 20 segundos.");
     }
     if (error instanceof TypeError) {
       throw new Error(
@@ -159,7 +159,7 @@ async function readWithIdleTimeout(
       new Promise<ReadableStreamReadResult<Uint8Array>>((_, reject) => {
         timeout = setTimeout(() => {
           controller.abort();
-          reject(new Error("Ollama no envió datos durante 10 segundos."));
+          reject(new Error("Ollama no envió datos durante 30 segundos."));
         }, IDLE_TIMEOUT_MS);
       }),
     ]);
@@ -198,7 +198,7 @@ export async function streamOllamaPrompt(
     });
   } catch (error) {
     if (controller.signal.aborted) {
-      throw new Error("El agente no respondió en 5 segundos.");
+      throw new Error("El agente no respondió en 20 segundos.");
     }
     if (error instanceof TypeError) {
       throw new Error(
