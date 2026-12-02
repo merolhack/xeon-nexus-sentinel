@@ -4,7 +4,7 @@ title: "Nodo Físico: Servidor HP ProLiant ML150 G6"
 description: "Servidor empresarial torre de doble zócalo Xeon operando en modo headless con AlmaLinux 9 Minimal"
 tags: [servidor, hp-proliant, almalinux, headless, ilo, xeon, smart-array, ipxe]
 created: 2026-11-22
-updated: 2026-11-30
+updated: 2026-12-02
 ---
 
 # Nodo Físico: Servidor HP ProLiant ML150 G6 (`hp-server-node`)
@@ -89,3 +89,18 @@ Tras el reinicio del servidor y la cesión de control al almacenamiento SAS loca
   * La hora del RTC y del reloj del sistema ha quedado corregida automáticamente, neutralizando el desfase de fábrica de 2011.
 * **Hoja de Ruta de Expansión y Cargas de Trabajo:** Véase [hardware-upgrades-and-crypto-orchestration.md](../concepts/hardware-upgrades-and-crypto-orchestration.md) para detalles sobre actualización a doble socket Xeon 5600, disipador HP `513944-001`, memorias RDIMM, viabilidad de GPU 75W, compilación de `llama.cpp` (SSE4.2) y orquestación DeNet Storage / Cripto.
 * **Topología de Red y Autonomía 24/7:** Véase [dual-wan-and-repeater-network-topology.md](../systems/dual-wan-and-repeater-network-topology.md) para detalles del desacoplamiento de la laptop mediante repetidor AC1200, IP aliasing y estrategia multi-proveedor (Megacable Fibra + EniNetworks WISP).
+
+## 6. Estado de enrolamiento (2026-12-02) — BLOQUEADO
+
+- **Estado:** `BLOCKED_PENDING_HARDWARE` (P3.1 pospuesto por servidor apagado).
+- **Evidencia de verificación (Windows/WSL):**
+  - `tailscale status`: solo `freelance-work` (Windows) y `moto-g17-power` (Android, offline).
+  - Pruebas SSH (`timeout 2s`): `192.168.137.50:22` → `SSH UNREACHABLE`; `xeon-sentinel.local:22` → `SSH UNREACHABLE`.
+  - Interfaces Windows: `Ethernet` (`192.168.137.1/24`) `Disconnected (0 bps)`; `Ethernet 2` `Up (1 Gbps)` con APIPA `169.254.210.84/16`; `Wi-Fi` (`192.168.1.8/24`) sin MAC `44-1e-a1-6e-d2-e4` en ARP.
+  - Sin host SSH configurado en `~/.ssh/config` (ni en Windows ni en WSL).
+- **Checklist de reactivación:**
+  - ProLiant encendido y con enlace L2 verificable.
+  - IP LAN actual y subred.
+  - Usuario SSH y método de autenticación.
+  - Decisión sobre `Ethernet 2` (DHCP vs estática).
+  - Autorización explícita para revisar `firewalld` (solo revisar).

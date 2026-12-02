@@ -366,3 +366,9 @@ Registro cronológico acumulativo (append-only) de decisiones de diseño, tareas
    - **Causa raíz:** `MCP_SOURCE_MUTATION_TIMEOUT_MS` estaba fijado en `10_000 ms`, insuficiente para que `add_source` indexe el compendio de `342,266` caracteres en NotebookLM.
    - **Solución:** Ampliado `MCP_SOURCE_MUTATION_TIMEOUT_MS` a `120_000 ms`, añadido `MCP_LIST_SOURCES_TIMEOUT_MS = 30_000` e incluido el nombre de la herramienta MCP en el mensaje de timeout.
    - **Validación:** `node.exe scripts/sync-wiki-to-notebook.mjs --if-changed` finalizó con código `0`, subiendo `XEON-NEXUS-SENTINEL-LLM-WIKI-MASTER.md` y retirando las 3 capturas maestras anteriores.
+
+82. **Ejecución de P3.2, P3.3 y P3.4 (2026-12-02):**
+   - **P3.1 BLOQUEADA (2026-12-02):** `BLOCKED_PENDING_HARDWARE` — servidor apagado (`192.168.137.50:22` y `xeon-sentinel.local:22` `SSH UNREACHABLE`, `Ethernet` `Disconnected`, `Ethernet 2` APIPA `169.254.210.84/16`); estado y checklist documentados en `wiki/entities/hp-server-node.md`.
+   - **P3.2 (Backend + Dashboard):** Añadida categoría `navegacion` en `ChatRequest.task_category` (`ollama-agent/app/main.py`) y en `plan_execution_candidates` (`ollama-agent/app/providers.py`, 1 línea para que `auto:orchestrate` la enrute sin romper el límite de 1 salto ante `429/529`), campos `stack` y `has_line_range` en `ollama-agent/app/telemetry.py`, endpoint `GET /api/telemetry/summary` (`20/20` tests OK), y selectores `task_category`, `stack`, rango `#L<inicio>-L<fin>` y badge de cuota (`<= 20%`) en `dashboard/src/lib/ollama.ts` y `dashboard/src/components/OllamaConsole.tsx` (`npm run build` OK).
+   - **P3.3 (Auditoría semanal):** Creado `scripts/audit-telemetry.py` (stdlib puro, solo lectura) y generado `wiki/synthesis/weekly-telemetry-audit-2026-w49.md` (`51` llamadas, `11.76%` fallback, `0` truncamientos).
+   - **P3.4 (CI):** Creado `.github/workflows/ollama-agent-ci.yml` con filtro `paths`, cache `pip`, `unittest discover` y `scan-secrets.sh repo`.
