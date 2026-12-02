@@ -136,7 +136,8 @@ Una auditoría local exitosa solo comprueba configuración y escucha local; no d
 
 ### Revalidación local del 2026-11-30
 
-- Windows 11 Pro: CHECK-ONLY terminó con PASS=1, WARN=4, FAIL=0. Tailscale y el servicio `sshd` no estaban disponibles; consultar la característica opcional OpenSSH requirió elevación. No se aplicaron cambios.
+- Windows 11 Pro (13:05): CHECK-ONLY terminó con PASS=1, WARN=4, FAIL=0. Tailscale y el servicio `sshd` no estaban disponibles; consultar la característica opcional OpenSSH requirió elevación. No se aplicaron cambios.
+- Windows 11 Pro (14:57, tras instalar y conectar Tailscale): Se verificó en vivo el servicio `Tailscale` (`Running`), el binario `C:\Program Files\Tailscale\tailscale.exe` y el estado `BackendState=Running` (`SelfOnline=True`), detectando al nodo `android` en línea dentro de la misma tailnet (`Online=True`). El servicio `sshd` sigue sin instalarse (`NotInstalled`) y el HP ProLiant (AlmaLinux 9) aún no aparece enrolado en la tailnet. Se omiten correos, nodekeys e IPs privadas Tailscale.
 - Ubuntu 20.04 en WSL: `bash -n` pasó y CHECK-ONLY terminó con PASS=0, WARN=7, FAIL=0 porque el sistema no es AlmaLinux 9 y no tiene los servicios/firewall esperados. Esto valida sintaxis y ejecución en WSL, no el HP.
 - HP ProLiant AlmaLinux 9: no se ejecutó el script en el servidor físico en esta revalidación.
 

@@ -1,9 +1,9 @@
 # XEON-NEXUS-SENTINEL-LLM-WIKI-MASTER.md — Compendio Maestro de Conocimiento Xeon-Nexus-Sentinel
 - **Notebook URL:** https://notebook.google.com/notebook/1bd607be-628c-4228-a1f5-5b4f5dd59093
 - **Arquitectura:** Google OKF v0.2 + Karpathy 3-Layer LLM Wiki (`raw/`, `wiki/`, `SPEC.md`)
-- **Archivos Compilados:** 31
-- **SHA-256:** `dde70480b4cbb17849da5566df14d6ee10d88a496872e4abf009b1a97736a33e`
-- **Fecha de Compilación:** 2026-11-28T01:07:01.826Z
+- **Archivos Compilados:** 43
+- **SHA-256:** `c81e58cc2e6e81106716d29db6e6ccf7089b9585034fd0e1235eabc35173f726`
+- **Fecha de Compilación:** 2026-12-02T13:49:07.143Z
 
 
 ================================================================================
@@ -71,6 +71,7 @@ Este documento establece las **reglas estrictas y de cumplimiento obligatorio** 
 | `raw/` | Documentación inmutable de especificaciones y límites | Fichas técnicas de hardware y cuotas Cloud |
 | `server/` | Daemon de telemetría y scripts de gobernanza para AlmaLinux 9 | Python 3, Systemd, NUMA, XMRig HTTP API, Ollama |
 | `cloud-relay/` | Microservicio REST público para nubes SaaS gratuitas | Python 3.12, FastAPI, Uvicorn, JWT, Docker |
+| `ollama-agent/` | Agente local de inferencia, accesible solo por Tailscale Serve | Python, FastAPI, autenticación por nodo, allowlist Ollama, SSE |
 | `dashboard/` | Frontend estático publicado en GitHub Pages | Next.js 14+ (SSG), Tailwind CSS, TypeScript, Web Crypto |
 | `scripts/` | Automatizaciones de mantenimiento, limpieza y sincronización | Node.js ESM, Bash, MCP Stdio Client |
 
@@ -200,10 +201,17 @@ Bienvenido a la memoria central de **Xeon-Nexus-Sentinel**. Este índice es la r
 ### 1. Sistemas Operacionales (`wiki/systems/`)
 * [almalinux-daemon.md](file:///wiki/systems/almalinux-daemon.md) — Agente en Python para recolección de telemetría de hardware y estado de procesos.
 * [cloud-relay-api.md](file:///wiki/systems/cloud-relay-api.md) — Microservicio FastAPI para ingestión de telemetría y emisión de tokens de acceso en nubes gratuitas.
+* [remote-admin-android-cloud-relay.md](file:///wiki/systems/remote-admin-android-cloud-relay.md) — Viabilidad del Cloud Relay como plano de control y acceso seguro desde Android con VPN, SSH/Cockpit y escritorio remoto.
+* [remote-admin-setup-scripts.md](file:///wiki/systems/remote-admin-setup-scripts.md) — Enrolamiento Tailscale de Android y setup de Tailscale/OpenSSH restringido para Windows 11 y AlmaLinux 9, con auditorías y pruebas desde Telcel.
+* [remote-prompt-dispatch.md](file:///wiki/systems/remote-prompt-dispatch.md) — Diseño e implementación del envío autenticado de prompts, orquestación híbrida (Ollama/Groq/NVIDIA) y lectura controlada de proyectos WSL por Tailscale.
+* [remote-workspace-jobs-and-docker-testing.md](file:///wiki/systems/remote-workspace-jobs-and-docker-testing.md) — Análisis de ejecución remota en Fase 2, estado de Docker Desktop en Windows 11/WSL2 y diseño de Jobs asíncronos con allowlist para pruebas.
+* [remote-mcp-over-tailscale.md](file:///wiki/systems/remote-mcp-over-tailscale.md) — Diferencia entre MCP stdio y HTTP remoto, publicación privada con Tailscale Serve y configuración para VS Code Copilot.
 * [nextjs-dashboard.md](file:///wiki/systems/nextjs-dashboard.md) — Frontend estático exportado para GitHub Pages con panel interactivo y gráficos en tiempo real.
 * [headless-pxe-netboot.md](file:///wiki/systems/headless-pxe-netboot.md) — Servidor PXE/TFTP/HTTP autónomo y pipeline de despliegue desatendido para servidores sin monitor ni teclado.
 * [local-autonomous-agent-stack-vixl-litellm.md](file:///wiki/systems/local-autonomous-agent-stack-vixl-litellm.md) — Stack de agente autónomo local con Vixl IDE, LiteLLM Proxy, Ollama y servidores MCP.
 * [hybrid-cloud-inference-nvidia-nim.md](file:///wiki/systems/hybrid-cloud-inference-nvidia-nim.md) — Topología de inferencia híbrida con NVIDIA NIM, Moonshot Kimi K3 Pro (1M contexto) y LiteLLM Proxy.
+* [github-copilot-byok-nvidia-groq.md](file:///wiki/systems/github-copilot-byok-nvidia-groq.md) — Diferencia entre el catálogo de Copilot y BYOK de VS Code para enrutar modelos NVIDIA NIM/Groq por LiteLLM; incluye resultados de validación local.
+* [gemini-notebook-authentication.md](file:///wiki/systems/gemini-notebook-authentication.md) — Autenticación del MCP de NotebookLM y diferencias entre ejecutar la sincronización en Windows y WSL.
 
 ### 2. Conceptos y Protocolos de Ingeniería (`wiki/concepts/`)
 * [cpu-inference-tuning.md](file:///wiki/concepts/cpu-inference-tuning.md) — Optimización de inferencia cuantizada (GGUF Q4_K_M) en arquitecturas Intel Xeon legadas sin AVX2.
@@ -217,6 +225,12 @@ Bienvenido a la memoria central de **Xeon-Nexus-Sentinel**. Este índice es la r
 * [headless-boot-diagnostics-and-telemetry.md](file:///wiki/concepts/headless-boot-diagnostics-and-telemetry.md) — Diagnóstico de arranque sin monitor, telemetría de capa física PHY (100M/1G) y automatización de inicio iPXE (sanboot).
 * [local-vlm-hallucinations-and-autonomous-harness-limits.md](file:///wiki/concepts/local-vlm-hallucinations-and-autonomous-harness-limits.md) — Límites de modelos VLM locales (8B), riesgos en harnesses autónomos y la paradoja de la verificación humana.
 * [dual-mcp-governance-ollama-and-nvidia.md](file:///wiki/concepts/dual-mcp-governance-ollama-and-nvidia.md) — Gobernanza dual de inferencia secundaria (Ollama Local vs NVIDIA NIM) y mandato de auto-indexación en Codebase Memory.
+* [vixl-agent-no-response-troubleshooting.md](file:///wiki/concepts/vixl-agent-no-response-troubleshooting.md) — Diagnóstico de turnos agénticos sin respuesta, tool calls ausentes y fallos de sandbox en Vixl.
+* [token-orchestration-and-budget.md](file:///wiki/concepts/token-orchestration-and-budget.md) — Matriz de asignación por categoría, bloques de contexto por stack, telemetría JSONL (alerta 20%) y extracción granular `#L<inicio>-L<fin>`.
+
+### 2.1. Guías y Síntesis (`wiki/guides/`, `wiki/synthesis/`)
+* [wiki/guides/README.md](file:///wiki/guides/README.md) — Índice de guías operativas paso a paso.
+* [wiki/synthesis/README.md](file:///wiki/synthesis/README.md) — Índice de síntesis transversales del ecosistema.
 
 ### 3. Entidades de Hardware e Infraestructura (`wiki/entities/`)
 * [hp-server-node.md](file:///wiki/entities/hp-server-node.md) — Servidor empresarial HP ProLiant ML150 G6 en modo headless con AlmaLinux 9 Minimal.
@@ -241,36 +255,1948 @@ Bienvenido a la memoria central de **Xeon-Nexus-Sentinel**. Este índice es la r
 
 
 ================================================================================
-# FILE: wiki/concepts/cpu-inference-tuning.md
+# FILE: wiki/entities/hp-server-node.md
 ================================================================================
 
 ---
-type: concept
-title: "Afinamiento de Inferencia de IA en CPU Xeon Legada"
-description: "Estrategias de cuantización y compilación para inferencia de LLM en procesadores Intel Xeon sin soporte AVX2"
-tags: [ia, llm, llama-cpp, cuantizacion, sse4-2, xeon, cpu]
+type: entity
+title: "Nodo Físico: Servidor HP ProLiant ML150 G6"
+description: "Servidor empresarial torre de doble zócalo Xeon operando en modo headless con AlmaLinux 9 Minimal"
+tags: [servidor, hp-proliant, almalinux, headless, ilo, xeon, smart-array, ipxe]
+created: 2026-11-22
+updated: 2026-11-30
+---
+
+# Nodo Físico: Servidor HP ProLiant ML150 G6 (`hp-server-node`)
+
+## 1. Identificación y Rol
+
+* **Hostname Local:** `xeon-sentinel.local` o IP estática en red interna.
+* **Sistema Operativo Destino:** AlmaLinux 9.x Minimal (x86_64, sin interfaz gráfica). Instalación desatendida completada en arreglo RAID Smart Array P410 (`/dev/sda`).
+* **Sistema Operativo Preexistente (Erradicado):** Windows Server 2008 R2 Enterprise (sobrescrito y particionado por Kickstart).
+* **Modo Operativo:** Headless continuo (sin teclado ni monitor conectados en producción).
+* **Propósito:** Nodo de cómputo en segundo plano para minería RandomX de baja prioridad, ejecución cuantizada de modelos ligeros con `llama.cpp` y recolección de métricas.
+
+## 2. Puntos de Entrada y Control
+
+* **HP iLO 100i (BMC):** Puerto Ethernet dedicado o compartido. Permite control de energía (power-on/reboot forzado) e inspección de salud térmica.
+* **OpenSSH (Puerto 22):** Requiere endurecimiento antes de acceso remoto: cuenta no-root, autenticación por clave pública y `PermitRootLogin no`. No almacenar credenciales en esta ficha.
+* **Cockpit (Puerto 9090):** Panel web nativo para gestión de discos, red, paquetes y terminal web directa.
+* **Daemon Local (xeon-sentinel):** Servicio systemd que recopila telemetría y controla el gobernador de alternancia.
+
+## 3. Especificaciones de Hardware Verificadas en Laboratorio
+
+* **Procesadores:** Dual Intel Xeon LGA1366 (Nehalem, 4 núcleos por zócalo, SSE4.2, triple canal de memoria DDR3 ECC).
+* **Memoria RAM Verificada y Población de Slots:**
+  * **Configuración Actual Operativa:** 8192 MB (8 GB) limpios en DDR3-1333 Registered ECC.
+  * **Módulos Instalados:** 2 × Micron 4 GB `PC3-10600R` (`MT36JBZS51272PY-1G4D1`) en zócalos primarios blancos `DIMM 2A` y `DIMM 4B` de CPU1.
+  * **Gobernanza de Memoria y Coexistencia:** Prohibición absoluta de mezcla entre módulos RDIMM y UDIMM (`PC3-10600E`). Los módulos preexistentes heredados (2x Nanya 4GB + 1x Samsung 2GB UDIMM) fueron desacoplados para garantizar la estabilidad eléctrica. (Véase detalle en [server-memory-and-bios-governance.md](../concepts/server-memory-and-bios-governance.md)).
+* **Controlador de Almacenamiento:** HP Smart Array P410 con caché SAS/SATA y arreglo RAID activo.
+* **Unidades de Disco Físicas (Identificadas en Bahías Hot-Plug):**
+  * **Bahía 1:** 450 GB SAS 6G Dual-Port 15,000 RPM (HP Spare: `517352-001`).
+  * **Bahía 2:** 450 GB SAS 6G Dual-Port 15,000 RPM (HP Spare: `517352-001`).
+  * **Bahía 3:** Vacía.
+  * **Bahía 4:** Bandeja ciega de relleno (Drive Blank Filler).
+* **Puertos y Panel Frontal:**
+  * 2 puertos frontales USB 2.0 (compatibles con teclado/mouse USB).
+  * LEDs de estado: LED de encendido (Verde continuo), LED de salud del chasis (Verde continuo, confirmando salud operativa 100%), LED de actividad de red.
+  * Botón de encendido frontal (Power/Standby con apagado forzado de 5 segundos).
+* **Puertos de Red (NIC):** Dos puertos Gigabit integrados HP NC107i (Broadcom BCM5723):
+  * **Puerto 1 / Mgmt (inferior):** Puerto Ethernet primario para PXE Netboot, enlace Gigabit con la laptop (192.168.137.1) y gestión.
+  * **Puerto 2 (superior):** Puerto Ethernet secundario.
+* **Video y Pantalla:** Chip gráfico Matrox G200 integrado con salida VGA trasera estándar.
+* **Unidad Óptica:** Lector interno frontal DVD/CD SATA/IDE con bandeja motorizada (`hp DVDROM DH40N`).
+
+## 4. Hallazgos y Resultados de las Pruebas Físicas (Noviembre 2026)
+
+* **Diagnóstico de Video VGA a HDMI y Pérdida de Sincronismo:**
+  * Se conectó un adaptador activo VGA a HDMI hacia una pantalla/TV HDMI LG.
+  * El conversor activo requiere alimentación auxiliar de 5V micro-USB para energizar el circuito analógico-digital. Al energizarlo, la pantalla proyecta nítidamente el logo gráfico inicial de HP ProLiant.
+  * Durante la transición del logo gráfico (640×480) hacia el modo texto (720×400 / Option ROMs), el puerto VGA reinicia momentáneamente la señal de sincronismo, causando que algunos convertidores pierdan el bloqueo de reloj y la TV muestre *"No hay señal"*.
+* **Diagnóstico Acústico de Beeps de POST:**
+  * **2 beeps cortos:** Ocurrieron al encender el servidor con las charolas de discos SAS extraídas hacia afuera. La controladora Smart Array P410 detectó la ausencia del arreglo (`1785-Slot X Drive Array - Drive(s) Not Detected`) y detuvo el POST esperando confirmación interactiva (`Press <F1> to continue, <F2> to configure`).
+  * **1 beep corto:** Al volver a insertar los discos SAS en sus bahías y encender el servidor, sonó un único beep corto, el cual corresponde al código estándar de éxito de POST y transferencia de control hacia el dispositivo de arranque.
+* **Intervención y Validación de Teclado y Setup de BIOS:**
+  * Se confirmó la disponibilidad de teclado USB para la interacción directa con el firmware.
+  * Tecla de acceso confirmada al BIOS Setup: **`F10`** (o `Supr` / Delete).
+  * Firmware detectado: **AMI BIOS v02.61, ROMID 021, Fecha de Revisión 01/18/2011**.
+  * Detección de Procesador: Intel(R) Xeon(R) CPU E5504 @ 2.00GHz (1 CPU físico, 4 de 4 cores lógicos habilitados).
+  * Detección de Memoria: **`System Memory Size: 8192MB` (8 GB)** limpios y estables tras aislar los dos módulos nuevos VLP Micron/IBM 4 GB DDR3 ECC Registered en las ranuras primarias blancas `DIMM2A` y `DIMM4B`.
+  * Dirección MAC integrada: **`44-1E-A1-6E-D2-E4`** (HP NC107i Gigabit / Broadcom MBA v11.0.8).
+* **Despliegue y Conclusión Exitosa de AlmaLinux 9 vía Vía B (inst.stage2 Oficial):**
+  * La instalación desatendida se ejecutó mediante arquitectura de red en dos fases con `inst.stage2=http://repo.almalinux.org/almalinux/9/BaseOS/x86_64/os` y `inst.ks=http://192.168.137.1:8000/ks.cfg`.
+  * Parámetros de pantalla optimizados: `nomodeset inst.text console=tty0 console=ttyS0,115200n8`, erradicando el parámetro obsoleto `vga=normal` que provocaba excepciones de CPU.
+  * Se transfirieron más de 1.4 GB de paquetes RPM base a velocidades de entre 23 y 31 MB/s a través del enlace Gigabit de la laptop (`192.168.137.1`).
+  * Anaconda completó el particionado de los discos SAS 15K RPM (`/dev/sda`), instaló el cargador GRUB en el MBR, ejecutó la configuración `%post` de SSH y sincronizador `chronyd`, y ejecutó el reinicio autónomo hacia el disco SAS local.
+## 5. Telemetría y Estado Operativo en Vivo de AlmaLinux 9 (Noviembre 2026)
+
+Tras el reinicio del servidor y la cesión de control al almacenamiento SAS local, se reportó históricamente acceso SSH administrativo con root en la red local. Ese estado no cumple el requisito de acceso remoto seguro: antes de habilitarlo, configura una cuenta no-root con clave pública y deshabilita el login SSH de root. La telemetría auditada en esa sesión reportó:
+
+* **Sistema Operativo y Kernel:** `AlmaLinux release 9.9 (Chartreuse Bobcat)` con kernel Linux `5.14.0-741.27.1.el9_9.x86_64`.
+* **Procesador Físico:** Intel Xeon E5504 @ 2.00 GHz, 4 núcleos físicos (0-3), 1 zócalo poblado, SSE4.2, 4 MB L3 caché, nodo NUMA 0.
+* **Memoria RAM Real:** 7.5 GiB utilizables en DDR3 Registered ECC Micron (`PC3-10600R`). Consumo base en reposo de solo 509 MiB (7.0 GiB libres para inferencia y cómputo) y Swap de 7.9 GiB.
+* **Almacenamiento SAS Real (`lsblk` / `df -h`):**
+  * `/dev/sda1` (1.0 GB XFS): Montado en `/boot`.
+  * `/dev/sda2` (7.9 GB SWAP): Partición de intercambio activa.
+  * `/dev/sda3` (70.0 GB XFS): Partición raíz `/` (2.1 GB usados, 68 GB disponibles).
+  * `/dev/sda5` (340.3 GB XFS): Partición `/home` para datasets y binarios.
+* **Red Gigabit e Internet:**
+  * Interfaz del SO: `enp4s0` con dirección IPv4 estática `192.168.137.50/24`.
+  * Conectividad WAN: Confirmada mediante resolución HTTP/2 hacia `repo.almalinux.org` vía nodo CDN en Querétaro.
+* **Sincronización Horaria (NTP):**
+  * Servicio `chronyd` activo y sincronizado.
+  * Zona horaria: `America/Mexico_City (CST, -0600)`.
+  * La hora del RTC y del reloj del sistema ha quedado corregida automáticamente, neutralizando el desfase de fábrica de 2011.
+* **Hoja de Ruta de Expansión y Cargas de Trabajo:** Véase [hardware-upgrades-and-crypto-orchestration.md](../concepts/hardware-upgrades-and-crypto-orchestration.md) para detalles sobre actualización a doble socket Xeon 5600, disipador HP `513944-001`, memorias RDIMM, viabilidad de GPU 75W, compilación de `llama.cpp` (SSE4.2) y orquestación DeNet Storage / Cripto.
+* **Topología de Red y Autonomía 24/7:** Véase [dual-wan-and-repeater-network-topology.md](../systems/dual-wan-and-repeater-network-topology.md) para detalles del desacoplamiento de la laptop mediante repetidor AC1200, IP aliasing y estrategia multi-proveedor (Megacable Fibra + EniNetworks WISP).
+
+
+================================================================================
+# FILE: wiki/entities/windows-laptop-node.md
+================================================================================
+
+---
+type: entity
+title: "Nodo Workstation: Laptop Windows 11"
+description: "Estación de trabajo principal para desarrollo agéntico con Antigravity IDE, Ollama y consola de control"
+tags: [workstation, windows11, antigravity-ide, ollama, wsl2]
 created: 2026-11-22
 updated: 2026-11-22
 ---
 
-# Afinamiento de Inferencia de IA en CPU Xeon Legada
+# Nodo Workstation: Laptop Windows 11 (`windows-laptop-node`)
 
-## 1. Desafío Arquitectónico: Ausencia de AVX2
+## 1. Identificación y Rol
 
-Los procesadores Intel Xeon de la generación Nehalem y Westmere (LGA1366) carecen de los conjuntos de instrucciones vectoriales AVX y AVX2. Su límite vectorial se encuentra en **SSE4.2**. La mayoría de binarios precompilados modernos de PyTorch, TensorFlow o `llama.cpp` fallan con error de instrucción ilegal (`Illegal instruction (core dumped)`) si se ejecutan directamente.
+* **Sistema Operativo:** Windows 11 Pro con subsistema WSL 2 (Ubuntu 20.04 LTS).
+* **Entorno de Desarrollo:** Antigravity IDE (agente AI integrado con servidores MCP y LLM Wiki).
+* **Motor de Inferencia Local:** Ollama Desktop para modelos locales de asistencia (`qwen3:8b-8k`, `gemma4`).
+* **Propósito:** Estación de trabajo para el programador. Proporciona los periféricos físicos (pantalla, teclado y ratón) para administrar el servidor HP ProLiant a través de la red local.
 
-## 2. Soluciones y Reglas de Optimización
+## 2. Conectividad con el Servidor
 
-1. **Compilación Nativa de `llama.cpp`:**
-   - La herramienta debe compilarse desde el código fuente desactivando AVX y activando SSE4.2:
-     `cmake -B build -DLLAMA_AVX=OFF -DLLAMA_AVX2=OFF -DLLAMA_FMA=OFF -DLLAMA_F16C=OFF`
-2. **Selección de Modelos Cuantizados:**
-   - Para CPUs con ancho de banda de memoria limitado (DDR3 ECC), los modelos óptimos son de 1B a 3B parámetros con cuantización agresiva `Q4_K_M` o `Q3_K_M`.
-   - Ejemplos recomendados: Llama-3.2-1B-Instruct, Qwen2.5-0.5B / 1.5B, SmolLM2-1.7B.
-3. **Mapeo en Memoria y Bloqueo de Paginación:**
-   - Se debe utilizar la bandera `--mlock` para impedir que el sistema operativo mueva los pesos del modelo al espacio de intercambio (swap) en disco.
-4. **Asignación de Hilos:**
-   - El número de hilos de cómputo (`-t`) debe coincidir exactamente con el número de núcleos físicos del socket asignado (excluyendo Hyper-Threading para evitar contención de caché L1/L2).
+* Conexión vía WiFi hacia el punto de acceso / repetidor compartido con el servidor.
+* Sesiones de terminal OpenSSH y visualización del panel web de Cockpit en navegador.
+* Gestión de repositorios en GitHub mediante `gh` CLI y flujos CI/CD.
+
+
+================================================================================
+# FILE: wiki/entities/thunderobot-laptop-node.md
+================================================================================
+
+---
+type: entity
+title: "Nodo de Trabajo: Laptop THUNDEROBOT ZERO (Windows 11 Pro)"
+description: "Estación de trabajo y control con Intel Core i9-13900HX, 32 GB DDR5, NVIDIA RTX 4060 8GB y enlace Gigabit directo al servidor HP"
+tags: [laptop, thunderobot-zero, rtx-4060, i9-13900hx, windows11, cuda, hybrid-ai]
+created: 2026-11-26
+updated: 2026-11-26
+---
+
+# Nodo de Trabajo: Laptop THUNDEROBOT ZERO (`laptop-node`)
+
+## 1. Identificación y Rol Arquitectónico
+* **Identificador de Nodo:** `laptop-node` / `THUNDEROBOT-ZERO`.
+* **Sistema Operativo:** Microsoft Windows 11 Pro (64-bit, Build 26200).
+* **Rol en el Ecosistema:** Estación principal de desarrollo, interfaz gráfica de usuario (Next.js Dashboard, Cockpit), orquestación de agentes IA (Antigravity IDE) y aceleración por GPU (CUDA / Tensor Cores) para inferencia rápida y generación de embeddings.
+* **Topología de Red:** Puerta de enlace (`192.168.137.1`) que provee conexión a Internet compartida (ICS) y enlace Gigabit directo por cable Ethernet hacia el servidor HP ProLiant ML150 G6 (`192.168.137.50`).
+
+---
+
+## 2. Especificaciones de Hardware Auditadas en Vivo (PowerShell / CIM)
+
+### A. Procesador (CPU)
+* **Modelo:** 13th Gen Intel Core i9-13900HX (Raptor Lake).
+* **Topología de Núcleos:** 24 núcleos físicos / 32 procesadores lógicos:
+  * 8 Performance-cores (P-cores) con Hyper-Threading (hasta 5.40 GHz Turbo).
+  * 16 Efficient-cores (E-cores) para tareas en segundo plano.
+* **Caché L3:** 36 MB Intel Smart Cache.
+* **Conjunto de Instrucciones:** AVX, AVX2, FMA3, BMI2, SSE4.2, Intel DL Boost (VNNI) para aceleración de inferencia en CPU.
+
+### B. Memoria RAM
+* **Capacidad Total:** 32 GB (34,359,738,368 bytes / 33.28 GB visibles).
+* **Configuración:** 2 ranuras SODIMM pobladas en Dual-Channel:
+  * Ranura 1: 16 GB Samsung DDR5-5600 MT/s (`M425R2GA3BB0-CWMOD`).
+  * Ranura 2: 16 GB Samsung DDR5-5600 MT/s (`M425R2GA3BB0-CWMOD`).
+* **Memoria Libre en Auditoría:** ~7.28 GB libres físicos en reposo de desarrollo.
+
+### C. Subsistema Gráfico (GPU Dual)
+1. **GPU Integrada (Bajo Consumo):**
+   * Intel UHD Graphics (Raptor Lake-S Mobile Graphics Controller).
+   * 1 GB RAM asignada, encargada de la pantalla principal y reproducción multimedia ligera.
+2. **GPU Dedicada (Aceleración IA / CUDA):**
+   * **Modelo:** NVIDIA GeForce RTX 4060 Laptop GPU.
+   * **Arquitectura:** Ada Lovelace (4 nm TSMC).
+   * **VRAM Dedicada:** 8 GB GDDR6 (8,188 MiB total, ~7,956 MiB libres para modelos).
+   * **Capacidad de Cómputo (Compute Capability):** **8.9** (Tensor Cores de 4ª generación, núcleos RT de 3ª generación, soporte nativo FP8, FP16, INT8, INT4).
+   * **Controlador NVIDIA:** Versión 562.24 (Driver 32.0.16.2124), compatible con CUDA 12.x.
+   * **Temperatura en Reposo:** ~45.8 °C con consumo base de 15.0W.
+
+### D. Almacenamiento
+* **Unidad Física:** SSD NVMe M.2 de 1 TB (`KPEGYMTBW2U001TCJD`), Bus PCIe NVMe, estado Healthy.
+* **Partición C: (NTFS):** 1,022 GB de capacidad total, ~23.2 GB libres (requiere políticas de retención con `rclone` hacia Google Drive de 5 TiB).
+
+### E. Conectividad y Redes
+* **Ethernet Primario (Enlace Servidor):** Realtek PCIe GbE Family Controller (`74:D4:DD:44:D8:80`) operando a **1 Gbps Full Duplex** hacia el servidor HP (`192.168.137.1` -> `192.168.137.50`).
+* **Wi-Fi WAN:** Intel Wi-Fi 6 AX201 160MHz (`F0:20:FF:14:BC:16`).
+* **Virtualización:** Hyper-V activado (`HypervisorPresent: True`), WSL2 operativo con Ubuntu 20.04.
+
+---
+
+## 3. Scripts Estándar de PowerShell para Auditoría en Windows 11
+
+Para reproducir esta telemetría en cualquier momento sin herramientas de terceros:
+
+```powershell
+# 1. CPU y Núcleos
+Get-CimInstance Win32_Processor | Select-Object Name, NumberOfCores, NumberOfLogicalProcessors, MaxClockSpeed, L3CacheSize | Format-List
+
+# 2. GPU NVIDIA (CUDA / VRAM / Drivers)
+nvidia-smi --query-gpu=name,memory.total,memory.free,driver_version,compute_cap,power.draw,temperature.gpu --format=csv,noheader,nounits
+
+# 3. Módulos de Memoria Física
+Get-CimInstance Win32_PhysicalMemory | Select-Object DeviceLocator, Capacity, Speed, Manufacturer, PartNumber | Format-Table -AutoSize
+
+# 4. Salud de Discos y Espacio Libre
+Get-PhysicalDisk | Select-Object DeviceId, FriendlyName, MediaType, Size, BusType, HealthStatus | Format-Table -AutoSize
+Get-CimInstance Win32_LogicalDisk | Select-Object DeviceID, FileSystem, Size, FreeSpace, Description | Format-Table -AutoSize
+
+# 5. Adaptadores de Red y Velocidad de Enlace
+Get-NetAdapter | Select-Object Name, InterfaceDescription, Status, LinkSpeed, MacAddress | Format-Table -AutoSize
+```
+* **Stack de Agente Autónomo Local (Vixl + LiteLLM + Ollama + MCP):** Véase [local-autonomous-agent-stack-vixl-litellm.md](../systems/local-autonomous-agent-stack-vixl-litellm.md) para el detalle de la configuración de Vixl como host MCP, LiteLLM en puerto 4000 con bypass de thinking y Ollama con `qwen3:8b-agent` (16K context).
+
+
+================================================================================
+# FILE: wiki/systems/remote-workspace-jobs-and-docker-testing.md
+================================================================================
+
+---
+type: system
+title: "Ejecución Remota de Cambios y Pruebas Docker desde Android (Fase 2)"
+description: "Análisis técnico de entorno Docker Desktop en Windows 11/WSL2, riesgos de timeouts SSE, aislamiento de comandos y arquitectura propuesta de Jobs asíncronos para Fase 2"
+tags: [docker, wsl2, remote-jobs, testing, dqro, security, phase-2, architecture]
+created: 2026-11-30
+updated: 2026-11-30
+---
+
+# Ejecución Remota de Cambios y Pruebas Docker desde Android (Fase 2)
+
+## 1. Estado Actual vs. Fase 2
+
+En la **Fase 1** (implementada y verificada en producción sobre GitHub Pages + Tailscale Serve), [OllamaConsole](../../dashboard/src/components/OllamaConsole.tsx) y `ollama-agent/` operan estrictamente en **solo lectura**: permiten listar los 17 proyectos de `/home/merolhack/fl`, leer hasta 5 archivos seguros (≤ 24 KB, bloqueando `.env`, `wp-config.php`, `*.pem`, `*.key`, `*.token` y traversal `..`) y solicitar análisis o propuestas de cambio (`mode: "propose_diff"`) mediante orquestación híbrida (Ollama local + Groq + NVIDIA NIM).
+
+Actualmente el agente **no** modifica archivos en disco, **no** ejecuta `git` y **no** invoca `docker` ni suites de pruebas. Este documento analiza qué ocurriría al habilitar la **Fase 2** (aplicar parches y ejecutar pruebas unitarias/Docker sobre la laptop Windows 11 desde Android) y define la arquitectura segura recomendada.
+
+---
+
+## 2. Diagnóstico Real del Entorno Windows 11 + WSL2 + Docker
+
+Inspección directa efectuada el 2026-11-30 en la estación Windows 11 (i9-13900HX, 32 GB DDR5, RTX 4060 8 GB VRAM) y en el proyecto de referencia `dqro.mx`:
+
+| Recurso / Verificación | Estado Observado | Implicación Operativa |
+|---|---|---|
+| `Docker Desktop.exe` en Windows | Instalado en `C:\Program Files\Docker\Docker\` | Disponible en el host, pero requiere inicio activo. |
+| Servicio `com.docker.service` / Pipe Linux | `Stopped`; `npipe:////./pipe/dockerDesktopLinuxEngine` no disponible | Cualquier prueba Docker falla de inmediato si Docker Desktop no se inició antes. |
+| Binario `docker` en WSL (`Ubuntu-20.04`) | No encontrado mientras Docker Desktop está apagado | La integración WSL2 de Docker solo se expone cuando Docker Desktop está en ejecución. |
+| Runtime `php` en WSL (`Ubuntu-20.04`) | No instalado nativamente en WSL | `dqro.mx` depende del contenedor `dqro-wordpress` (`wordpress:php8.3-apache`) para ejecutar `php -l` y `wp-cli`. |
+| Almacenamiento libre en `C:\` | `32.18 GB` libres | Suficiente para `mariadb:10.11` + `wordpress:php8.3-apache`, pero exige limpieza periódica para evitar saturación de `ext4.vhdx`. |
+| `dqro.mx/scripts/test-local.sh` | Arranca `docker compose up -d` (timeout 30 s), instala `wp-cli` si falta y ejecuta lint PHP 8.3 + checks | Puede tardar entre 40 segundos y varios minutos según el estado de caché y contenedores. |
+
+---
+
+## 3. Riesgos y Cuellos de Botella Identificados
+
+1. **Daemon Docker apagado o reinicio de Windows:**
+   * Si la laptop se reinicia o Docker Desktop se cierra antes de viajar, `docker-probe.sh` aborta con error de daemon no disponible.
+   * Las pruebas de lógica pura (`unittest`, `tsc --noEmit`, `node --test`) deben permanecer desacopladas de Docker para poder ejecutarse aun con Docker detenido.
+2. **Incompatibilidad de SSE síncrono con ejecuciones de varios minutos:**
+   * El transporte actual `/api/chat` por SSE tiene timeout de inactividad de 45 s en el navegador (`ollama.ts`).
+   * Levantar contenedores, provisionar `wp-cli` y correr `test:local` o Playwright E2E excede fácilmente ese margen; además, una micro-desconexión 4G/Telcel o el bloqueo de pantalla del teléfono rompería el stream y perdería el log de pruebas.
+3. **Contención de RAM y VRAM (`32 GB` DDR5 / `8 GB` VRAM):**
+   * `Docker Desktop (WSL2 vmmem)` + `mariadb` + `wordpress` + Chromium/Playwright consumen varios GB de RAM.
+   * Orquestar el razonamiento en la nube (**Groq** / **NVIDIA NIM**) evita cargar `qwen3:8b-agent` (~5.6 GB VRAM) en paralelo con pruebas pesadas de Docker.
+4. **Riesgo de scripts destructivos o de despliegue en `package.json`:**
+   * En proyectos como `dqro.mx`, `package.json` mezcla scripts de validación (`test:local`, `test:config`, `test:cabeceras`) con acciones irreversibles o productivas (`deploy:ionos` por SFTP, `docker:prune` global sobre volúmenes/imágenes de otros proyectos).
+   * Permitir que el LLM invoque shell arbitraria pondría en riesgo producción y otros contenedores locales.
+5. **Puente Windows ↔ WSL:**
+   * `ollama-agent` corre actualmente como proceso Python en Windows, mientras que los pipelines como `test-local.sh` requieren entorno Bash en `Ubuntu-20.04` con integración Docker WSL2 activa.
+
+---
+
+## 4. Arquitectura Propuesta para Fase 2 (Edición Controlada + Jobs Asíncronos)
+
+Para habilitar cambios reales y pruebas Docker desde el celular de forma segura, se divide la operación en tres etapas explícitas con intervención humana:
+
+```text
+[1. Proponer Diff] ──► [2. Aplicar en rama aislada] ──► [3. Job Asíncrono Allowlist] ──► [4. Commit Humano]
+   (Ya activo)           (git branch / worktree)         (POST /api/jobs → poll)       (Sin push ni SFTP)
+```
+
+### 4.1. Aplicación controlada de parches (`POST /api/projects/{project}/apply-patch`)
+* El agente **no** edita directamente sobre `main` ni `master`.
+* Crea o reutiliza una rama aislada (ej. `mobile/<fecha>`) o `git worktree`, aplica el diff validado contra archivos permitidos (manteniendo el bloqueo de `.env`, `wp-config.php`, `*.pem`, `*.key`) y devuelve el `git diff` resultante al Dashboard.
+
+### 4.2. Runner de Jobs Asíncronos con Allowlist por Proyecto
+En lugar de usar SSE síncrono, incorporar un gestor local de trabajos en `ollama-agent/`:
+* **`POST /api/jobs`:** Recibe `{ project, profile_id }` (nunca un comando libre) y devuelve inmediatamente `{ job_id, status: "queued" }`.
+* **`GET /api/jobs/{job_id}`:** Devuelve `{ status: "queued" | "running" | "passed" | "failed", exit_code, duration_s, log_tail }`, tolerando desconexiones 4G y cambios de pestaña en Android.
+* **Catálogo cerrado de perfiles permitidos (sin shell libre):**
+  * **`xeon-nexus-sentinel`:** `ollama-agent-unittest` (`python -m unittest`), `dashboard-build` (`npx tsc --noEmit && npm run build`).
+  * **`dqro.mx` (rápido sin Docker):** `test:config`, `test:cabeceras`, `test:domicilio`.
+  * **`dqro.mx` (Docker):** `test:local` (con pre-chequeo de `docker info`, timeout acotado por etapa y desmontaje opcional `docker compose down --remove-orphans` al finalizar para proteger los 32 GB libres en `C:\`).
+* **Comandos estrictamente prohibidos desde el agente móvil:** `deploy:ionos`, `docker:prune` global, `git push --force` y cualquier edición o lectura de credenciales.
+
+### 4.3. Gestión del daemon Docker Desktop
+Antes de ejecutar un perfil etiquetado `requires_docker: true`:
+1. Comprobar `docker info` con timeout de 5 s.
+2. Si el daemon está apagado, decidir por configuración explícita del nodo (`ALLOW_DOCKER_AUTOSTART=true|false`):
+   * Si es `false` (por defecto): devolver error claro `Docker Desktop está detenido en Windows` sin mutar servicios.
+   * Si es `true`: lanzar `Docker Desktop.exe` y esperar de forma acotada (máximo 45 s) hasta que el pipe responda antes de iniciar `docker compose up -d`.
+
+---
+
+## 5. Siguientes Pasos Propuestos (Hoja de Ruta)
+
+1. **Consolidación operativa actual (Corto plazo):**
+   * En Chrome Android, guardar explícitamente el perfil del nodo (`Guardar perfil`) para que `localStorage` persista entre recargas y autoconecte sin mostrar el aviso de Google Password Manager.
+   * Rotar el `OLLAMA_AGENT_TOKEN` actual (actualizando `.env`, `%LOCALAPPDATA%\Xeon-Nexus-Sentinel\ollama-agent.token` y el perfil guardado en Android).
+   * Crear un lanzador persistente / tarea programada de usuario en Windows para que `ollama-agent` (`127.0.0.1:8765`, leyendo `.env`) arranque automáticamente al iniciar sesión sin depender de una terminal interactiva.
+   * Evaluar la confirmación e ingreso en Git de los cambios locales pendientes (`ollama-agent/`, `.env.example`, `wiki/`, `log.md`, `AGENTS.md`).
+2. **Implementación de Fase 2 (Edición + Runner de Pruebas):**
+   * Definir archivo de manifiesto seguro por proyecto (allowlist de comandos de validación y flag `requires_docker`).
+   * Implementar `POST /api/projects/{project}/apply-patch` sobre rama temporal aislada.
+   * Implementar la cola local de Jobs asíncronos (`POST /api/jobs`, `GET /api/jobs/{id}`) en `ollama-agent` y el panel de resultados/logs en `OllamaConsole.tsx`.
+   * Probar en vivo con `xeon-nexus-sentinel` (sin Docker) y luego con `dqro.mx` (`test:local` con Docker Desktop activo).
+3. **Expansión al nodo HP ProLiant (AlmaLinux 9):**
+   * Instalar Tailscale y ejecutar [setup-remote-admin-almalinux.sh](../../server/scripts/setup-remote-admin-almalinux.sh) en el servidor físico para habilitar administración SSH/Cockpit desde Android por Telcel 5G.
+   * Opcionalmente desplegar una instancia separada de `ollama-agent` con usuario sin privilegios en AlmaLinux 9 para añadirla como segundo perfil en el selector del Dashboard.
+
+Véase también [remote-prompt-dispatch.md](./remote-prompt-dispatch.md) para la especificación de la Fase 1 y [hybrid-cloud-inference-nvidia-nim.md](./hybrid-cloud-inference-nvidia-nim.md) para los modelos cloud configurados.
+
+
+================================================================================
+# FILE: wiki/systems/remote-prompt-dispatch.md
+================================================================================
+
+---
+type: system
+title: "Despacho seguro de prompts desde el dashboard a nodos domésticos"
+description: "Estado actual y alternativas para enviar solicitudes de inferencia desde Android a Ollama en Windows o AlmaLinux sin habilitar ejecución remota arbitraria"
+tags: [remote-prompts, android, tailscale, ollama, cloud-relay, security, jobs]
+created: 2026-11-30
+updated: 2026-11-30
+---
+
+# Despacho seguro de prompts desde el dashboard a nodos domésticos
+
+## Conclusión
+
+El Cloud Relay sigue limitado a login y telemetría; no se amplió para transportar prompts. Se implementó en el dashboard estático una consola que envía prompts por HTTPS a un agente local de inferencia, publicado de forma privada con Tailscale Serve. El agente usa Ollama únicamente en loopback, exige un token por nodo y una allowlist de modelos; no ejecuta shell ni herramientas.
+
+La implementación está en el repositorio, pero no se ha instalado ni iniciado en Windows/AlmaLinux ni se ha probado desde Android. La función solo estará operativa tras configurar el agente y Tailscale Serve en el equipo que ejecuta Ollama.
+
+El agente debe aceptar exclusivamente trabajos de inferencia con modelos permitidos. Un prompt no debe ejecutar shell, scripts, herramientas MCP, lectura arbitraria de archivos ni URLs proporcionadas por el cliente.
+
+## Evidencia del stack actual
+
+| Componente | Evidencia del repositorio | Consecuencia |
+|---|---|---|
+| Dashboard | `output: 'export'`; [cliente API](../../dashboard/src/lib/api.ts) consulta telemetría y [OllamaConsole](../../dashboard/src/components/OllamaConsole.tsx) envía prompts al agente privado. | Es solo cliente estático. El navegador necesita estar conectado a Tailscale, la URL HTTPS del agente y el token del nodo; no hay proxy de prompts en Cloud Relay. |
+| Cloud Relay | [rutas FastAPI](../../cloud-relay/app/main.py): raíz, salud, login, ingestión y lectura de telemetría. No contiene rutas de trabajos ni clientes de nodos. | No puede recibir, almacenar, entregar ni devolver prompts/resultados. |
+| Estado del Relay | [TelemetryStore](../../cloud-relay/app/store.py) guarda hasta 100 muestras en RAM y se pierde al reiniciar. | No sirve como cola duradera ni como historial de jobs. |
+| Agente AlmaLinux | [collector.py](../../server/daemon/collector.py) envía telemetría hacia el Relay; [unidad systemd](../../server/systemd/xeon-sentinel.service) lo ejecuta como `root`. | No reutilizar el daemon como receptor de comandos; cualquier agente nuevo debe estar separado y con usuario sin privilegios. |
+| Inferencia en el nodo | Ollama escucha en `127.0.0.1:11434`; [agente local](../../ollama-agent/app/main.py) usa ese destino fijo y no acepta URLs del navegador. | Tailscale Serve publica el agente HTTPS, no el puerto de Ollama. Mantener Ollama en loopback y no abrir `11434` al tailnet o a Internet. |
+| Acceso SSH | Los scripts de setup configuran Tailscale/OpenSSH y firewall, no agentes ni prompts. | SSH es una vía de administración separada; no habilita esta funcionalidad del dashboard. |
+
+El contrato de las rutas existentes está en [API & Service Communication Contracts](../../.github/modernize/assessment/engines/facts/api-service-contracts.md).
+
+## Consola web y agente local implementados
+
+El dashboard incorpora [OllamaConsole](../../dashboard/src/components/OllamaConsole.tsx) y [su cliente HTTP](../../dashboard/src/lib/ollama.ts). Para evitar reescribir o copiar credenciales desde Android en cada sesión sin exponer secretos en GitHub Pages, la consola permite guardar perfiles nombrados (`{ nombre, endpoint, token }`) en `localStorage` del navegador y autoconectar el perfil activo al cargar la página (manteniendo cero secretos en el repositorio y bundle estático).
+
+La interfaz y el agente (`ollama-agent/`) ahora integran:
+- **Orquestación multi-modelo (`ollama-agent/app/providers.py`):** Soporta `auto:orchestrate`, modelos locales de Ollama (`qwen3:8b-8k`, `qwen3:8b-agent`), Groq LPU (`groq:openai/gpt-oss-120b`, `groq:qwen/qwen3.8-27b`, `groq:openai/gpt-oss-20b`) y NVIDIA NIM (`nvidia:nvidia/nemotron-3.5-lightning-30b-a3b`, `nvidia:moonshotai/kimi-k3.1-pro`, `nvidia:nvidia/nemotron-3.5-super-vl-120b-a12b`), con **Gatekeeper de privacidad** (fuerza Ollama local si detecta patrones de claves/secretos) y **fallback automático** hacia NVIDIA/Ollama si falla la nube antes de emitir tokens.
+- **Selector controlado de proyectos en WSL (`ollama-agent/app/projects.py`):** Descubre los directorios bajo `/home/merolhack/fl` (`\\wsl.localhost\ubuntu-20.04\home\merolhack\fl`), permite adjuntar hasta 5 archivos de contexto (tope 24 KB, bloqueando `.env`, `wp-config.php`, `*.pem`, `*.key`, `*.token` y traversal `..`) y alternar entre análisis y **Proponer Diff (solo lectura)** sin modificar el disco.
+
+El servicio independiente en `ollama-agent/` expone:
+
+| Ruta | Autorización | Comportamiento |
+|---|---|---|
+| `GET /api/models` | Bearer token del agente | Devuelve el catálogo local permitido más los modelos cloud configurados (`groq`, `nvidia`) y bandera `auto`. |
+| `GET /api/projects` | Bearer token del agente | Lista subdirectorios de primer nivel en WSL (`/home/merolhack/fl`) y su rama Git actual. |
+| `GET /api/projects/{project}/files` | Bearer token del agente | Lista archivos de texto seguros del proyecto seleccionado excluyendo secretos y artefactos binarios. |
+| `POST /api/chat` | Bearer token del agente | Ejecuta inferencia orquestada (hasta 4000 chars de prompt + contexto opcional de proyecto) y transmite eventos SSE (`meta`, `token`, `done`, `error`). |
+
+El agente no acepta URL de destino, texto de shell, herramientas ni comandos (`extra = "forbid"`). Mantiene Ollama en `http://127.0.0.1:11434`, limita la salida a 256 tokens en chat local simple y 1536 tokens en modo nube/proyecto/`propose_diff`, aplica `chat_template_kwargs: {"enable_thinking": false}` en modelos `nvidia/nemotron*` y `think: false` en `qwen3*` textuales. En el cliente web (`ollama.ts`), los timeouts son de 20 s de conexión y 45 s de inactividad de lectura. El CORS requiere orígenes exactos mediante `DASHBOARD_ORIGINS`; `*` no está permitido. El token debe tener al menos 32 caracteres y no hay un valor predeterminado.
+
+### Verificación local
+
+- `npx tsc --noEmit` y `npm run build` en `dashboard/` pasaron correctamente; los cambios se publicaron en `main` (`90c73f7`, workflow `46570459470` `completed/success`) y se verificó en vivo el chunk `page-eb6e38e3588b7715.js` en `https://merolhack.github.io/xeon-nexus-sentinel/`.
+- Las 12 pruebas unitarias de `ollama-agent` pasaron en `0.264 s`: cubren autenticación, allowlist, orquestación multi-proveedor, fallback Groq `429` → Ollama local, Gatekeeper de privacidad, listado seguro de proyectos WSL, bloqueo de `wp-config.php` / traversal `..`, streaming SSE, CORS y rechazo de campos de comando.
+- Se verificaron en vivo por Tailscale Serve HTTPS (`tailnet only`): `GET /api/models` (`auto=True`, `groq=3`, `nvidia=3`, `ollama=2`), `GET /api/projects` (`17` proyectos incluyendo `dqro.mx`), `GET /api/projects/dqro.mx/files` (sin `.env` ni `wp-config.php`), `POST /api/chat` con `auto:orchestrate` (`groq:openai/gpt-oss-120b`) y `POST /api/chat` con contexto de `dqro.mx/AGENTS.md` en modo `propose_diff` (`nvidia:nvidia/nemotron-3.5-lightning-30b-a3b`, `[done=True]`).
+
+### Setup inicial en Windows
+
+Ejecuta estos pasos en el equipo donde está Ollama; no abras el puerto 11434. Desde la raíz del repositorio:
+
+```powershell
+Set-Location .\ollama-agent
+py -3.12 -m venv .venv
+.\.venv\Scripts\python.exe -m pip install --timeout 5 --retries 0 -r .\requirements.txt
+
+$bytes = New-Object byte[] 32
+$rng = [System.Security.Cryptography.RandomNumberGenerator]::Create()
+$rng.GetBytes($bytes)
+$env:OLLAMA_AGENT_TOKEN = [Convert]::ToBase64String($bytes)
+$rng.Dispose()
+$env:OLLAMA_ALLOWED_MODELS = "qwen3:8b-8k"
+$env:DASHBOARD_ORIGINS = "https://merolhack.github.io"
+Set-Clipboard -Value $env:OLLAMA_AGENT_TOKEN
+.\.venv\Scripts\python.exe -m uvicorn app.main:create_app --factory --host 127.0.0.1 --port 8765
+```
+
+Usa en `OLLAMA_ALLOWED_MODELS` solo el nombre exacto de un modelo que aparezca en `ollama list`. Pega el token copiado en el campo de contraseña del dashboard; no lo envíes por chat ni lo guardes en Git. Después de pegarlo, limpia el portapapeles con `Set-Clipboard -Value ''`.
+
+En otra PowerShell elevada, publica el puerto local del agente solo dentro de la tailnet:
+
+```powershell
+tailscale serve --https=443 http://127.0.0.1:8765
+tailscale serve status
+```
+
+En el dashboard abierto desde Android, con Tailscale conectado, ingresa el hostname HTTPS MagicDNS que muestra Serve, el token recién generado y pulsa **Conectar**. El origen de producción es `https://merolhack.github.io`; para desarrollo local agrega explícitamente `http://localhost:3000` y `http://127.0.0.1:3000` a `DASHBOARD_ORIGINS`. Reiniciar el agente tras cambiar variables de entorno.
+
+El token anterior se genera para la sesión actual de PowerShell y no se conserva al cerrar la ventana. Para operación persistente, almacénalo mediante el mecanismo local protegido del sistema y configura el servicio para leerlo; no lo fijes en el bundle estático.
+
+## Revalidación de la evidencia de Tailscale
+
+La revisión de [remote-mcp-over-tailscale.md](./remote-mcp-over-tailscale.md) y [remote-admin-setup-scripts.md](./remote-admin-setup-scripts.md), junto con la comprobación en vivo del 2026-11-30 (14:57) tras conectar el cliente de Windows 11, confirma:
+
+- **Tailscale en Windows 11:** Servicio `Tailscale` en estado `Running`, CLI disponible en `C:\Program Files\Tailscale\tailscale.exe`, `BackendState=Running` y `SelfOnline=True`.
+- **Nodos visibles en la tailnet:** `windows` (`Online=True`) y `android` (`Online=True`). El servidor HP ProLiant con AlmaLinux 9 aún no está enrolado en la tailnet.
+- **Estado de inferencia local y Tailscale Serve (actualizado 17:06):** Ollama responde en `127.0.0.1:11434`, `ollama-agent` está en ejecución activa en `127.0.0.1:8765` sirviendo `qwen3:8b-8k` y `qwen3:8b-agent`, y `tailscale serve --bg --https=443 http://127.0.0.1:8765` (`tailnet only`) ya está activo y verificado por HTTPS con el origen `https://merolhack.github.io`. Falta únicamente la prueba interactiva final desde el navegador de Android y, opcionalmente, rotar el token local si se expuso en conversación.
+
+## Validación de scripts y entorno
+
+Auditoría CHECK-ONLY ejecutada el 2026-11-30:
+
+| Entorno real | Resultado | Límite |
+|---|---|---|
+| Windows 11 Pro de esta sesión | Salida 0; PASS=1, WARN=4, FAIL=0. Confirmó Windows 11; Tailscale y el servicio `sshd` no están disponibles. La consulta de la característica OpenSSH requiere elevación. | No se instaló software ni se cambió firewall/servicios. No prueba acceso desde Telcel. |
+| Ubuntu 20.04 en WSL | `bash -n` pasó. CHECK-ONLY terminó con salida 0; PASS=0, WARN=7, FAIL=0 e identificó que no es AlmaLinux 9. | Es solo una comprobación de sintaxis y ejecución en WSL; no representa el HP físico. |
+| HP ProLiant AlmaLinux 9 | Sin ejecución en este turno. | La validación física sigue pendiente. |
+
+Los logs se generaron en la ubicación de cada script y se leyeron. La auditoría confirma que los scripts no aplicaron cambios; no se debe marcar la configuración remota como lista hasta ejecutarlos en los hosts físicos y completar una prueba desde Android por Telcel.
+
+## Flujo del MVP por Tailscale
+
+Flujo implementado en código:
+
+1. El usuario activa Tailscale en Android. Windows y AlmaLinux se autentican en la misma tailnet, con ACL limitadas a la identidad del usuario y a los puertos de cada agente.
+2. El dashboard estático hace `GET /api/models` y `POST /api/chat` HTTPS al agente del nodo mediante el hostname privado de Tailscale Serve. El agente escucha solo en loopback y no debe publicarse en la WAN.
+3. El agente valida token, origen CORS, tamaño del prompt y modelo contra una allowlist fija. Rechaza parámetros de destino arbitrarios.
+4. El agente llama únicamente a Ollama en `127.0.0.1:11434`; nunca pasa una petición desde el navegador directamente al puerto de Ollama.
+5. La respuesta se transmite por SSE. Una interrupción móvil o un timeout puede perder la respuesta; el MVP no tiene cola durable ni recuperación del trabajo después de cerrar la página.
+
+Para este uso individual, el transporte síncrono con streaming mantiene el flujo simple. El lector cliente espera hasta 20 s para la conexión inicial (cubriendo permisos del navegador y relés DERP en red móvil) y aborta si no recibe datos durante 30 s; el agente aplica un timeout de lectura equivalente de 30 s. Si la desconexión móvil no debe perder un trabajo, el siguiente paso sería un registro local durable con estados `queued`, `running`, `succeeded`, `failed` y `cancelled`, expiración e idempotencia. Esa cola no está implementada.
+
+**Controles de seguridad implementados y pendientes:**
+
+- **Implementado en código:** bearer token por agente, allowlist de modelos, prompt de máximo 4000 caracteres, salida de máximo 256 tokens, CORS por origen exacto sin credenciales, streaming SSE y timeouts de conexión/inactividad. No se guardan prompts ni respuestas en logs.
+- **Requiere configuración en cada nodo:** Tailscale ACL, hostname HTTPS de Serve, token aleatorio de al menos 32 caracteres, lista de modelos y origen exacto de Pages. No se han aplicado estas configuraciones en Windows ni AlmaLinux.
+- **Pendiente para operación persistente:** límite global de frecuencia/concurrencia, cancelación remota, cola durable, auditoría de `job_id` y almacenamiento protegido del token como servicio. La UI permite una solicitud activa por pestaña, pero eso no sustituye un límite del servidor.
+- Ejecutar agentes separados de los daemons privilegiados, con cuenta de servicio no administradora/root.
+- No instalar un servidor MCP en este camino; no ejecutar herramientas del modelo y no aceptar órdenes de shell.
+
+El navegador móvil debe tener Tailscale conectado para alcanzar los nombres privados. El dashboard puede seguir alojado en GitHub Pages, pero el endpoint del agente debe autorizar el origen exacto de Pages y la identidad de la tailnet. Si Android pierde VPN, datos móviles o señal, la solicitud no llegará al nodo; el estado del agente debe mostrarse como desconectado, no como error genérico del modelo.
+
+## Alternativa: Cloud Relay con cola durable
+
+Esta alternativa sirve si se necesita enviar trabajos sin que el teléfono esté en la tailnet o si se quiere conservar jobs en un servicio central:
+
+1. Dashboard autenticado crea un job en una base persistente y recibe `job_id`.
+2. Agentes de Windows y AlmaLinux se conectan **hacia fuera** por HTTPS y reclaman jobs solo para su propia identidad.
+3. Cada agente invoca Ollama localmente y publica estados/resultados autenticados.
+4. El dashboard consulta el job o recibe eventos por SSE; la cola maneja expiración, lease, reintentos limitados, deduplicación y cancelación.
+
+Esto exige una base de datos o cola durable, credenciales de agente por nodo, autorización por usuario y nodo, retención definida y auditoría. El plan Free y el almacenamiento RAM actuales no satisfacen esos requisitos. Los prompts y resultados pasarían por el proveedor del Relay; no deben incluir secretos ni información que no se quiera alojar allí.
+
+## Decisión entre alternativas
+
+| Criterio | Tailscale directo | Relay + cola durable |
+|---|---|---|
+| Complejidad del MVP | Menor para un solo propietario | Mayor: API, persistencia, workers, leases y retención |
+| Requiere VPN en Android | Sí | No, solo conectividad al Relay |
+| Nodo detrás de NAT | Accesible por tailnet si el túnel está operativo | Los agentes hacen polling saliente |
+| Resiliencia ante desconexión del teléfono | Requiere registro local para recuperar resultados | La cola central conserva jobs |
+| Privacidad del prompt | Se mantiene en la ruta privada hasta el nodo | El contenido transita y queda en el proveedor/DB configurado |
+| Estado actual del proyecto | UI y agente local implementados; aún falta configurar y probar el agente en el host | Requiere además reemplazar la persistencia volátil del Relay |
+
+**Recomendación:** empezar con Tailscale directo y un servicio de inferencia limitado por host. Reconsiderar el Relay solo cuando sea requisito enviar trabajos sin VPN, conservarlos centralmente o admitir varios usuarios. No usar el dashboard como consola de shell.
+
+## Consultas de modelos en esta ejecución
+
+Se envió únicamente una pregunta de arquitectura genérica, sin código del repositorio, nombres de host, credenciales ni tokens.
+
+| Fuente | Resultado verificable |
+|---|---|
+| Ollama local | `/api/tags` respondió y mostró modelos instalados. La petición de arquitectura a `qwen3:8b-8k` agotó el límite de 10 s sin respuesta. `gemma4:cloud` devolvió HTTP 402 Payment Required. No se obtuvo recomendación de esos modelos. |
+| NVIDIA NIM | No hay herramienta de consulta NVIDIA disponible en esta sesión; no se obtuvo respuesta. |
+| Groq | No hay herramienta de consulta Groq disponible en esta sesión; no se obtuvo respuesta. |
+| Gemini Notebook | El modo `--ask-only` se detuvo manualmente tras unos 30 s y no devolvió respuesta. No fue un timeout del servidor: `ask_question` tiene un límite configurado de 120 s y el intento no llegó a él. No se sincronizó esta página. |
+
+La comparación anterior documentada en [remote-admin-android-cloud-relay.md](./remote-admin-android-cloud-relay.md) registra una consulta previa de Gemini Notebook que recomendó VPN overlay y SSH/Cockpit para el Xeon, con escritorio remoto como respaldo visual de Windows. Es contexto histórico, no una respuesta obtenida en esta revalidación.
+
+No se enviaron prompts de usuario destinados a ejecutarse en los nodos. La pregunta de arquitectura a NotebookLM sí se intentó con texto genérico saneado, pero no devolvió respuesta. En esa ejecución la sincronización de esta página se difirió porque el sincronizador tenía un timeout de mutación de 120 s. Posteriormente el límite se redujo a 10 s; el resultado de la sincronización selectiva de esta versión se registra en `log.md`.
+
+## Pasos siguientes y evolución a Fase 2
+
+1. **Completado (2026-11-30):** Agente local en Windows (`127.0.0.1:8765`), Tailscale Serve HTTPS (`tailnet only`), despliegue del frontend en GitHub Pages (`90c73f7`), orquestador multi-proveedor (`Ollama + Groq + NVIDIA NIM`), selector de los 17 proyectos WSL en `/home/merolhack/fl` y prueba real exitosa desde Android por red móvil (`dqro.mx` analizado con `nvidia:nvidia/nemotron-3.5-lightning-30b-a3b`).
+2. **Higiene y persistencia en Windows 11:** Guardar explícitamente el perfil en Chrome Android (`Guardar perfil`), rotar el `OLLAMA_AGENT_TOKEN` usado durante las pruebas iniciales y configurar el arranque automático de `ollama-agent` al iniciar sesión en Windows.
+3. **Fase 2 (Edición segura + Pruebas Docker):** Documentada en [remote-workspace-jobs-and-docker-testing.md](./remote-workspace-jobs-and-docker-testing.md): aplicación de parches en rama temporal aislada y ejecución de pruebas mediante Jobs asíncronos con allowlist cerrada (evitando timeouts SSE y contemplando el estado de Docker Desktop en Windows 11 / WSL2).
+4. **Expansión al servidor físico:** Enrolar el HP ProLiant (AlmaLinux 9) en Tailscale y aplicar [remote-admin-setup-scripts.md](./remote-admin-setup-scripts.md); opcionalmente desplegar allí un segundo agente con usuario sin privilegios.
+5. **Cola durable en la nube:** Diferida; evaluar únicamente si en el futuro se requiere operar sin VPN Tailscale. El Cloud Relay actual sigue fuera del flujo de prompts.
+
+
+================================================================================
+# FILE: wiki/systems/local-autonomous-agent-stack-vixl-litellm.md
+================================================================================
+
+---
+type: system
+title: "Stack de Agente Autónomo Local: Vixl, LiteLLM, Ollama y Servidores MCP"
+description: "Documentación técnica del stack agéntico local sin suscripciones: interfaz Vixl, proxy LiteLLM para bypass de thinking en Qwen3, servidor Ollama y herramientas MCP"
+tags: [vixl, litellm, ollama, qwen3-8b, mcp, autonomous-agent, local-ai, tool-calling]
+created: 2026-11-27
+updated: 2026-11-28
+---
+
+# Stack de Agente Autónomo Local: Vixl, LiteLLM, Ollama y Servidores MCP
+
+## 1. Resumen Ejecutivo y Propósito
+El objetivo del stack es transformar un modelo de lenguaje local (`qwen3:8b-8k` / `qwen3:8b-agent`) ejecutado en la GPU de la laptop en un **agente autónomo funcional** capaz de interactuar con el sistema de archivos, buscar en la web mediante DuckDuckGo y procesar imágenes mediante visión local, replicando las capacidades de entornos comerciales (*Antigravity*, *Claude Code*, *Cursor*) con **cero costo de suscripción y 100% de privacidad**.
+
+### Arquitectura de Integración:
+* **Vixl (Host MCP e Interfaz):** Actúa como IDE y orquestador de herramientas (`vixl.exe` con configuración en `~/.vix/` y `~/.vixl/`).
+* **LiteLLM (Proxy Traductor):** Proxy local en Python (`litellm-env` en puerto 4000) que resuelve incompatibilidades de protocolo entre Vixl y Ollama, eliminando tokens de razonamiento (*thinking*) que bloquean el *tool use*.
+* **Ollama (Motor de Inferencia GPU):** Servidor local (`http://127.0.0.1:11434/v1`) ejecutando variantes optimizadas de `qwen3` aceleradas por la NVIDIA RTX 4060.
+* **Servidores MCP:** Herramientas estandarizadas bajo el Model Context Protocol para lectura de archivos, memoria persistente, búsqueda web y visión local.
+
+```text
+[ Usuario ]
+    │
+    ▼
+[ Vixl (Host MCP) ] ─── (Peticiones OpenAI-compatible en puerto 4000) ──► [ LiteLLM (Proxy) ]
+    │                                                                           │
+    ├─► [ MCP: filesystem ]                                                     │ (Ollama think: false)
+    ├─► [ MCP: web-search ]                                                     ▼
+    ├─► [ MCP: memory ]                                                 [ Ollama (API /v1 en puerto 11434) ]
+    └─► [ MCP: local-vision ] ◄── (Visión con qwen3-vl:8b-instruct) ──── [ qwen3:8b-agent (16K context) ]
+```
+
+---
+
+## 2. Fase 1: Configuración Base de Vixl y Ollama
+
+### 2.1. El Problema del Protocolo de Respuestas y `providers.json`
+Vixl se comunica con los motores mediante una API compatible con OpenAI. No obstante, por defecto, Vixl intentaba invocar la **API de "Responses"**, no implementada en Ollama, produciendo el error crítico:
+`unknown input item type: "item_reference"` al intentar encadenar llamadas a herramientas.
+
+**Solución Implementada:**
+Se creó el archivo `providers.json` forzando el dialecto clásico de *Chat Completions*:
+* **Ruta de Configuración:** `C:\Users\lenin\.vix\providers.json`
+* **Definición Clave:** `"wire_api": "chat"` con base URL `http://127.0.0.1:11434/v1`.
+
+### 2.2. Ampliación de la Ventana de Contexto (`num_ctx`)
+El modelo base `qwen3:8b-8k` venía limitado a 8,192 tokens. Este espacio resultaba insuficiente para alojar simultáneamente el prompt de sistema del agente, los esquemas JSON de las herramientas MCP y el historial de conversación.
+
+**Solución Implementada:**
+Se creó la variante especializada `qwen3:8b-agent` mediante un `Modelfile` en Ollama:
+```dockerfile
+FROM qwen3:8b-8k
+PARAMETER num_ctx 16384
+SYSTEM /no_think
+```
+*Comando de generación:* `ollama create qwen3:8b-agent -f Modelfile`
+
+`SYSTEM /no_think` es una instrucción de prompt, no un control fiable del modo thinking. Ollama informa para esta variante que `think` admite `false` y `true`, con `true` como valor predeterminado; para desactivarlo en una petición se debe enviar `think: false`.
+
+---
+
+## 3. Fase 2: Integración de Herramientas MCP en Vixl
+
+En el archivo `C:\Users\lenin\.vixl\mcp.json` se habilitaron cuatro servidores bajo el protocolo abierto Model Context Protocol:
+
+1. **`filesystem` (Acceso a Archivos Locales):**
+   * *Comando:* `npx -y @modelcontextprotocol/server-filesystem C:\Users\lenin\Documents`
+   * *Función:* Lectura, edición y exploración del directorio de trabajo.
+2. **`memory` (Memoria Persistente a Largo Plazo):**
+   * *Comando:* `npx -y @modelcontextprotocol/server-memory`
+   * *Función:* Grafo de conocimiento de entidades y relaciones para recordar contexto entre sesiones.
+3. **`web-search` (Búsqueda Web Gratuita):**
+   * *Comando:* `npx -y @zhafron/mcp-web-search`
+   * *Función:* Búsquedas en internet en vivo mediante DuckDuckGo sin requerir API keys ni suscripciones.
+4. **`local-vision` (Inspección Visual con VLM Local):**
+   * *Comando:* `uvx --with fastmcp==2.12.2 mcp-local-vision`
+   * *Variables de Entorno:* `VISION_MODEL=qwen3-vl:8b-instruct` y `VISION_OLLAMA_HOST=http://127.0.0.1:11434`
+   * *Función:* Permite al agente analizar capturas de pantalla e imágenes locales enviándolas al modelo multimodal local.
+
+---
+
+## 4. Fase 3: Despliegue de LiteLLM Proxy para Control de "Thinking"
+
+### 4.1. El Bucle Infinito del Modo de Pensamiento (Thinking Loop)
+A pesar de la configuración inicial, `qwen3:8b-agent` se atascaba emitiendo cadenas de razonamiento en el campo `reasoning` interno sin ejecutar las llamadas a herramientas ni entregar respuestas finales. Esto ocurría porque Vixl no enviaba el parámetro requerido por Ollama para silenciar el modo de pensamiento en su endpoint `/v1`.
+
+### 4.2. Aislamiento en Entorno Virtual Dedicado
+Para prevenir conflictos de dependencias entre librerías (como el conflicto entre `gtts` y `huggingface-hub` por la versión de `click`), se creó un entorno virtual aislado en Windows:
+* **Ubicación:** `C:\Users\lenin\Documents\AIDevelopment\ollama\qwen3-8b-8k\litellm-env`
+* **Instalación:** `pip install "litellm[proxy]"`
+
+### 4.3. Configuración del Proxy (`config.yaml`)
+LiteLLM intercepta las peticiones de Vixl y pasa el control `think: false` que Ollama reconoce:
+
+```yaml
+model_list:
+  - model_name: qwen3-agent-no-think
+    litellm_params:
+      model: openai/qwen3:8b-agent
+      api_base: http://127.0.0.1:11434/v1
+      api_key: "ollama"
+      extra_body:
+        think: false
+
+litellm_settings:
+  drop_params: true # Descarta parámetros de OpenAI no soportados por Ollama
+
+general_settings:
+  master_key: "os.environ/LITELLM_MASTER_KEY" # Clave de autorización local
+```
+
+`reasoning_effort: "none"` no debe usarse como sustituto de `think: false` para esta ruta local. `extra_body` introduce el campo Ollama en el cuerpo de `/v1/chat/completions`; en una respuesta textual simple se verificó contenido final sin un campo de razonamiento. En una prueba separada con `tool_calls`, Ollama todavía devolvió metadatos de razonamiento; no se debe asumir que `think: false` los elimina en todos los flujos agénticos.
+
+### 4.4. Configuración en Vixl (`settings.json`)
+* **Proveedor Custom:** `providers.custom.litellm`
+* **Base URL:** `http://localhost:4000/v1`
+* **API Key:** `os.environ/LITELLM_MASTER_KEY`
+* **Model ID:** `qwen3-agent-no-think` (mapeado a roles de agente, orquestador y planificación).
+
+---
+
+## 5. Fase 4: Diagnóstico Empírico del Fallo de Visión y Resolución de Bloqueos
+
+Las pruebas de depuración en vivo e inspección forense de la base de datos de Vixl (`vixl.sqlite`), LiteLLM y Ollama revelaron las causas exactas por las que la herramienta `analyze_local_image` provocaba que Vixl se quedara esperando o finalizara en blanco:
+
+### 5.1. Causa Raíz 1: El Servidor MCP `local-vision` Nunca Arrancó (`uvx` Inexistente)
+* En `C:\Users\lenin\.vixl\mcp.json`, el servidor `local-vision` estaba configurado con `command: "uvx"`.
+* En el sistema operativo Windows 11 del host, el ejecutable `uvx.exe` **no está instalado ni existe en el PATH**.
+* Por lo tanto, el proceso del servidor MCP falló de inmediato con error `ENOENT` y la herramienta `analyze_local_image` **nunca llegó a registrarse** en el catálogo de herramientas de Vixl.
+
+### 5.2. Causa Raíz 2: Descarte Silencioso de Herramientas No Registradas en Vixl
+* Al enviar el prompt solicitando explícitamente usar `analyze_local_image`, el modelo `qwen3:8b-agent` obedeció a través de LiteLLM y generó una llamada estructurada válida:
+  `analyze_local_image({"image_path": "...", "question": "..."})` con `finish_reason: "tool_calls"`.
+* Sin embargo, cuando la interfaz Vixl recibió este `tool_calls`, buscó en su registro interno y **no encontró ninguna función asociada** a `analyze_local_image`.
+* Al carecer de un manejador válido, el motor de ejecución agéntica de Vixl abortó el ciclo de forma silenciosa (registrado en la tabla `chat_messages` con `parts_json: []` y `finish: "stop"`), dejando la interfaz visual colgada o vacía sin emitir advertencia al usuario.
+
+### 5.3. Causa Raíz 3: Inviabilidad de Doble Modelo 8B en 8 GB de VRAM (Swapping y Timeouts)
+* Se ejecutó una prueba de inferencia directa enviando la imagen en Base64 al endpoint `/api/generate` de Ollama con el modelo `qwen3-vl:8b-instruct`.
+* **Resultado funcional:** El modelo respondió exitosamente con una descripción detallada y precisa de la geometría 3D y gradientes azules del logo.
+* **Métricas de Rendimiento:**
+  - Tiempo de inferencia: **54.90 segundos**.
+  - Consumo de memoria VRAM: **6,535 MiB** de los 8,188 MiB disponibles en la NVIDIA GeForce RTX 4060.
+* **El Cuello de Botella de Arquitectura:**
+  - `qwen3:8b-agent` ocupa ~5,600 MiB de VRAM.
+  - `qwen3-vl:8b-instruct` ocupa 6,535 MiB de VRAM.
+  - Cargar ambos modelos simultáneamente requeriría >12 GB de VRAM, superando la capacidad física de 8 GB.
+  - Como consecuencia, Ollama debe desalojar el agente a RAM de sistema, cargar el modelo de visión a GPU (15s), generar la respuesta (55s) y luego recargar el agente a GPU (15s). Este ciclo de swapping de ~85 segundos excede los límites de timeout estándar de Vixl y los clientes MCP (fijados habitualmente entre 30 y 60 segundos).
+
+---
+
+## 6. Resolución de Integración: FastMCP Nativo y Mecanismo `call_mcp_tool` en Vixl
+
+Para sortear las limitaciones de `uvx` y registrar con éxito las herramientas en Vixl, se implementaron dos ajustes técnicos cruciales:
+
+### 6.1. Creación del Servidor FastMCP Nativo en Python
+Se implementó un script autocontenido en Python puro: `C:\Users\lenin\Documents\AIDevelopment\ollama\mcp-local-vision\server.py`:
+* **Runtime:** Entorno virtual dedicado con `fastmcp==2.12.2` y `httpx`.
+* **Configuración en Vixl (`Settings → MCP → local-vision`):**
+  - **Transport:** `stdio`
+  - **Command:** `C:\Users\lenin\Documents\AIDevelopment\ollama\qwen3-8b-8k\litellm-env\Scripts\python.exe`
+  - **Args:** `C:\Users\lenin\Documents\AIDevelopment\ollama\mcp-local-vision\server.py`
+  - **Variables de Entorno:** `VISION_MODEL=qwen3-vl:8b-instruct` y `VISION_OLLAMA_HOST=http://127.0.0.1:11434`.
+
+### 6.2. Invocación Canónica en Vixl mediante `call_mcp_tool`
+A diferencia de otros clientes MCP que aplanan las herramientas como funciones de primer nivel, **Vixl encapsula todos los servidores MCP externos bajo una única meta-herramienta nativa**: `call_mcp_tool`.
+* **Firma de Invocación:**
+  ```json
+  {
+    "serverId": "local-vision",
+    "toolName": "analyze_local_image",
+    "args": {
+      "file_path": "C:\\Users\\lenin\\Documents\\Images\\Logos\\Microsoft_Azure.svg.png",
+      "question": "Describe detalladamente el logo, incluyendo su forma, colores y cualquier texto visible."
+    }
+  }
+  ```
+* **Aprobación de Permisos en UI:** Toda herramienta MCP requiere autorización explícita del usuario en la interfaz visual de Vixl (`Allow once` o `Always Allow`).
+
+---
+
+## 7. Validación End-to-End y Diagnóstico de Alucinaciones Semánticas
+
+Al ejecutar la invocación con `call_mcp_tool` y autorizar el permiso permanente ("Always Allow"), el flujo operó de principio a fin sin bloqueos ni errores de protocolo:
+1. Vixl solicitó confirmación y ejecutó `call_mcp_tool`.
+2. El servidor FastMCP en Python leyó el archivo local, codificó en Base64 e invocó Ollama (`qwen3-vl:8b-instruct`).
+3. El modelo de visión respondió en ~50 segundos.
+4. Vixl recibió la respuesta completa y la renderizó en la interfaz de chat.
+
+### El Hallazgo Crítico: Alucinación Semántica de 8B
+Aunque la detección visual de bajo nivel fue impecable (reconoció la letra "A", la forma 3D y los tonos azul marino y cian), el modelo concluyó erróneamente que era el logo de **Adobe**, asociando la "A" estilizada con software creativo en lugar de correlacionar el nombre del archivo (`Microsoft_Azure.svg.png`) y la paleta cromática de Azure. Solo rectificó tras ser confrontado por el usuario en el chat.
+
+Para un análisis detallado sobre el impacto de esta alucinación en entornos autónomos no supervisados, consultar el artículo complementario:
+👉 [Límites de Modelos VLM Locales (8B) y Riesgos en Harnesses Autónomos](../concepts/local-vlm-hallucinations-and-autonomous-harness-limits.md).
+
+---
+
+## 8. Soluciones y Arquitectura Recomendada para Visión Local
+
+1. **Reemplazo de uvx por Python Nativo:** Crear un script FastMCP autocontenido ejecutado directamente por el entorno virtual de Python (`python.exe vision_server.py`) en lugar de depender de `uvx`.
+2. **Uso de un VLM Ultraligero (2B en lugar de 8B):**
+   - En lugar de `qwen3-vl:8b` (6.5 GB), utilizar modelos de visión compactos como **`moondream2`** (~1.8 GB VRAM) o **`minicpm-v`** (~2.5 GB VRAM).
+   - Un modelo de 2 GB permite que coexista en memoria o se cargue en menos de 3 segundos, reduciendo el tiempo total de inferencia a menos de 8 segundos y evitando cualquier riesgo de timeout.
+3. **Alternativa Multimodal Nativa:** Utilizar un único modelo unificado que sea multimodal y soporte tanto texto/herramientas como visión en un solo peso (ejemplo: `llama3.2-vision:11b` cuando haya más VRAM o quantizaciones reducidas).
+
+---
+
+## 9. Buenas Prácticas y Lecciones Aprendidas
+
+1. **Ruta Real de Configuración de Vixl:** Vixl lee de forma primaria `C:\Users\lenin\.vix\` (sin 'l' final) para `providers.json`, mientras que las sesiones, LSPs y extensiones residen en `~/.vixl/`.
+2. **Mínimo de Contexto para Agentes:** Los modelos de 8K tokens no son viables para agentes con múltiples herramientas MCP. Se requiere un mínimo de **16,384 tokens** (`num_ctx 16384`) para dar espacio a los esquemas JSON de las funciones.
+3. **Gobierno del Razonamiento en Qwen3:** En Ollama, controlar el modo thinking con `think: false` en la petición API. Para el alias LiteLLM local se pasa mediante `extra_body`; `reasoning_effort: "none"` y `SYSTEM /no_think` no sustituyen ese control.
+4. **Utilidad de los Proxies de Protocolo:** LiteLLM permite corregir diferencias de especificación entre interfaces agénticas y motores locales sin alterar el código fuente de ninguna de las herramientas.
+5. **Verificación de Binarios en Windows:** Todo comando en `mcp.json` debe comprobarse previamente en la consola del sistema (`where.exe <comando>`) para garantizar que el runtime del host pueda invocarlo sin errores `ENOENT`.
+
+## 10. Integración de Groq GPT-OSS en LiteLLM y Vixl
+
+Cuando Vixl envía el historial de GPT-OSS a Groq, un mensaje previo del asistente puede incluir el campo interno `reasoning_content`. El endpoint de Groq no acepta ese campo de entrada. Si LiteLLM enruta el modelo mediante el adaptador genérico `openai/`, el campo puede llegar intacto al endpoint y producir un error 400 indicando que `messages[n].reasoning_content` no está soportado.
+
+Configurar GPT-OSS con el proveedor nativo de LiteLLM para Groq:
+
+```yaml
+- model_name: groq-gpt-oss-120b
+  litellm_params:
+    model: groq/openai/gpt-oss-120b
+    api_key: "os.environ/GROQ_API_KEY"
+```
+
+El adaptador nativo `groq/` normaliza los mensajes del asistente y elimina los campos internos de LiteLLM antes de reenviar el historial, manteniendo el soporte para herramientas. `drop_params: true` no sustituye esta transformación de mensajes. Guarda `GROQ_API_KEY` en el entorno del usuario de Windows, no como texto literal dentro de `config.yaml`, y reinicia LiteLLM tras cambiar la ruta del modelo.
+
+Para comprobar la llamada a un modelo sin permisos elevados, consulta el espacio disponible con PowerShell y `System.IO.DriveInfo`:
+
+```powershell
+$drive = [System.IO.DriveInfo]::new('C:\')
+[pscustomobject]@{
+    FreeGB = [math]::Round($drive.AvailableFreeSpace / 1GB, 2)
+    TotalGB = [math]::Round($drive.TotalSize / 1GB, 2)
+}
+```
+
+`fsutil volume diskfree C:` puede devolver `Access is denied` si la terminal no está elevada; ese permiso es independiente de la configuración de Groq y el proxy. Durante el diagnóstico del 27 de noviembre de 2026, C: tenía 21.74 GB libres de 952.52 GB.
+
+## 11. Límite TPM de Groq y fallback local
+
+El error `Request too large ... tokens per minute (TPM): Limit 8000, Requested 8110` procede del límite de cuota de Groq, no de PowerShell, del sandbox ni de la conexión de los servidores MCP. En modo agente, la llamada posterior a una herramienta vuelve a incluir el historial, las instrucciones, los esquemas de herramientas y el resultado recibido; repetir la misma solicitud puede volver a superar el mismo umbral. Mantener los cuatro MCP conectados no implica que el sandbox del sistema operativo esté disponible.
+
+Para evitar que un rechazo de Groq termine el turno, el proxy LiteLLM configura un fallback del alias remoto al modelo local de Ollama:
+
+```yaml
+litellm_settings:
+  fallbacks:
+    - groq-gpt-oss-120b: ["qwen3-agent-no-think"]
+```
+
+LiteLLM intenta `qwen3-agent-no-think` si falla `groq-gpt-oss-120b`; el fallback conserva el historial y las herramientas, pero ejecuta la inferencia en `qwen3:8b-agent` por Ollama local y su ventana configurada de 16K. La primera llamada puede tardar más mientras el modelo se carga en memoria. Si el proxy sigue devolviendo `No fallback was attempted`, comprobar que se reinició con este `config.yaml` y que la petición usa el alias `groq-gpt-oss-120b`.
+
+Validación del 28 de noviembre de 2026: LiteLLM 1.111.0 cargó la configuración; salud y catálogo respondieron HTTP 200; una prueba de fallback simulada llegó al destino alternativo. `/api/show` confirma que Qwen tiene thinking habilitado por defecto. Con el modelo cargado, `think: false` respondió sin razonamiento tanto directamente por Ollama como a través del alias LiteLLM. La primera llamada en frío superó el timeout de 10 segundos; no se ejecutó una prueba real de extremo a extremo ante un 429 de Groq.
+
+El fallback no evita que la petición inicial llegue al endpoint de Groq; para contenido confidencial, seleccionar directamente el alias local `qwen3-agent-no-think`. Un `SANDBOX_UNAVAILABLE` sigue siendo un problema independiente del permiso de ejecución de Vixl.
+
+## 12. Selección de la variante Qwen y estado de carga
+
+Para el agente local de Vixl, MCP y fallback de Groq, usar `qwen3:8b-agent` mediante el alias LiteLLM `qwen3-agent-no-think`. Esta variante está derivada del modelo local `qwen3:8b-8k` y se creó con contexto de 16,384 tokens, más apropiado para el prompt del agente y esquemas de herramientas. `qwen3:8b-8k` es la base de 8K y no es la opción recomendada para sesiones agénticas con varios MCP. Reservar `qwen3-vl:8b-instruct` para análisis de imágenes; no es el modelo general del agente y su carga simultánea con el 8B puede forzar intercambio de memoria en una GPU de 8 GB.
+
+El comando `ollama run qwen3:8b-agent` se conecta directamente a Ollama y no pasa por LiteLLM ni hereda `extra_body: {think: false}`. Por eso mostró el flujo de pensamiento: `/api/show` confirma que el valor predeterminado del modelo es `think: true`. Para Vixl, seleccionar `qwen3-agent-no-think`; para una llamada directa al API, enviar `think: false` como documenta [Ollama Thinking](https://docs.ollama.com/capabilities/thinking). Aun así, una prueba de llamada a herramienta devolvió un campo de razonamiento junto con el `tool_call`, por lo que este parámetro no debe tratarse como garantía de ausencia de ese metadato en el camino de herramientas.
+
+En la salida compartida, `ollama ps` mostró 16,384 de contexto y uso mixto CPU/GPU. Que una ejecución posterior muestre `ollama ps` vacío después de unos minutos es normal: indica que el modelo se descargó de memoria por inactividad, no que se eliminó. `ollama list` confirma los modelos instalados.
+
+## 13. Turno de Groq GPT-OSS sin respuesta ni ejecución de herramienta
+
+En el chat `New Agent` del 28 de noviembre, Vixl seleccionó `litellm::groq-gpt-oss-120b`. El registro local muestra un turno terminado normalmente (`finish=stop`, `reason=completed`) y una parte `reasoning`, pero ninguna parte de texto final ni evento `tool-run`. El uso registrado para la llamada principal fue 5,680 tokens de entrada y 532 de salida (374 de razonamiento y 158 de texto); no se registró un error HTTP 429. Por tanto, el fallback Groq→Qwen no se activó: LiteLLM solo aplica el fallback cuando la llamada primaria falla, no cuando el turno termina sin una acción utilizable.
+
+Una sesión anterior de auditoría usó el mismo alias Groq y sí generó eventos `tool-run`; además, una prueba sintética independiente produjo un `tool_call` de Groq a través de LiteLLM. Esto confirma que el proveedor y el ejecutor pueden funcionar, pero no identifica por sí solo si la respuesta de este turno omitió la llamada o si Vixl descartó parte del contenido. El uso indicó 158 tokens de texto, mientras que el mensaje guardado en Vixl solo contiene la parte de razonamiento; sin el cuerpo bruto de esa respuesta no se puede atribuir definitivamente la pérdida al modelo o al adaptador de Vixl.
+
+La corrección anterior del proveedor nativo `groq/` evita reenviar campos internos de razonamiento en el historial; no garantiza que cada turno emita una llamada a herramienta ni que Vixl renderice cualquier respuesta de GPT-OSS. La configuración `think: false` pertenece exclusivamente al alias Ollama y no afecta una conversación que en el selector use Groq. Después de este incidente, cambiar a `qwen3-agent-no-think` debe considerarse una prueba comparativa, no una solución confirmada: el mismo síntoma se reprodujo con ambos alias. `MCP 4/4` confirma conectividad MCP, no que se haya ejecutado PowerShell.
+
+## 14. Reproducción del turno sin respuesta con Qwen y estado del proxy
+
+El 28 de noviembre, alrededor de las 11:00, un chat nuevo seleccionó `litellm::qwen3-agent-no-think` y usó el mismo prompt de auditoría de 741 caracteres que el intento anterior con Groq. El registro de Vixl volvió a terminar normalmente, pero guardó solo una parte `reasoning` de 3,018 caracteres: no hay parte `text` ni evento `tool-run`. El uso de la llamada principal fue 5,680 tokens de entrada y 804 de salida (636 de razonamiento y 168 de texto); el total visible de Vixl incluye además la generación del título. No aparece un error del proveedor en el registro del turno.
+
+El fingerprint del prompt coincide con el de la ejecución Groq fallida y con el de un turno anterior que sí produjo eventos `tool-run` en Vixl. Esto descarta un cambio del texto como explicación suficiente. La repetición con dos proveedores y la discrepancia entre `text_tokens` registrados y la ausencia de una parte de texto en Vixl apuntan a investigar el manejo/persistencia de la respuesta en la ruta Vixl↔LiteLLM; no prueban qué componente descartó el contenido ni si se emitió un `tool_call`.
+
+Comprobaciones locales del mismo momento: el proceso LiteLLM seguía activo y escuchaba en el puerto 4000; `/health/liveliness` devolvió HTTP 200. Una consulta no autenticada a `/v1/models` devolvió HTTP 401, lo cual por sí solo no indica fallo del proxy. Ollama respondió HTTP 200 a `/api/version` (0.40.18) y `/api/ps` mostró `qwen3:8b-agent` cargado con contexto 16,384. No se encontraron archivos `*.log` en el directorio de configuración ni en las ubicaciones comunes consultadas; la configuración revisada tampoco declara logging a archivo o base de datos.
+
+No se pudo leer el buffer visual de la terminal de LiteLLM porque esta sesión de Copilot corre desatendida y Computer Use está deshabilitado. Para separar el parser de Vixl de la salida del modelo, el siguiente diagnóstico requiere revisar esa terminal alrededor de la llamada y registrar, sin prompts ni claves, el `finish_reason`, el conteo de `tool_calls` y cualquier error/correlation ID. No activar logging bruto de solicitudes/respuestas: podría exponer prompts, datos locales o credenciales.
+
+La evidencia, la matriz para distinguir fallos de proveedor/sandbox y la secuencia de diagnóstico están modularizadas en [Diagnóstico de turnos agénticos sin respuesta en Vixl](../concepts/vixl-agent-no-response-troubleshooting.md).
+
+La autenticación de la sincronización con Gemini Notebook depende del contexto Windows/WSL que inicia el MCP; ver [Autenticación y sincronización de Gemini Notebook](./gemini-notebook-authentication.md).
+
+
+================================================================================
+# FILE: wiki/systems/remote-admin-setup-scripts.md
+================================================================================
+
+---
+type: system
+title: "Scripts de preparación de acceso remoto para Windows y AlmaLinux"
+description: "Auditoría y configuración explícita de Tailscale más OpenSSH para administrar la laptop y el HP ProLiant desde Android, con logs y firewall restringido"
+tags: [remote-admin, tailscale, openssh, windows-11, almalinux-9, firewall, android]
+created: 2026-11-30
+updated: 2026-11-30
+---
+
+# Scripts de preparación de acceso remoto para Windows y AlmaLinux
+
+## Alcance y límites
+
+Estos scripts preparan el acceso de terminal por Tailscale y OpenSSH; no convierten el dashboard ni Cloud Relay en un plano de control, no ejecutan prompts, no instalan un agente de shell y no abren puertos en el router. Ambos funcionan en modo de solo lectura por defecto. El modo `--apply` o `-Apply` cambia servicios y firewall, y requiere datos explícitos del teléfono.
+
+No se descargan paquetes automáticamente. Primero instala Tailscale desde su fuente oficial en Android, Windows y AlmaLinux, inicia sesión en la misma tailnet y verifica la identidad de cada dispositivo. En Windows, instala OpenSSH Server desde Características opcionales si aún no está presente. En el teléfono, conserva la clave privada en el almacén seguro del cliente SSH; no la copies al repositorio ni a logs.
+
+Usa una cuenta SSH estándar ya existente, no `root` ni una cuenta administradora. Antes del viaje, configura y prueba autenticación por clave pública. El firewall no sustituye las ACL de Tailscale ni la autenticación SSH.
+
+## Estado y enrolamiento del teléfono Android
+
+Las capturas del 2026-11-30 muestran Android 15 con Tailscale 1.104.7: se aceptó el permiso del perfil VPN, se autenticó una cuenta y el dispositivo llegó a estado **Connected**. Esto confirma que el teléfono se incorporó a la tailnet; no prueba que la laptop o el servidor ya estén conectados ni que SSH funcione desde la red móvil. El correo, nodekey y dirección privada Tailscale visibles en las capturas se omiten de la Wiki.
+
+En el teléfono:
+
+1. Instala la app oficial [Tailscale para Android](https://play.google.com/store/apps/details?id=com.tailscale.ipn) y autentícate con la identidad que usarás en Windows y AlmaLinux.
+2. Acepta el permiso de Android para crear la conexión VPN y confirma **Connected**.
+3. Mantén **Exit node: None**. No hace falta enrutar todo el tráfico de Internet por casa para alcanzar los otros dispositivos de la tailnet.
+4. Mantén **Allow LAN access** desactivado salvo que necesites acceder a otros equipos de la LAN doméstica que no estén en Tailscale.
+5. La captura muestra Tailscale DNS activo. **Remote client logging** aparece habilitado; desactívalo después del diagnóstico salvo que necesites enviar registros a Tailscale con conocimiento de que son datos de diagnóstico.
+6. Copia la IP Tailscale del teléfono solo al parámetro local `-PhoneTailscaleIp` o `--phone-ip` cuando apliques el firewall. No la guardes en Git, Wiki, capturas compartidas ni logs.
+
+Guía oficial: [instalar Tailscale en Android](https://tailscale.com/docs/install/android). Revisa en la consola de administración de Tailscale que cada dispositivo esperado aparezca en la misma tailnet.
+
+## Windows 11
+
+Script: [`scripts/setup-remote-admin-windows.ps1`](../../scripts/setup-remote-admin-windows.ps1).
+
+1. Descarga el instalador oficial desde [Tailscale para Windows](https://tailscale.com/download/windows), instálalo e inicia sesión en la misma tailnet que Android.
+2. Confirma que el icono de Tailscale indique conexión y que la laptop aparezca en la consola de administración. No configures un exit node para este uso.
+3. Instala **OpenSSH Server** desde **Configuración → Sistema → Características opcionales → Agregar una característica** si todavía no aparece. Crea/elige una cuenta local estándar y configura autenticación SSH con clave pública; no uses una cuenta administradora ni root.
+
+Abre PowerShell como administrador desde la raíz del repositorio. La auditoría inicial no cambia servicios ni firewall:
+
+```powershell
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\scripts\setup-remote-admin-windows.ps1
+```
+
+`-ExecutionPolicy Bypass` aplica solo al proceso lanzado; no cambia la política global del equipo. Si CHECK-ONLY confirma Tailscale activo y OpenSSH instalado, abre PowerShell **como administrador** y aplica la regla restringida a la IP Tailscale del Android y a una cuenta local estándar existente:
+
+```powershell
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\scripts\setup-remote-admin-windows.ps1 -Apply -PhoneTailscaleIp 100.x.x.x -SshUser usuario-estandar
+```
+
+El script comprueba Windows, OpenSSH Server, Tailscale, la cuenta local y el puerto TCP/22. En modo de aplicación habilita `sshd` al inicio, crea una regla TCP/22 limitada a la IP Tailscale del teléfono y deshabilita la regla amplia predeterminada `OpenSSH-Server-In-TCP` si existe. No instala características ni software. Revisa también otras reglas de firewall que pudieran permitir SSH sin esa restricción.
+
+El log se escribe en `%LOCALAPPDATA%\Xeon-Nexus-Sentinel\logs\remote-admin-windows-<fecha>.log`. Para leer el último log:
+
+```powershell
+$log = Get-ChildItem "$env:LOCALAPPDATA\Xeon-Nexus-Sentinel\logs\remote-admin-windows-*.log" |
+    Sort-Object LastWriteTime -Descending |
+    Select-Object -First 1
+Get-Content $log.FullName
+```
+
+### Resultado CHECK-ONLY en Windows 11 (2026-11-30, 13:05)
+
+La ejecución desde PowerShell usando la ruta UNC de WSL terminó con `PASS=2`, `WARN=4`, `FAIL=0` y código de salida `0`. Se confirmaron Windows 11 Pro y privilegios de administrador. Las advertencias indican prerequisitos pendientes: no está instalado OpenSSH Server, Tailscale no fue detectado, no existe el servicio `sshd` y todavía no hay una conexión TCP local a `localhost:22`. El puerto cerrado es esperable antes de instalar y configurar SSH.
+
+CHECK-ONLY no modificó servicios ni firewall. Instala OpenSSH Server desde Características opcionales, instala e inicia sesión en Tailscale y vuelve a ejecutar CHECK-ONLY. Solo después de validar una cuenta local estándar con clave pública procede con `-Apply`. Esta auditoría no demuestra conectividad desde Android ni desde Telcel.
+
+Si la cuenta estándar necesita conectarse también desde la laptop u otro equipo de administración, incluye la IP de ese dispositivo en una política de firewall revisada; no amplíes el alcance a toda la red sin evaluar las ACL. Revisa además que no haya otras reglas de entrada que permitan TCP/22 de forma general.
+
+## HP ProLiant con AlmaLinux 9
+
+Script: [`server/scripts/setup-remote-admin-almalinux.sh`](../../server/scripts/setup-remote-admin-almalinux.sh).
+
+AlmaLinux 9 deriva de RHEL y está cubierto por la guía de instalación de Tailscale para Linux. Este procedimiento usa el repositorio RPM estable para CentOS 9/RHEL 9 y limita la descarga del archivo del repositorio a 10 segundos:
+
+```bash
+sudo curl --fail --location --silent --show-error --max-time 10 \
+  --output /etc/yum.repos.d/tailscale.repo \
+  https://pkgs.tailscale.com/stable/centos/9/tailscale.repo
+sudo dnf --setopt=timeout=10 --setopt=retries=0 install tailscale openssh-server
+sudo systemctl enable --now tailscaled sshd
+timeout 10s sudo tailscale up
+timeout 5s tailscale status
+timeout 5s tailscale ip -4
+```
+
+Completa el login que indique `tailscale up` con la misma identidad del teléfono. Si el comando alcanza su timeout, consulta `tailscale status` antes de repetirlo. La IP devuelta identifica el servidor dentro de la tailnet; mantenla fuera de archivos públicos, Wiki y logs. No uses `tailscale set --ssh` como sustituto del usuario limitado y la regla firewalld de este procedimiento.
+
+Si el repositorio no está clonado en el HP, copia el script desde Windows por una sesión SSH ya validada o usa un medio local:
+
+```powershell
+scp .\server\scripts\setup-remote-admin-almalinux.sh usuario-estandar@IP-DEL-HP:/tmp/setup-remote-admin-almalinux.sh
+```
+
+Antes de restringir el firewall, crea una cuenta no-root, instala una clave SSH pública para ella y confirma que la configuración efectiva de `sshd` no permite login root por contraseña. La instalación previa de OpenSSH no configura esas políticas. Ejecuta primero la auditoría sin cambios:
+
+```bash
+sudo bash /tmp/setup-remote-admin-almalinux.sh --check-only
+```
+
+Para aplicar, usa la IP Tailscale del Android y una cuenta Linux no-root existente:
+
+```bash
+sudo bash /tmp/setup-remote-admin-almalinux.sh \
+  --apply \
+  --phone-ip 100.x.x.x \
+  --ssh-user usuario-estandar \
+  --confirm-firewall-lockdown
+```
+
+La confirmación es obligatoria porque el script puede retirar las reglas generales `ssh` y `22/tcp` de la zona firewalld seleccionada y reemplazarlas por una regla limitada a la IP `/32` del teléfono. Otros clientes de esa misma zona, incluida la laptop, podrían perder SSH; ejecuta el cambio en una consola local o con un canal de recuperación disponible y revisa las reglas directas y rich rules no administradas por el script. Si firewalld o Tailscale no están activos, el script aborta en vez de abrir un acceso alternativo.
+
+El script habilita `tailscaled` y `sshd`, pero no ejecuta `tailscale up`, no instala RPM y no cambia `sshd_config`. Si el diagnóstico reporta acceso root o contraseñas, configura primero la autenticación segura de una cuenta no-root y revisa `PermitRootLogin`/`PasswordAuthentication`. Verifica y rota cualquier credencial histórica antes de habilitar SSH.
+
+Como root, el log queda en `/var/log/xeon-sentinel/remote-admin-almalinux-<fecha>.log`; sin elevación, se guarda en `~/.local/state/xeon-sentinel/logs/`. Para leer el último log:
+
+```bash
+sudo bash -c 'log=$(ls -1t /var/log/xeon-sentinel/remote-admin-almalinux-*.log | head -n 1); cat "$log"'
+```
+
+## Pruebas de extremo a extremo desde Android
+
+Cuando ambos nodos reporten Tailscale activo y SSH escuchando:
+
+1. Apaga Wi-Fi en Android y habilita datos Telcel 5G.
+2. Desde el cliente SSH, conéctate a la IP Tailscale de cada equipo con la cuenta estándar y su clave.
+3. Acepta y verifica la huella de host por un canal confiable la primera vez.
+4. Ejecuta `whoami` y `hostname`; confirma que el usuario no sea administrador/root.
+5. Repite después de reiniciar Windows, el HP y el router. Confirma también que no se publicaron SSH, Cockpit ni RDP en la WAN.
+
+Una auditoría local exitosa solo comprueba configuración y escucha local; no demuestra que Telcel, Tailscale ni las ACL permitan el acceso remoto. El estado **Connected** del Android solo prueba el teléfono. La prueba móvil y la ejecución sobre el HP físico siguen pendientes hasta que ambos nodos estén enrolados y se complete la prueba SSH desde Telcel.
+
+### Revalidación local del 2026-11-30
+
+- Windows 11 Pro (13:05): CHECK-ONLY terminó con PASS=1, WARN=4, FAIL=0. Tailscale y el servicio `sshd` no estaban disponibles; consultar la característica opcional OpenSSH requirió elevación. No se aplicaron cambios.
+- Windows 11 Pro (14:57, tras instalar y conectar Tailscale): Se verificó en vivo el servicio `Tailscale` (`Running`), el binario `C:\Program Files\Tailscale\tailscale.exe` y el estado `BackendState=Running` (`SelfOnline=True`), detectando al nodo `android` en línea dentro de la misma tailnet (`Online=True`). El servicio `sshd` sigue sin instalarse (`NotInstalled`) y el HP ProLiant (AlmaLinux 9) aún no aparece enrolado en la tailnet. Se omiten correos, nodekeys e IPs privadas Tailscale.
+- Ubuntu 20.04 en WSL: `bash -n` pasó y CHECK-ONLY terminó con PASS=0, WARN=7, FAIL=0 porque el sistema no es AlmaLinux 9 y no tiene los servicios/firewall esperados. Esto valida sintaxis y ejecución en WSL, no el HP.
+- HP ProLiant AlmaLinux 9: no se ejecutó el script en el servidor físico en esta revalidación.
+
+Los logs de ambas auditorías locales se leyeron. Repite CHECK-ONLY en los hosts correctos antes de usar `--apply`; el resultado de WSL nunca debe interpretarse como estado del HP.
+
+## Límites operativos
+
+- Los scripts no administran ni corrigen el estado de la batería CMOS, el UPS, la suspensión de Windows o el acceso fuera de banda a iLO.
+- No habilitan Cockpit, escritorio remoto, TeamViewer, RustDesk, prompts del stack ni ejecución remota de comandos desde el dashboard.
+- El script Linux elimina reglas generales de SSH solo de la zona elegida al aplicar; revisa todas las zonas y políticas de firewall si el servidor tiene otros clientes.
+- No habilites SSH hasta rotar credenciales históricas, usar una cuenta no-root y probar autenticación por clave. No almacenes secretos en la Wiki ni en Git.
+- El sistema Windows puede tener otras reglas de firewall para TCP/22; audítalas antes de viajar.
+- Los logs registran comprobaciones y resultados, no contraseñas ni claves privadas.
+
+Véase también [remote-admin-android-cloud-relay.md](./remote-admin-android-cloud-relay.md) para el análisis de arquitectura y los límites actuales del Relay.
+
+## Fuentes oficiales de instalación
+
+- [Tailscale para Windows](https://tailscale.com/docs/install/windows)
+- [Tailscale para Linux (RHEL y derivados)](https://tailscale.com/docs/install/linux)
+- [Repositorio RPM estable para CentOS 9](https://pkgs.tailscale.com/stable/centos/9/tailscale.repo)
+- [Tailscale para Android](https://tailscale.com/docs/install/android)
+
+
+================================================================================
+# FILE: wiki/systems/remote-mcp-over-tailscale.md
+================================================================================
+
+---
+title: "Servidores MCP remotos sobre Tailscale"
+type: system
+description: "Arquitectura para conectar VS Code Copilot a un endpoint MCP HTTP privado en una tailnet"
+tags: [mcp, tailscale, vscode, copilot, remote-access, security]
+created: 2026-11-30
+updated: 2026-11-30
+status: draft
+---
+
+# Servidores MCP remotos sobre Tailscale
+
+## Evidencia y estado actual
+
+Las capturas del 2026-11-30 muestran dos dispositivos conectados a la tailnet: Android y Windows 11. No muestran el HP/AlmaLinux ni un endpoint MCP. No se registran aquí el correo ni las direcciones Tailscale visibles.
+
+La conexión a Tailscale crea conectividad IP privada entre dispositivos autorizados; no instala ni convierte un servidor MCP. El estado Connected no confirma que una aplicación escuche, que el firewall permita el puerto ni que VS Code pueda usar sus herramientas.
+
+## Elegir el transporte MCP correcto
+
+- **stdio:** VS Code inicia el proceso MCP localmente y se comunica por entrada/salida estándar. No escucha un puerto TCP y no puede hacerse accesible con `tailscale serve` por sí solo.
+- **HTTP remoto:** el MCP server implementa un endpoint HTTP compatible con MCP, preferentemente Streamable HTTP. VS Code puede conectarse a una URL de servidor remoto.
+- **Puente stdio a HTTP:** requiere un proxy/adapter separado. No es una función de Tailscale; antes de usarlo hay que revisar quién mantiene el puente, su autenticación y qué herramientas expone.
+
+Tailscale Serve es un reverse proxy privado para publicar un servicio HTTP local dentro de la tailnet, con HTTPS. No implementa el protocolo MCP ni transforma stdio en HTTP. **Tailscale Funnel no es apropiado** para este caso porque expone el servicio a Internet.
+
+## Diseño recomendado para Windows o AlmaLinux
+
+1. Instala y conecta Tailscale en el equipo que ejecutará el MCP server. Las capturas actuales no prueban que AlmaLinux esté enrolado.
+2. Usa un MCP server que implemente HTTP compatible y escucha solo en loopback, por ejemplo `127.0.0.1:3000`; el puerto y la ruta dependen del servidor real.
+3. En el mismo equipo, publica ese servicio de forma privada con Tailscale Serve. Ejemplo conceptual, solo después de instalar y configurar el MCP HTTP server:
+
+   ```bash
+   sudo tailscale serve --https=443 http://127.0.0.1:3000
+   ```
+
+   En Windows ejecuta Tailscale Serve desde una consola elevada según la instalación. Comprueba el estado con `tailscale serve status`. El endpoint público dentro de la tailnet tendrá un nombre HTTPS de Tailscale; usa la ruta MCP que documente el servidor, no supongas que siempre es `/mcp`.
+4. Aplica una política Tailscale de mínimo privilegio para que solo los clientes previstos lleguen al host y puerto del servicio. Conserva además autenticación y autorización a nivel de aplicación si las herramientas permiten leer o cambiar archivos, administrar sistemas o ejecutar acciones.
+5. En VS Code, agrega el endpoint como MCP remoto HTTP mediante **Chat: Open Customizations → MCP Servers → Add Server → HTTP**. Alternativamente, la configuración nativa de Copilot usa un archivo personal `~/.copilot/mcp-config.json` o `.mcp.json` en la raíz del workspace. No copies el formato heredado `.vscode/mcp.json`/`servers` para una configuración nueva de Copilot.
+
+Ejemplo de forma para la configuración nativa; sustituye el host y la ruta por los datos reales del servicio. No contiene credenciales:
+
+```json
+{
+  "mcpServers": {
+    "xeonRemote": {
+      "type": "http",
+      "url": "https://<magicdns-fqdn>/<ruta-mcp>",
+      "tools": ["<herramienta-de-solo-lectura>"]
+    }
+  }
+}
+```
+
+La configuración **Copilot Global** es personal al host donde se ejecuta el harness; no se sincroniza automáticamente con otra computadora ni se reenvía a una sesión remota. Configura el MCP en el entorno de ejecución que realmente use VS Code/Copilot.
+
+## Qué significa para Android
+
+La app Tailscale del Android permite que el teléfono llegue a servicios privados permitidos por la tailnet; no convierte el teléfono en un cliente MCP ni inicia llamadas de herramientas desde Copilot. El dashboard del proyecto ahora incorpora una consola de prompts para el agente local de Ollama por Tailscale Serve. Esa ruta es inferencia de texto, no MCP y no ejecuta shell. El agente debe configurarse en el nodo que ejecuta Ollama antes de que la consola funcione; la implementación en el repositorio aún no demuestra conectividad desde el teléfono.
+
+Si el MCP solo es necesario para una sesión de desarrollo en VS Code, es más simple mantener el servidor stdio en el mismo entorno donde corre el harness. Reserva el endpoint HTTP por Tailscale para el caso real de acceso entre hosts.
+
+## Validación antes de usar
+
+- Verifica que Windows y el host MCP aparecen conectados en la misma tailnet y que la política permite solo el acceso requerido.
+- Comprueba `tailscale serve status` en el host, que el servicio responda en loopback y que la URL HTTPS resuelva desde Windows.
+- En VS Code, usa una llamada MCP de solo lectura y revisa que aparezca el tool call del servidor correcto. Una respuesta plausible sin llamada de herramienta no confirma conectividad.
+- No habilites Funnel, no abras el puerto del router y no publiques el listener MCP en `0.0.0.0` sin una necesidad y controles revisados.
+- No hay una prueba de MCP ejecutada en esta tarea; el análisis de capturas confirma solo la conectividad de Android y Windows en Tailscale.
+
+## Fuentes oficiales
+
+- [Tailscale Serve](https://tailscale.com/docs/reference/tailscale-cli/serve)
+- [Control de acceso de Tailscale](https://tailscale.com/docs/features/access-control)
+- [Agregar y usar servidores MCP en VS Code](https://code.visualstudio.com/docs/agent-customization/mcp-servers)
+- [Referencia de configuración MCP de Copilot](https://code.visualstudio.com/docs/agents/reference/mcp-configuration)
+
+Véase también [remote-prompt-dispatch.md](./remote-prompt-dispatch.md) para el flujo separado de inferencia remota desde el dashboard.
+
+
+================================================================================
+# FILE: wiki/systems/hybrid-cloud-inference-nvidia-nim.md
+================================================================================
+
+# Inferencia Híbrida en la Nube con NVIDIA NIM, LiteLLM y Vixl IDE
+
+---
+title: Inferencia Híbrida en la Nube con NVIDIA NIM, LiteLLM y Vixl IDE
+type: system
+tags: [cloud-ai, nvidia-nim, litellm, vixl, moonshot-kimi, nemotron, mcp, hybrid-stack]
+created: 2026-11-27
+updated: 2026-11-27
+status: stable
+---
+
+## 1. Resumen Ejecutivo
+
+Para superar las barreras de memoria VRAM (límite de 8 GB en la GPU NVIDIA RTX 4060) y eliminar las alucinaciones semánticas presentes en modelos locales compactos de 8B, se diseñó e implementó una **arquitectura de inferencia híbrida**.
+
+Esta solución unifica el motor local **Ollama** con el catálogo empresarial gratuito de **NVIDIA NIM (`build.nvidia.com`)** mediante **LiteLLM Proxy** actuando como bus central en el puerto `4000`. La interfaz **Vixl IDE** interactúa de manera transparente con ambos mundos, permitiendo alternar entre privacidad total offline y modelos de frontera en la nube (>100B, 1M de ventana de contexto y VLM nativo) manteniendo la ejecución de herramientas locales mediante **Model Context Protocol (MCP)**.
+
+---
+
+## 2. Topología de la Arquitectura Híbrida
+
+```text
+                               ┌────────────────────────────────────────────────────────┐
+                               │                    Vixl IDE (Host)                     │
+                               │  - Selector de Modelos en Chat (providers.json)        │
+                               │  - Servidores MCP locales (filesystem, memory, vision) │
+                               └──────────────────────────┬─────────────────────────────┘
+                                                          │ HTTP (Chat Completions)
+                                                          ▼
+                               ┌────────────────────────────────────────────────────────┐
+                               │             LiteLLM Proxy (Puerto 4000)                │
+                               │           C:\...\litellm-env\config.yaml               │
+                               └──────┬───────────────────────────────────┬─────────────┘
+                                      │                                   │
+                                      ▼                                   ▼
+                         [ Ollama Local (11434) ]               [ NVIDIA NIM API Cloud ]
+                           - qwen3:8b-agent                       https://integrate.api.nvidia.com/v1
+                           - qwen3-vl:8b                          - moonshotai/kimi-k3.1-pro (1M ctx)
+                           (100% Privado / Offline)               - nvidia/nemotron-3.5-super-vl-120b
+                                                                  - nvidia/nemotron-3.5-lightning-30b
+                                                                  (0 GB VRAM local / 40 RPM gratis)
+```
+
+---
+
+## 3. Catálogo de Modelos Integrados vía NVIDIA NIM
+
+Al consultar el endpoint `https://integrate.api.nvidia.com/v1/models` con la clave personal `nvapi-...`, se seleccionaron los siguientes modelos de alto rendimiento para el entorno de desarrollo:
+
+1. **`moonshotai/kimi-k3.1-pro` (Kimi K3 Pro):**
+   - **Ventana de Contexto:** 1,048,576 tokens (1M tokens).
+   - **Capacidades:** Visión multimodal (VLM), soporte nativo de llamadas a herramientas (`tools: true`) y modo de razonamiento estructurado (`thinking: true`).
+   - **Caso de uso principal:** Análisis de bases de código completas, lectura de documentos masivos y resolución de problemas arquitectónicos complejos.
+
+2. **`nvidia/nemotron-3.5-super-vl-120b-a12b` (Nemotron Super VL):**
+   - **Tamaño:** 120B de parámetros.
+   - **Capacidades:** Visión de alta fidelidad, comprensión espacial de capturas de pantalla, diagramas y diseño de interfaces.
+   - **Caso de uso principal:** Sustitución de modelos VLM locales de 8B para eliminar alucinaciones en inspección visual sin saturar la VRAM local.
+
+3. **`nvidia/nemotron-3.5-lightning-30b-a3b` (Nemotron Lightning):**
+   - **Tamaño:** 30B de parámetros.
+   - **Capacidades:** Optimizado para latencia ultrabaja y generación rápida de código.
+   - **Caso de uso principal:** Autocompletado, formateo, refactorización y docstrings interactivos.
+
+---
+
+## 4. Implementación y Configuración del Stack
+
+### 4.1. Configuración de LiteLLM (`config.yaml`)
+El archivo `C:\Users\lenin\Documents\AIDevelopment\ollama\qwen3-8b-8k\config.yaml` mapea los identificadores amigables hacia los endpoints correspondientes:
+
+```yaml
+model_list:
+  # Inferencia Local (Ollama)
+  - model_name: qwen3-agent-no-think
+    litellm_params:
+      model: openai/qwen3:8b-agent
+      api_base: http://127.0.0.1:11434/v1
+      api_key: "ollama"
+      reasoning_effort: "none"
+
+  # Inferencia en la Nube (NVIDIA NIM)
+  - model_name: kimi-k3-pro-nvidia
+    litellm_params:
+      model: openai/moonshotai/kimi-k3.1-pro
+      api_base: https://integrate.api.nvidia.com/v1
+      api_key: "os.environ/NVIDIA_API_KEY"
+
+  - model_name: nemotron-super-vl-nvidia
+    litellm_params:
+      model: openai/nvidia/nemotron-3.5-super-vl-120b-a12b
+      api_base: https://integrate.api.nvidia.com/v1
+      api_key: "os.environ/NVIDIA_API_KEY"
+
+  - model_name: nemotron-lightning-nvidia
+    litellm_params:
+      model: openai/nvidia/nemotron-3.5-lightning-30b-a3b
+      api_base: https://integrate.api.nvidia.com/v1
+      api_key: "os.environ/NVIDIA_API_KEY"
+
+litellm_settings:
+  drop_params: true
+
+general_settings:
+  master_key: "os.environ/LITELLM_MASTER_KEY"
+```
+
+### 4.2. Registro en Vixl IDE (`providers.json`)
+Tanto en `C:\Users\lenin\.vix\providers.json` como en `C:\Users\lenin\.vixl\providers.json`, el proveedor LiteLLM expone la lista completa:
+
+```json
+{
+  "providers": {
+    "litellm": {
+      "name": "LiteLLM Proxy",
+      "base_url": "http://localhost:4000/v1",
+      "wire_api": "chat",
+      "models": [
+        "qwen3-agent-no-think",
+        "kimi-k3-pro-nvidia",
+        "nemotron-super-vl-nvidia",
+        "nemotron-lightning-nvidia"
+      ]
+    }
+  }
+}
+```
+
+---
+
+## 5. Desacoplamiento de Inferencia y Ejecución de Herramientas (MCP)
+
+Uno de los mayores beneficios de esta topología es la separación entre el procesamiento del lenguaje y la ejecución en el sistema de archivos:
+1. El usuario envía una consulta solicitando leer o editar un archivo local mientras está seleccionado `kimi-k3-pro-nvidia`.
+2. El prompt viaja a la nube de NVIDIA donde el modelo de 1M de contexto determina que requiere ejecutar `call_mcp_tool`.
+3. Vixl recibe la instrucción en su entorno anfitrión (Windows 11 / WSL2), solicita permiso interactivo (*"Always Allow"*) y corre la herramienta en local (`filesystem`, `memory`, `local-vision`).
+4. El resultado se reinyecta al modelo en la nube para generar el análisis final.
+
+Esto permite que un modelo de frontera de 120B o 1M de contexto opere directamente sobre el disco local sin consumir un solo megabyte de VRAM en la GPU de la laptop.
+
+---
+
+## 7. Integración Nativa en Antigravity IDE: Servidor MCP `nvidia-nim`
+
+Para replicar y superar las capacidades del servidor MCP `ollama-local`, se implementó el servidor nativo FastMCP `C:\Users\lenin\Documents\AIDevelopment\ollama\nvidia_mcp_server.py`, registrado en `C:\Users\lenin\.gemini\config\mcp_config.json`:
+
+### 7.1. Herramientas Expuestas para Agentes en Antigravity
+1. **`consultar_modelo_nvidia(prompt: str, modelo: str = "lightning")`:**
+   - Permite delegar tareas de código y refactorización a `nvidia/nemotron-3.5-lightning-30b` (~2s de respuesta) o razonamiento de arquitectura masiva a `moonshotai/kimi-k3.1-pro` (1M tokens de ventana de contexto).
+2. **`analizar_imagen_nvidia(image_path: str, question: str)`:**
+   - Ingesta imágenes locales codificadas en Base64 directamente hacia el modelo multimodal `nvidia/nemotron-3.5-super-vl-120b-a12b`.
+   - Ofrece una precisión visual sin alucinaciones (reconociendo geometrías, paletas de colores y marcas exactas) con 0% de consumo de memoria VRAM en la GPU local.
+
+---
+
+## 8. Política de Seguridad y Cero Secretos
+
+Siguiendo el estándar de DevSecOps del proyecto:
+* La clave real `NVIDIA_API_KEY=[REDACTED]` reside exclusivamente en `.env` (ignorado por `.gitignore`) y en la configuración local de Antigravity IDE.
+* En el repositorio Git únicamente se rastrea `.env.example` con la plantilla pública `NVIDIA_API_KEY=[REDACTED]`.
+* Toda rotación o adición de proveedores en la nube debe cumplir con la validación de GitGuardian antes de ser enviada al control de versiones.
+
+
+================================================================================
+# FILE: wiki/systems/nextjs-dashboard.md
+================================================================================
+
+---
+type: system
+title: "Frontend Next.js en GitHub Pages"
+description: "Panel de control estático con autenticación en cliente para monitoreo de telemetría y estado de servidores"
+tags: [nextjs, react, tailwindcss, typescript, github-pages, ssg]
+created: 2026-11-22
+updated: 2026-11-22
+---
+
+# Frontend Next.js en GitHub Pages (`dashboard`)
+
+## 1. Arquitectura de Exportación Estática
+
+La aplicación está construida sobre **Next.js 14+** con App Router y configurada con `output: 'export'`. Esto permite que el sitio se compile a un conjunto de ficheros HTML, JS y CSS listos para ser servidos por la infraestructura CDN de GitHub Pages sin costo.
+
+## 2. Componentes Clave
+
+1. **`AuthGuard.tsx`**: Componente de orden superior que intercepta la navegación. Comprueba la validez del token JWT almacenado en `sessionStorage`; si expira o no existe, redirige de inmediato a `/login`.
+2. **`ServerMetrics.tsx`**: Representación gráfica y métricas en tiempo real de porcentaje de CPU por hilo, memoria RAM ocupada, swap, temperatura y latencia de red.
+3. **`AiStatus.tsx`**: Monitor del motor de inferencia local. Indica el modelo activo, velocidad de procesamiento en tokens por segundo (tok/s) y latencia al primer token (TTFT).
+4. **`MiningStatus.tsx`**: Panel de telemetría de XMRig con hashrate instantáneo (H/s), hilos asignados, shares validados y estado del semáforo de gobernanza de recursos.
+5. **`lib/crypto.ts`**: Utilidad criptográfica cliente que calcula el resumen SHA-256 o PBKDF2 de la contraseña antes de su transmisión a la API.
+
+## 3. Parámetros de Configuración (`next.config.mjs`)
+- `basePath`: `'/xeon-nexus-sentinel'`
+- `trailingSlash`: `true`
+- `images`: `{ unoptimized: true }`
+
+
+================================================================================
+# FILE: wiki/systems/github-copilot-byok-nvidia-groq.md
+================================================================================
+
+---
+type: system
+title: "Uso de NVIDIA NIM y Groq en GitHub Copilot mediante BYOK"
+description: "Compara los proveedores de Vixl/LiteLLM con el catálogo de Copilot y registra el camino BYOK y su estado de validación local."
+tags: [github-copilot, vscode, byok, nvidia-nim, groq, litellm, vixl]
+created: 2026-11-30
+updated: 2026-11-30
+---
+
+# Uso de NVIDIA NIM y Groq en GitHub Copilot mediante BYOK
+
+## Conclusión
+
+Los alias de NVIDIA NIM y Groq usados por Vixl no se agregan automáticamente al catálogo de modelos hospedados por GitHub Copilot. Vixl tiene su propio registro de proveedores y se conecta a LiteLLM; Copilot no lee esos archivos ni las credenciales de Vixl.
+
+VS Code sí ofrece una ruta distinta: configurar un endpoint personalizado BYOK (Bring Your Own Key) para el harness de Copilot. La opción permite que el chat use un endpoint compatible como LiteLLM, sujeto a que BYOK esté habilitado, a que la configuración del proveedor sea compatible y a las políticas de la organización. Esto no convierte el modelo externo en un modelo hospedado o facturado por GitHub.
+
+## Diferencia entre Vixl y Copilot
+
+La ruta que documenta el proyecto es:
+
+```text
+Vixl → LiteLLM en localhost:4000/v1 → Ollama, NVIDIA NIM o Groq
+```
+
+Vixl selecciona los alias configurados en `providers.json`. LiteLLM resuelve el alias, aplica el adaptador del proveedor y conserva las credenciales upstream en el entorno local. Los artículos [Stack Vixl/LiteLLM/Ollama](./local-autonomous-agent-stack-vixl-litellm.md) y [NVIDIA NIM con LiteLLM](./hybrid-cloud-inference-nvidia-nim.md) describen esos mapeos.
+
+Copilot tiene dos caminos diferentes:
+
+1. **Catálogo integrado de Copilot:** contiene los modelos que GitHub publica para Copilot. Los alias arbitrarios `kimi-k3-pro-nvidia`, `nemotron-super-vl-nvidia` y `groq-gpt-oss-120b` no pasan a ese catálogo por existir en LiteLLM.
+2. **BYOK de VS Code:** un modelo personalizado se configura como endpoint en VS Code y se invoca desde el chat/harness compatible. Si se usa LiteLLM, Copilot debe poder alcanzar su URL y autenticarse con la clave maestra de LiteLLM. LiteLLM continúa manejando las claves NVIDIA/Groq upstream.
+
+Las solicitudes BYOK van al proveedor configurado, no a la API de inferencia de GitHub. Por ello, el uso, la facturación y el tratamiento de datos dependen del endpoint y de sus proveedores. La compatibilidad con chat no garantiza compatibilidad agéntica: para aparecer o funcionar como modelo de agente, el modelo y el proxy deben soportar llamadas a herramientas y el formato de API que VS Code use.
+
+## Estado comprobado en esta laptop
+
+Comprobaciones de solo lectura realizadas el 2026-11-30, sin mostrar ni enviar claves:
+
+| Comprobación | Resultado | Qué demuestra |
+|---|---|---|
+| VS Code | Versión 1.148.0 | La instalación local es reciente; la versión por sí sola no activa BYOK. |
+| `chat.agentHost.byokModels.enabled` | Sin configurar en `settings.json` | BYOK no aparece habilitado explícitamente en la configuración inspeccionada. |
+| `chatLanguageModels.json` | Solo contiene el proveedor Ollama con endpoint `localhost` | No hay un registro visible de LiteLLM, NVIDIA NIM ni Groq en esa lista. |
+| `http://127.0.0.1:4000/health/liveliness` | Respuesta de salud disponible | El proceso LiteLLM responde localmente. |
+| `http://127.0.0.1:4000/v1/models`, sin autorización | HTTP 401 | El catálogo requiere autenticación; no es una prueba de fallo del proxy ni una llamada a un modelo. |
+
+No se completó una conversación BYOK desde el selector de Copilot. Computer Use no está disponible en esta sesión desatendida, la configuración actual no registra LiteLLM y no se proporcionó una clave maestra para autenticar la prueba. Por tanto, no se afirma que NVIDIA o Groq ya funcionen dentro de Copilot.
+
+## Procedimiento recomendado para una prueba controlada
+
+1. En VS Code, habilitar `chat.agentHost.byokModels.enabled` según la documentación oficial vigente y abrir la administración de modelos del chat.
+2. Añadir un endpoint personalizado que use la API Chat Completions compatible con OpenAI de LiteLLM. Para un proceso de VS Code local en Windows, la URL esperada es `http://127.0.0.1:4000/v1`; si el host de VS Code está en WSL u otro entorno, usar una dirección alcanzable desde ese proceso.
+3. Registrar el alias exacto de LiteLLM que se quiere probar, por ejemplo `groq-gpt-oss-120b` o `kimi-k3-pro-nvidia`. No copiar al archivo del proyecto claves NVIDIA/Groq ni la clave maestra de LiteLLM.
+4. Introducir la clave maestra de LiteLLM únicamente en el flujo seguro que solicite VS Code. Una respuesta 401 indica que la autenticación del proxy no se resolvió; no se debe reemplazar la clave por una clave upstream sin confirmar el esquema de LiteLLM.
+5. Hacer primero una consulta inocua de texto y confirmar una respuesta visible. Después, probar llamadas a herramientas por separado con un modelo que soporte tool calling. Registrar solo modelo, estado HTTP, duración y resultado; no guardar prompts, respuestas privadas ni cabeceras de autorización en logs.
+
+La integración recomendada es Copilot BYOK → LiteLLM → alias autorizado, no una conexión directa del navegador o del dashboard a NVIDIA/Groq. Mantener el proxy limitado a localhost; no exponer el puerto 4000 a Internet.
+
+## Referencias
+
+- [Stack de Vixl, LiteLLM y Ollama](./local-autonomous-agent-stack-vixl-litellm.md)
+- [Inferencia con NVIDIA NIM y LiteLLM](./hybrid-cloud-inference-nvidia-nim.md)
+- [VS Code: Model providers](https://code.visualstudio.com/docs/agent-customization/model-providers)
+- [VS Code: Language models](https://code.visualstudio.com/docs/agent-customization/language-models)
+- [VS Code: Agent harnesses](https://code.visualstudio.com/docs/agents/run/agent-harnesses)
+- [GitHub Copilot: Bring your own key](https://docs.github.com/en/copilot/concepts/models/bring-your-own-key)
+- [GitHub Copilot: Supported models](https://docs.github.com/en/copilot/reference/ai-models/supported-models)
+
+
+================================================================================
+# FILE: wiki/systems/remote-admin-android-cloud-relay.md
+================================================================================
+
+---
+type: system
+title: "Administración Remota desde Android y Viabilidad del Cloud Relay"
+description: "Evaluación del acceso móvil por Telcel 5G, administración de laptop y Xeon, escritorio remoto y posible plano de control en FastAPI"
+tags: [remote-admin, android, telcel-5g, tailscale, teamviewer, rustdesk, cloud-relay, security]
+created: 2026-11-30
+updated: 2026-11-30
+---
+
+# Administración Remota desde Android y Viabilidad del Cloud Relay
+
+## Contexto y conclusión
+
+Durante el viaje, el único dispositivo del usuario será un celular Android conectado a Telcel 5G; la laptop Windows 11 y el HP ProLiant con AlmaLinux 9 headless permanecerán en casa. Es viable administrar ambos, pero el camino fiable es primero una VPN privada tipo mesh/overlay y herramientas adecuadas para cada nodo. El Cloud Relay actual no es un plano de control y no debe recibir comandos hasta ser ampliado y endurecido.
+
+No se verificó la configuración real del APN, cobertura, CGNAT ni filtrado de UDP de Telcel. No se debe depender de una IP pública en el celular: el teléfono inicia conexiones salientes. Una VPN overlay puede atravesar NAT; si no logra una conexión directa, Tailscale documenta el uso de relés DERP, con menor rendimiento. Hay que probarlo con Wi-Fi apagado y solo datos móviles.
+
+## Estado actual del stack
+
+| Componente | Evidencia actual | Implicación para acceso desde Android |
+|---|---|---|
+| Dashboard Next.js | `output: 'export'`, publicado como archivos estáticos. Consulta telemetría y ahora incluye una consola de prompts que llama al agente local por HTTPS/Tailscale Serve. | Desde el celular requiere Tailscale activo, el agente configurado y un token por nodo. Envía texto para inferencia, no administra servicios ni ejecuta comandos. El enlace a Cockpit y el ejemplo SSH siguen apuntando a direcciones LAN fijas. |
+| Cloud Relay FastAPI | Rutas de salud, login, ingestión de telemetría, última muestra e historial. | No hay API de nodos, cola de tareas, recepción de resultados ni autenticación de agentes. |
+| Persistencia | `TelemetryStore` usa un `deque` en RAM para 100 muestras. La ruta latest devuelve una muestra de ejemplo si está vacío. | El historial se pierde al reiniciar o suspender el proceso; el ejemplo no prueba que el servidor doméstico esté conectado. El endpoint de salud prueba el proceso Relay, no la disponibilidad de los equipos. |
+| Daemon AlmaLinux | Servicio `systemd` que recopila métricas localmente y las envía al Relay; consulta Ollama en localhost. | Es telemetría unidireccional, no es un receptor de órdenes. Está configurado como `root`; no debe reutilizarse como agente de comandos sin separar privilegios. Algunos campos de estado son estáticos o valores de demostración, no mediciones verificadas. |
+| Laptop Windows | La Wiki documenta Vixl, LiteLLM y Ollama locales. No se encontró un agente receptor de tareas o telemetría de laptop. | El Relay no puede invocar el stack ni conocer su estado. Un agente nuevo tendría que ejecutarse al iniciar Windows y conectarse de salida. |
+| Relay en Render Free | `render.yaml` declara el plan `free`. La documentación actual de Render señala suspensión tras 15 minutos sin tráfico entrante y reactivación que puede tardar aproximadamente un minuto. El primer chequeo real de `/api/health` agotó 5 s; el segundo respondió HTTP 200 con cero muestras en buffer. | No es una base fiable para comandos urgentes. El resultado con cero muestras no confirma si el daemon doméstico está enviando telemetría. Un buffer RAM tampoco es una cola persistente; el filesystem gratuito es efímero. |
+
+El collector también incluye valores de respaldo para sensores/estado; por ejemplo, el estado de iLO se etiqueta de forma estática. La interfaz actual no debe presentarse como verificación operativa de iLO, de la GPU ni de que el modelo esté listo. Añadir a la telemetría un `last_seen` real por nodo y separar `unknown`, `stale` y `online`.
+
+## Acceso recomendado con Android y Telcel 5G
+
+### Xeon AlmaLinux headless
+
+1. Instalar un cliente VPN overlay en Android y en AlmaLinux (y preferiblemente también en Windows), con identidad de usuario individual, MFA y ACL que permitan solo los destinos y puertos necesarios.
+2. Desde Android, usar un cliente SSH para conectarse por la IP/hostname privado de la VPN con clave protegida por Android. Crear una cuenta administrativa no-root; limitar `sudo` y deshabilitar acceso remoto root por contraseña.
+3. Abrir Cockpit en el navegador de Android solo sobre la VPN cuando se necesite una interfaz web. Para logs, reinicio de servicios y diagnóstico, SSH suele ser más manejable que controlar un escritorio remoto en una pantalla pequeña.
+4. Mantener el host Linux sin entorno gráfico. El servidor no tiene un escritorio que proyectar; el acceso por terminal y servicios web es el ajuste natural para este nodo.
+
+Si se necesita acceso a iLO con el servidor apagado, un cliente VPN instalado únicamente en AlmaLinux no basta. Se requiere un router/gateway VPN siempre encendido que pueda alcanzar la interfaz iLO, y primero hay que comprobar las funciones reales y licencia de esa generación de iLO.
+
+### Laptop Windows
+
+Para administración habitual, conectarse por VPN y usar una herramienta remota autenticada. Para la interfaz gráfica de Vixl, TeamViewer Host con acceso desatendido o RustDesk son opciones de contingencia si se instalan y prueban antes del viaje. La laptop debe estar enchufada, sin suspensión, conectada a Internet y con los servicios de modelo/agente iniciados.
+
+Un IDE completo en pantalla de teléfono es incómodo incluso cuando la conexión funciona. El escritorio remoto debe reservarse para una emergencia visual; para la mayoría de operaciones, priorizar una vista móvil de estado, SSH o acciones pequeñas y explícitas.
+
+## ¿Se puede ampliar `cloud-relay` para administrar los dispositivos?
+
+**Sí, técnicamente**, pero se recomienda usarlo como corredor de trabajos limitado, no como shell remoto ni como proxy directo de Ollama:
+
+1. Añadir identidad por dispositivo y endpoints de trabajos: crear, consultar estado, reclamar, renovar lease, confirmar resultado y cancelar. Las credenciales de agente deben ser distintas de JWT de usuario y del token de telemetría.
+2. Usar persistencia duradera para los trabajos, resultados y auditoría. La cola debe tener `job_id`, nodo destino, tipo de tarea, vencimiento, idempotencia, intentos, estado y límites de tamaño. No usar `TelemetryStore` ni filesystem efímero. Render Free no es adecuado para una cola de control con entrega inmediata; evaluar un plan siempre activo y almacenamiento persistente, o elegir una conexión privada directa.
+3. Ejecutar agentes separados, de privilegio mínimo, en Windows y AlmaLinux. Deben iniciar con el sistema y hacer polling/long-polling por HTTPS saliente. Así los agentes domésticos pueden conectarse aun detrás de NAT; no se abren puertos administrativos en el router.
+4. Una tarea `prompt` debe enviar texto al modelo local y devolver una respuesta. No permitir que el prompt genere o ejecute comandos, herramientas MCP, scripts o acceso arbitrario a archivos. Las operaciones administrativas deben ser una lista cerrada con parámetros validados, aprobación humana para cambios, caducidad y auditoría.
+5. Separar control y observabilidad: reportar heartbeat real, versión de agente, nodo y disponibilidad del modelo; el dashboard debe mostrar nodos y trabajos de forma legible desde Android. Redactar secretos y contenido sensible de los logs.
+
+La complejidad operativa de una cola en la nube puede no ser necesaria para el viaje: VPN + SSH/Cockpit y acceso gráfico opcional a Windows cubren la administración. El Cloud Relay tiene sentido si se quiere enviar prompts desde el dashboard y recibir respuestas incluso cuando el usuario no está conectado a la VPN. Si se usa un Relay SaaS, el contenido de prompts y resultados transita por ese proveedor; no enviar secretos.
+
+## TeamViewer, RustDesk y alternativas
+
+| Opción | Uso apropiado | Limitaciones en este caso |
+|---|---|---|
+| VPN overlay + SSH/Cockpit | Opción principal para AlmaLinux y administración general desde Android. No requiere que el teléfono acepte conexiones entrantes ni abrir puertos domésticos; usa relé si no se logra P2P. | Requiere instalar/configurar clientes y ACL antes del viaje. La terminal requiere algo de comodidad técnica; Cockpit en móvil debe probarse con la pantalla real. |
+| TeamViewer | Posible respaldo gráfico para la laptop Windows mediante acceso desatendido y cliente Android. | No resuelve el diseño de un agente de prompts ni la administración del Linux headless. El terminal remoto oficial consultado es para Windows y requiere licencias Premium, Corporate o Tensor. La interfaz Vixl seguirá siendo poco cómoda en el celular. |
+| RustDesk | Alternativa de escritorio remoto para la laptop Windows; tiene cliente Android y puede usar servidores de ID/relay propios. | El autoalojamiento requiere servicios/puertos públicos o un VPS alcanzable. Su guía de Linux indica que el acceso a la pantalla de login requiere X11 y Wayland es experimental; no encaja naturalmente con AlmaLinux Minimal headless. |
+| Dashboard móvil | Lectura de métricas y consola de inferencia local tras configurar el agente privado. | No es un canal de recuperación del host ni ejecuta comandos. La telemetría puede mostrar datos de ejemplo y el agente aún requiere despliegue y prueba desde Android. |
+
+**Recomendación:** usar VPN overlay como canal base; SSH y Cockpit para el Xeon; TeamViewer o RustDesk solo si se necesita la pantalla de Windows. No instalar una interfaz gráfica en el Xeon solo para control remoto. El nombre Telcel 5G no garantiza cobertura estable ni latencia fija; validar cortes, roaming, bloqueo de UDP y consumo real.
+
+## Bloqueos de seguridad antes de añadir comandos
+
+El código revisado tiene una contraseña enviada como SHA-256 determinista desde el navegador (es una credencial reutilizable, no cifrado), valores de autenticación de respaldo dentro del Relay, un secreto JWT generado al vuelo si falta configuración y CORS con origen comodín. `render.yaml` además contiene un hash fijo de login en el repositorio. El estado de login en `sessionStorage` y el guard del frontend no sustituyen autorización del servidor. Antes de crear endpoints de control: retirar valores fijos/default, rotar credenciales reales, exigir secretos configurados, endurecer autenticación/MFA, rate limit, CORS explícito, permisos por nodo y auditoría. No exponer `/docs`, SSH, Cockpit, RDP, iLO u Ollama directamente a Internet.
+
+Hay credenciales en texto claro en algunas fuentes de la Wiki. No sincronizar el bundle completo a NotebookLM hasta depurar esas fuentes y rotar los valores; la autenticación y las fuentes preexistentes del cuaderno deben revisarse aparte.
+
+## Validación previa al viaje
+
+1. Desde el Android real, apagar Wi-Fi, usar Telcel 5G y comprobar conexión VPN a ambos nodos; revisar si el trayecto es `direct` o `relay` y probar después una red externa distinta.
+2. Probar SSH con cuenta no-root y clave; abrir Cockpit por VPN; confirmar que ningún puerto administrativo está publicado en la WAN.
+3. Dejar la laptop con pantalla apagada durante varias horas: probar reconexión VPN, TeamViewer/RustDesk si se elige, autoarranque de Ollama/LiteLLM/Vixl y efecto de suspensión/actualizaciones de Windows.
+4. Reiniciar el Xeon y router; validar boot local, daemon, VPN y Cockpit. Simular corte de energía únicamente con una prueba controlada del UPS, incluyendo ONT/módem, router, repetidor y gateway VPN.
+5. Comprobar el acceso fuera de banda a iLO con AlmaLinux apagado; si falla, documentar esa limitación y un procedimiento de recuperación.
+6. Probar el dashboard en el teléfono: login, tamaño de texto, navegación, URL de relay, datos stale y respuesta tras el cold start. No considerar el endpoint de salud como heartbeat de los hosts.
+7. Solo después, probar un agente de prompt con tarea inocua, timeout, expiración, reconexión, cancelación, respuesta duplicada y auditoría. Mantener acciones de shell fuera del alcance.
+
+## Comparación con Gemini Notebook
+
+Consulta a Gemini Notebook del 2026-11-30, efectuada en modo de solo pregunta para no volver a subir el bundle: recomendó Tailscale como plano privado y SSH/Mosh/tmux/Cockpit para AlmaLinux; RustDesk solo como respaldo gráfico para Windows; mantener el dashboard para monitoreo y no usar el escritorio remoto en la pantalla pequeña como canal principal. También coincidió en que Render Free puede dormir y que el buffer RAM no conserva telemetría.
+
+**Coincidencias:** VPN overlay primero, servidor headless administrado por CLI/web, RustDesk/TeamViewer como herramientas de pantalla y cola/estado separado del dashboard actual.
+
+**Diferencias y validación:** NotebookLM no encontró cobertura específica de Telcel ni fuentes sobre TeamViewer; no es evidencia de compatibilidad garantizada. Sus sugerencias de Northflank, Koyeb, Neon/Supabase y Cloudflare Workers/D1 quedan como hipótesis por evaluar, no decisiones. La documentación oficial actual de Render sí confirma suspensión a los 15 minutos, reactivación cercana a un minuto, filesystem efímero y expiración a 30 días de la base PostgreSQL gratuita. El primer chequeo en vivo del Relay expiró a los 5 s; uno posterior respondió HTTP 200 con `buffered_samples: 0`. Ninguna de esas respuestas prueba que el daemon esté enviando muestras actualmente ni identifica por qué falta el buffer.
+
+El modo `--ask-only --ask="..."` añadido al sincronizador permite consultar NotebookLM sin compilar ni subir Wiki; se usó para esta comparación. Se publicó únicamente este artículo como fuente `XEON-NEXUS-SENTINEL-remote-admin-android-cloud-relay.md`; al completar el análisis se sustituyó esa misma fuente por su versión final, sin modificar ni borrar las demás. `--verify-only` confirmó 157 fuentes totales, autenticación activa y dos fuentes Wiki coincidentes (la captura maestra anterior y este artículo). La sincronización completa sigue bloqueada hasta sanear y rotar las credenciales presentes en otras fuentes.
+
+## Fuentes oficiales consultadas
+
+- [Instalar Tailscale en Android](https://tailscale.com/docs/install/android)
+- [Puertos y relés DERP de Tailscale](https://tailscale.com/docs/reference/faq/firewall-ports)
+- [Acceso desatendido de TeamViewer](https://www.teamviewer.com/en/global/support/knowledge-base/teamviewer-remote/remote-control/provide-unattended-remote-support/)
+- [Terminal remoto de TeamViewer](https://www.teamviewer.com/en/global/support/knowledge-base/teamviewer-remote/remote-control/access-the-command-prompt-via-remote-terminal-connection/)
+- [Cliente Android de RustDesk](https://rustdesk.com/docs/en/client/android/)
+- [Cliente Linux de RustDesk](https://rustdesk.com/docs/en/client/linux/)
+- [Autoalojamiento de RustDesk](https://rustdesk.com/docs/en/self-host/)
+- [Límites de servicios gratuitos de Render](https://render.com/docs/free)
+
+Para el diseño específico de envío de prompts al modelo local desde la aplicación, véase [remote-prompt-dispatch.md](./remote-prompt-dispatch.md). Esa propuesta mantiene separado el plano de inferencia del acceso SSH y no convierte el Relay actual en un ejecutor de comandos.
+
+
+================================================================================
+# FILE: wiki/systems/gemini-notebook-authentication.md
+================================================================================
+
+---
+type: system
+title: "Autenticación y sincronización de Gemini Notebook en Windows y WSL"
+description: "Documenta el contexto local de autenticación de NotebookLM MCP, el efecto de ejecutar desde Windows o WSL y el flujo seguro de sincronización."
+tags: [gemini-notebook, notebooklm, authentication, mcp, windows, wsl, synchronization]
+created: 2026-11-28
+updated: 2026-11-30
+---
+
+# Autenticación y sincronización de Gemini Notebook en Windows y WSL
+
+## Modelo de autenticación
+
+El servidor `@arlinamid/notebooklm-mcp` utiliza una sesión de navegador local de Google. `get_health` permite comprobar si ese proceso está autenticado; el Notebook ID identifica el cuaderno destino por separado. Si `get_health` indica `authenticated: false`, `setup_auth` requiere iniciar sesión de forma interactiva en el contexto donde se ejecuta el servidor.
+
+La sesión del navegador contiene credenciales de tipo cookie. No leer, copiar, imprimir, subir ni versionar `state.json` o el perfil del navegador. La configuración de un proyecto debe guardar solo el Notebook ID, nunca la sesión.
+
+## Hallazgo en `dqro.mx`
+
+La documentación de [dqro.mx](../../../dqro.mx/wiki/syntheses/notebooklm-session-persistence-and-auth-rca.md) y su integración de Gemini Notebook describen:
+
+- El mismo paquete `@arlinamid/notebooklm-mcp` y una comprobación `get_health` que debe indicar `authenticated: true`.
+- Autenticación interactiva mediante `setup_auth` y estado local bajo `%LOCALAPPDATA%\notebooklm-mcp\Data\browser_state\`.
+- Ejecución del servidor MCP en Windows mediante `npx.cmd`.
+- Un heartbeat local programado que usa el estado del navegador. Es una implementación específica de `dqro.mx`; no es requisito para sincronizar este repositorio ni se ha validado aquí de forma independiente.
+
+## Diferencia Windows/WSL
+
+El proceso de este repositorio se ejecuta según el runtime que lo inicia. En Windows, el script selecciona `npx.cmd` y el paquete puede leer el perfil de NotebookLM de Windows. En WSL, `process.platform` es `linux`, se ejecuta `npx` y el paquete usa el contexto de usuario Linux, que puede no compartir el estado de `%LOCALAPPDATA%`.
+
+El intento previo de sincronización se ejecutó desde WSL y `get_health` informó no autenticado. Después se comprobó únicamente la existencia —sin leer el contenido— del archivo de estado de NotebookLM en Windows. La comprobación `--verify-only` ejecutada con Node de Windows pasó `get_health` y `list_sources`, confirmando que el contexto Windows sí está autenticado. La diferencia de contexto Windows/WSL explica el error de autenticación observado en WSL; no se copiaron cookies.
+
+El envío completo posterior inició `add_source`, pero su respuesta excedió el timeout de 10 segundos; no se puede afirmar que la nueva fuente se haya reemplazado correctamente. Una verificación inmediata no encontró títulos Wiki coincidentes; una verificación posterior encontró 163 fuentes totales, entre ellas tres títulos relacionados con la Wiki (dos con el nombre maestro de Xeon y uno `master-wiki-bundle.md`). Esto sugiere que una carga pudo completarse después del timeout, pero no identifica qué versión quedó guardada. Como el script solo comienza a borrar fuentes antiguas después de confirmar el éxito de `add_source`, no llegó a su fase explícita de borrado. No volver a subir ni eliminar a ciegas; primero confirmar el contenido/fecha de la fuente con una operación de lectura acotada.
+
+Para este workspace WSL, ejecutar el script con Node de Windows desde una unidad temporal que `pushd` mapea para CMD:
+
+```powershell
+$repo = '\\wsl.localhost\ubuntu-20.04\home\merolhack\fl\xeon-nexus-sentinel'
+$cmd = "pushd `"$repo`" && node.exe scripts\sync-wiki-to-notebook.mjs"
+& $env:ComSpec /d /c $cmd
+```
+
+El script verifica `get_health` antes de subir la fuente. Si el resultado sigue siendo `authenticated: false` al ejecutarlo en Windows, completar `setup_auth` en Windows con el navegador/usuario correcto y repetir. No copiar las cookies desde Windows a WSL para evitar el inicio interactivo.
+
+## Tarea programada de refresco en Windows (`dqro.mx`)
+
+El refresco al iniciar sesión no lo ejecuta `scripts/sync-wiki-to-notebook.mjs` de este repositorio. La tarea `\DQRO_NotebookLM_Heartbeat` invoca directamente `node.exe` con [`dqro.mx/scripts/notebooklm-heartbeat.mjs`](../../../dqro.mx/scripts/notebooklm-heartbeat.mjs). Tiene disparadores `AtLogOn` y cada seis horas, `StartWhenAvailable=true`, límite de ejecución de cinco minutos y no está restringida por batería. La acción no es un wrapper de PowerShell; la ventana visible no es necesaria para conservar el resultado.
+
+La tarea registra persistentemente en `%LOCALAPPDATA%\notebooklm-mcp\Data\logs\heartbeat.log` en UTF-8. Para verla correctamente desde PowerShell:
+
+```powershell
+Get-Content "$env:LOCALAPPDATA\notebooklm-mcp\Data\logs\heartbeat.log" -Encoding UTF8 -Tail 30
+Get-ScheduledTaskInfo -TaskPath '\' -TaskName 'DQRO_NotebookLM_Heartbeat'
+```
+
+En la ejecución observada el 2026-11-30, el Programador reportó inicio a las 07:44:21 local y `LastTaskResult=0x00000002`. El log muestra que Edge headless llegó a `accounts.google.com`; el script define esa redirección como reautenticación necesaria y termina explícitamente con código 2. Por tanto, cerrarse la ventana no causó ese resultado: el proceso terminó y dejó evidencia en disco. El archivo `state.json` no se encontró en la ruta esperada durante una inspección posterior; al no leer ni copiar su contenido, queda pendiente determinar por qué desapareció. Si sigue ausente, la próxima ejecución terminará con el error de estado no encontrado (código 1) hasta que `setup_auth` lo restablezca.
+
+Los registros previos que terminaban en `/trynow` no demuestran por sí solos que Google considerara autenticada la sesión: el heartbeat solo rechaza la URL si el host es `accounts.google.com`; no valida un elemento de NotebookLM ni consulta `get_health`. La verificación autoritativa después de `setup_auth` es `get_health` desde Windows. El log de `server.log` también mostró una ráfaga de `EPIPE` de un proceso MCP; es evidencia de una tubería cerrada al escribir, pero no confirma por sí sola la causa ni que esté relacionada con la redirección de Google.
+
+## Verificación y límites
+
+- Un `--dry-run` solo compila localmente el bundle; no prueba autenticación, no sube fuentes ni consulta el Notebook.
+- `--verify-only` comprueba la autenticación y lista únicamente los títulos de fuentes de este proyecto, sin subir ni eliminar fuentes.
+- `/v1/models` de LiteLLM no tiene relación con la autenticación de NotebookLM.
+- La sincronización debe subir solo documentación revisada y sin credenciales. Mantener el log reciente y usar `type: "text"` al llamar `add_source`.
+- El éxito requiere que el proceso Windows confirme salud/autenticación, que `add_source` devuelva éxito y que `ask_question` complete. No afirmar que se sincronizó solo porque el bundle local se generó o porque `list_sources` muestre una versión anterior.
+
+## Autenticación interactiva y modo debug
+
+El sincronizador incluye `--setup-auth` para llamar al tool MCP `setup_auth`; no agrega ni elimina fuentes, aunque sí recompila la copia local del bundle. El servidor abre el flujo de login de Google. Completarlo en la ventana del navegador y después ejecutar `--verify-only` para confirmar `authenticated: true`. Para una sesión dañada, el servidor también ofrece `re_auth`, pero puede cerrar sesiones activas; no usarlo como primer intento.
+
+Ejecutar desde Windows con el mismo usuario que inicia el MCP:
+
+```powershell
+$repo = '\\wsl.localhost\ubuntu-20.04\home\merolhack\fl\xeon-nexus-sentinel'
+$cmd = "pushd `"$repo`" && node.exe scripts\sync-wiki-to-notebook.mjs --setup-auth --debug && popd"
+& $env:ComSpec /d /c $cmd
+```
+
+Después del login, verificar sin mutar fuentes:
+
+```powershell
+$cmd = "pushd `"$repo`" && node.exe scripts\sync-wiki-to-notebook.mjs --verify-only --debug && popd"
+& $env:ComSpec /d /c $cmd
+Get-Content "$env:LOCALAPPDATA\notebooklm-mcp\Data\logs\sync-wiki-to-notebook-debug.log" -Encoding UTF8 -Tail 50
+```
+
+`--debug` escribe JSON Lines en `%LOCALAPPDATA%\notebooklm-mcp\Data\logs\sync-wiki-to-notebook-debug.log` en Windows y en `$XDG_STATE_HOME/notebooklm-mcp/logs/sync-wiki-to-notebook-debug.log` (o `~/.local/state/...`) en Linux. Registra versión/plataforma de Node, etapas, tiempos de solicitudes MCP, `stderr` sanitizado y estado de autenticación; no registra argumentos de herramientas, contenido de Wiki/preguntas, cookies ni parámetros de URL. El `stderr` se procesa por líneas para evitar filtrar valores que lleguen divididos entre bloques; las líneas mayores de 8 KiB se descartan completas. El modo `--verify-only` no sube ni borra fuentes. Las solicitudes MCP de lectura tienen timeout de 10 segundos; `setup_auth`, `ask_question` y las mutaciones `add_source`/`delete_source` tienen un límite de 120 segundos. Si vence cualquiera, no asumir que la acción tuvo éxito.
+
+## Última comprobación: 2026-11-30
+
+Ejecutar `node.exe scripts\sync-wiki-to-notebook.mjs --verify-only` desde Windows inició el flujo, pero `get_health` devolvió `authenticated: false`. El script se detuvo antes de `list_sources`; no subió ni eliminó fuentes. Después se invocó `setup_auth` desde el MCP, pero la llamada agotó el timeout de 10 segundos; no se pudo confirmar si abrió el navegador ni si la autenticación terminó. Por tanto, la sesión sigue sin verificarse y el estado actual de las fuentes es desconocido. Una comprobación exitosa anterior no garantiza que la sesión siga vigente. Si se esperaba autenticación, revisar que se usa el perfil/cuenta de Windows correcto y completar `setup_auth` de forma interactiva en Windows; después validar otra vez con `--verify-only` antes de sincronizar.
+
+En una ejecución posterior con `--verify-only --debug`, la primera inicialización del MCP excedió 10 segundos; al repetirla, el MCP inició en aproximadamente 1.6 segundos y `get_health` respondió en unos 30 ms con `authenticated: false`. El sincronizador salió antes de consultar fuentes. El proceso MCP hijo se cerró con su árbol y la inspección posterior no encontró un hijo nuevo. Esto confirma que el MCP puede responder y que el bloqueo restante es de autenticación; no confirma que `setup_auth` haya abierto o completado el login. Usar `--setup-auth --debug`, completar el flujo del navegador, y repetir la verificación.
+
+Tras el login interactivo del usuario, la verificación Windows del 2026-11-30 devolvió `authenticated: true`. `get_health` respondió en unos 30 ms y `list_sources` en 4.85 s; se encontraron 158 fuentes totales y tres capturas Wiki coincidentes (`master-wiki-bundle.md` y dos `XEON-NEXUS-SENTINEL-LLM-WIKI-MASTER.md`). `--verify-only` no alteró fuentes. Antes de sincronizar, el script aplica un timeout de 120 segundos a `add_source` y `delete_source` para reducir el riesgo de que una carga lenta parezca fallida y deje duplicados; la sincronización normal elimina las capturas antiguas solo después de confirmar el alta de la nueva.
+
+La sincronización Windows posterior completó `add_source` y eliminó las tres capturas antiguas; la verificación final confirmó `authenticated: true`, 156 fuentes totales y una sola fuente Wiki coincidente: `XEON-NEXUS-SENTINEL-LLM-WIKI-MASTER.md`. La ejecución terminó con código 0; la copia sincronizada corresponde al bundle compilado con SHA-256 `fe93236e9add...`.
+
+## Latencias medidas y decisión sobre el timeout de preguntas
+
+El sincronizador separa los límites: las solicitudes MCP generales usan 10 segundos y `ask_question` tiene su propio máximo de 120 segundos (`MCP_QUESTION_TIMEOUT_MS`). En los eventos de debug del 2026-11-30 se observaron dos respuestas completadas en aproximadamente 72 y 63 segundos, una solicitud que alcanzó el timeout real de 120 segundos y un intento inicial que expiró con el límite general de 10 segundos. Ese intento inicial no representa el límite actual de `ask_question`. Otro intento detenido manualmente a los 30 segundos tampoco alcanzó su máximo de 120 segundos; no debe registrarse como timeout de Gemini.
+
+**Decisión:** conservar el límite de `ask_question` en 120 segundos y no aumentar el timeout general. Los tiempos completados están por debajo de ese máximo y la llamada que agotó 120 segundos fue seguida por una nueva pregunta que respondió en unos 63 segundos. La evidencia justifica mantener un límite explícito y acotado, no ampliar indiscriminadamente todas las operaciones. Si se repiten expiraciones reales de 120 segundos, registrar cada intento con `--debug` y comparar prompts concisos antes de considerar un aumento solo para `ask_question`; no relanzar una mutación ni asumir que una solicitud agotada no terminó del lado remoto.
+
+## Sincronización selectiva y verificación de fuentes — 2026-11-30
+
+El sincronizador permite publicar una página concreta con `--add-wiki-file=<ruta>` y reemplazar una existente con `--replace-wiki-file=<ruta>`. Ejecutar desde Windows con el mismo usuario que mantiene la autenticación local. No subir el bundle completo cuando solo se necesita actualizar una página revisada.
+
+Las mutaciones `add_source` y `delete_source` usan ahora un timeout de 10 segundos (`MCP_SOURCE_MUTATION_TIMEOUT_MS`), acorde con la política anti-bloqueo. `--verify-only` lista los títulos de todas las fuentes del proyecto con prefijo `XEON-NEXUS-SENTINEL-`, además de los títulos históricos `master-wiki-bundle`; esa lista confirma presencia del título, no el contenido ni la fecha de la fuente. Si una mutación expira, no repetirla a ciegas: verificar los títulos y revisar el cuaderno antes de decidir si hace falta otro intento.
+
+En una ejecución de diagnóstico, el intento de añadir `remote-mcp-over-tailscale.md` expiró a los 10 segundos. Una consulta posterior encontró el título de esa fuente, pero no se verificó su contenido ni se pudo demostrar que el intento hubiera actualizado la fuente. Por tanto, ese resultado no es evidencia suficiente para afirmar que el artículo quedó sincronizado en esa ejecución.
+
+En la misma sesión, la consulta local a `qwen3:8b-8k` en `localhost:11434` agotó el límite de 10 segundos, y no había una herramienta `ollama-local` MCP disponible. No se obtuvo recomendación del modelo ni se enviaron datos a un servicio de inferencia externo.
+
+## Ingesta del bundle maestro — 2026-11-30
+
+El bundle generado contiene 38 documentos y 308187 caracteres: `AGENTS.md`, `SPEC.md`, `index.md`, las páginas Markdown de `wiki/` y `raw/`, y las últimas 150 líneas de `log.md`. No incluye código fuente ni `.env`. Antes de cargarlo se redactaron credenciales históricas de las páginas incluidas; el escaneo local no encontró firmas conocidas de credenciales, asignaciones activas, correo ni identificadores/IP de Tailscale. Las direcciones IPv4 privadas de la topología LAN permanecen en la documentación para conservar el contexto de red; no se incluye la IP del teléfono.
+
+La llamada de carga completa agotó el límite de 10 segundos. La consulta posterior encontró 161 fuentes en total y seis fuentes Xeon, con dos fuentes tituladas `XEON-NEXUS-SENTINEL-LLM-WIKI-MASTER.md`. El aumento del conteo confirma que se registró otra fuente, pero no se leyó su contenido remoto y la fuente anterior no se eliminó. No repetir la carga ni borrar una versión hasta poder distinguirlas con una lectura segura.
+
+La documentación del bundle no contiene los archivos de aprovisionamiento que aún requieren una revisión local de credenciales. No compartir esos archivos ni afirmar que el repositorio completo está libre de secretos basándose únicamente en el escaneo del bundle.
+
+## Referencias
+
+- [Stack de Vixl, LiteLLM y Ollama](./local-autonomous-agent-stack-vixl-litellm.md)
+- [Diagnóstico de turnos agénticos sin respuesta en Vixl](../concepts/vixl-agent-no-response-troubleshooting.md)
+- [NVIDIA NIM y Groq en GitHub Copilot mediante BYOK](./github-copilot-byok-nvidia-groq.md)
+
+
+================================================================================
+# FILE: wiki/systems/cloud-relay-api.md
+================================================================================
+
+---
+type: system
+title: "Cloud Relay API en Python (FastAPI)"
+description: "Microservicio REST intermediario para ingesta y distribución de telemetría en nubes SaaS gratuitas"
+tags: [fastapi, python, cloud-relay, koyeb, zeabur, render, jwt]
+created: 2026-11-22
+updated: 2026-11-22
+---
+
+# Cloud Relay API en Python (`cloud-relay`)
+
+## 1. Propósito de la Capa de Intermediación
+
+Debido a que el servidor HP ProLiant se encuentra tras una conexión de banda ancha residencial (NAT de doble capa o Carrier-Grade NAT sin IP pública fija) y el frontend se ejecuta como archivos estáticos en GitHub Pages, el **Cloud Relay** actúa como puente público seguro de baja latencia.
+
+## 2. Endpoints Expuestos
+
+| Método | Ruta | Autenticación | Función |
+| :--- | :--- | :--- | :--- |
+| `POST` | `/api/telemetry` | Encabezado `X-Server-Token` | Recibe payload JSON del daemon en AlmaLinux y lo almacena en RAM circular |
+| `GET` | `/api/telemetry/latest` | `Bearer <JWT_TOKEN>` | Devuelve la instantánea más reciente de métricas al frontend |
+| `GET` | `/api/telemetry/history` | `Bearer <JWT_TOKEN>` | Devuelve una serie temporal con las últimas 100 muestras |
+| `POST` | `/api/auth/login` | Público (Body JSON) | Valida usuario y contraseña cifrada emitiendo un JWT firmado |
+| `GET` | `/api/health` | Público | Comprobación de estado para keep-alive y monitorización de uptime |
+
+## 3. Aislamiento y Memoria Volátil
+
+- El servicio mantiene un buffer circular `deque(maxlen=100)` en memoria volátil de Python.
+- No utiliza bases de datos externas como PostgreSQL o Redis, garantizando un consumo de RAM inferior a 70 MB y adaptándose al nivel gratuito de Koyeb, Zeabur o Render.
+
+
+================================================================================
+# FILE: wiki/systems/almalinux-daemon.md
+================================================================================
+
+---
+type: system
+title: "Daemon de Telemetría en AlmaLinux 9"
+description: "Servicio en segundo plano para recolección de métricas de CPU, RAM, temperatura, IA y minería en AlmaLinux 9"
+tags: [almalinux, daemon, python, telemetria, systemd]
+created: 2026-11-22
+updated: 2026-11-22
+---
+
+# Daemon de Telemetría en AlmaLinux 9 (`xeon-sentinel`)
+
+## 1. Responsabilidad y Funcionamiento
+
+El daemon de telemetría reside en el servidor HP ProLiant ML150 G6 operando sobre **AlmaLinux 9 Minimal**. Su propósito es inspeccionar el estado del hardware, los procesos de inferencia local (`llama.cpp` o Ollama) y el minero XMRig (RandomX), empaquetando periódicamente un objeto JSON que se despacha vía HTTP POST al Cloud Relay.
+
+## 2. Métricas Recolectadas
+
+1. **CPU y Frecuencia:** Lectura diferencial de `/proc/stat` y `/proc/cpuinfo` calculando el porcentaje de uso por núcleo e integral.
+2. **Memoria y NUMA:** Lectura de `/proc/meminfo` (MemTotal, MemFree, Buffers, Cached) y desglose de páginas locales vs remotas vía `numastat`.
+3. **Sensores Térmicos:** Extracción mediante `sysfs` (`/sys/class/thermal/` o `coretemp`) o comando IPMI BMC.
+4. **Estado de IA Local:** Sonda HTTP hacia el endpoint `/api/tags` o `/api/ps` de Ollama / `llama.cpp` server para medir modelos cargados y tiempos de generación.
+5. **Estado de Criptominería:** Consulta al endpoint HTTP local de XMRig (`http://127.0.0.1:18088/1/summary`) extrayendo hashrate a 10s, 60s, 15m y temperatura de encapsulado.
+
+## 3. Configuración y Ejecución
+
+- **Archivo de Configuración:** `server/daemon/config.yaml`
+- **Servicio Systemd:** `server/systemd/xeon-sentinel.service`
+- **Cadencia de Publicación:** Cada 5 segundos en condiciones normales, con reintentos exponenciales ante fallos de red.
+
+
+================================================================================
+# FILE: wiki/systems/dual-wan-and-repeater-network-topology.md
+================================================================================
+
+---
+type: system
+title: "Topología de Red Autónoma: Repetidor AC1200, IP Aliasing y Estrategia Multi-ISP"
+description: "Arquitectura de desacoplamiento de la laptop para operación 24/7 del servidor HP mediante repetidor WiFi, direccionamiento IP múltiple y aprovechamiento de Megacable (Fibra) y EniNetworks (WISP)"
+tags: [networking, repeater-bridge, ip-aliasing, dual-wan, megacable, eninetworks, headless-24-7, depin-multi-ip]
+created: 2026-11-26
+updated: 2026-11-26
+---
+
+# Topología de Red Autónoma: Repetidor AC1200, IP Aliasing y Estrategia Multi-ISP
+
+## 1. El Desafío: Desacoplamiento de la Estación de Trabajo
+* **Situación Inicial:** El servidor HP ProLiant ML150 G6 se encontraba conectado directamente al puerto Ethernet de la laptop mediante Conexión Compartida a Internet (ICS) en Windows (`192.168.137.1` -> `192.168.137.50`).
+* **Limitación Operativa:** La laptop es una estación móvil de trabajo que no puede permanecer conectada por cable de forma permanente. Apagarla, reiniciarla o trasladarla desconectaba al servidor de Internet e interrumpía los servicios desatendidos.
+* **Objetivo de Infraestructura:** Otorgar al servidor HP ProLiant conectividad de red y salida a Internet **100% autónoma 24/7**, accesible desde cualquier punto de la casa por WiFi sin necesidad de cables hacia la laptop.
+
+---
+
+## 2. Topología Física con Repetidor WiFi Dual-Band AC1200
+
+El repetidor AC1200 dispone de radio dual (2.4 GHz y 5 GHz hasta 867 Mbps) y **2 puertos LAN Ethernet RJ-45 (10/100 Mbps)**:
+
+```text
+[ Módem Megacable (Fibra Óptica) ]
+         │
+         │  (Enlace WiFi 5 GHz)
+         ▼
+[ Repetidor AC1200 en Modo Puente / Extender ] (Junto al servidor)
+         ├── Puerto LAN 1 (RJ45) ──► HP ProLiant Puerto Inferior (enp4s0) -> AlmaLinux 9
+         └── Puerto LAN 2 (RJ45) ──► HP ProLiant Puerto Superior (iLO 100i) -> Gestión Hardware
+```
+
+### Protocolo de Despliegue Físico:
+1. **Ubicación:** Enchufe eléctrico inmediato al chasis HP ProLiant ML150 G6.
+2. **Vinculación Inalámbrica:** El repetidor se asocia por WiFi en la banda de **5 GHz** al módem de **Megacable** para garantizar mínima latencia y máxima tasa de transferencia sin saturación del espectro de 2.4 GHz.
+3. **Conexiones Cableadas Cortas:**
+   * **Puerto LAN 1 del Repetidor:** Conectado al puerto inferior Gigabit (`enp4s0`, controlador Broadcom BCM5723) del servidor. Cursa el tráfico de producción de AlmaLinux 9 (SSH, DeNet Storage, DePIN y APIs).
+   * **Puerto LAN 2 del Repetidor:** Conectado al puerto superior Fast Ethernet (`iLO 100i Mgmt`) del servidor. Permite gestión remota fuera de banda (encendido, apagado, ciclos de energía y consola BIOS remota) a través de la red local.
+4. **Acceso Inalámbrico desde la Laptop:** La laptop se conecta normalmente a la red WiFi del hogar y accede al servidor por SSH (`ssh root@<IP_Megacable>`) con total movilidad.
+
+---
+
+## 3. Direccionamiento IP y Gestión Multi-IP en AlmaLinux 9
+
+Para mantener la compatibilidad con el entorno de laboratorio actual y permitir reconectar el cable directo de la laptop cuando se requiera máxima velocidad (1 Gbps) para inferencia de IA distribuida, se implementa una estrategia de **IP Aliasing (Múltiples IPs en la misma tarjeta física)**:
+
+### A. Estructura de Direcciones en `enp4s0`:
+1. **IP Primaria (Dinámica o Estática en LAN de Megacable):**
+   * Asignada por el servidor DHCP del módem/repetidor (ej. `192.168.1.150/24` o `192.168.0.150/24`).
+   * Configurada con la puerta de enlace predeterminada (*Default Gateway*) hacia Internet.
+   * Utilizada para navegación, actualizaciones, DeNet Storage, DePIN y SSH general desde la casa.
+2. **IP Secundaria Fija (Laboratorio de IA y Scripts):**
+   * Configurada estáticamente como alias: `192.168.137.50/24`.
+   * **Sin Gateway**, para evitar conflictos de enrutamiento con la salida principal a Internet.
+   * Permite que si en algún momento se conecta el cable de la laptop directamente al servidor, la comunicación funcione de inmediato sin modificar scripts ni configuraciones.
+
+### B. Comando de Configuración en AlmaLinux 9 (`nmcli`):
+```bash
+# Agregar la IP secundaria fija manteniendo la primaria del módem
+nmcli connection modify enp4s0 +ipv4.addresses 192.168.137.50/24
+nmcli connection up enp4s0
+```
+
+---
+
+## 4. Opciones de Expansión Hardware (Dual-NIC Físico)
+
+En caso de requerir aislamiento físico estricto de redes o conexión cableada simultánea a dos módems:
+* **Slot PCIe Libre:** Instalar una tarjeta PCIe x1 Gigabit Ethernet (controlador Intel 82574L o Realtek RTL8111, costo aprox. 150 a 250 pesos MXN).
+* **Adaptador USB-Ethernet:** Adaptador USB a Gigabit Ethernet conectado en los puertos traseros.
+* **Separación de Tráfico:**
+  * **NIC 1 (`enp4s0` Integrada):** Conectada 24/7 al repetidor/módem para tráfico público y DePIN.
+  * **NIC 2 (PCIe / USB Nueva):** Enlace privado punto a punto de 1 Gbps reservado para la laptop (`192.168.137.50`) para inferencia RPC con `llama.cpp`.
+
+---
+
+## 5. Estrategia Multi-ISP: Megacable (Fibra) vs. EniNetworks (Antena WISP)
+
+La disponibilidad de dos conexiones a Internet independientes y activas 24/7 bajo tecnologías físicas distintas ofrece una ventaja competitiva excepcional para la arquitectura:
+
+| Parámetro | Conexión A: Megacable | Conexión B: EniNetworks |
+| :--- | :--- | :--- |
+| **Medio de Acceso** | Fibra Óptica (FTTH) | Inalámbrico de Microondas (Antena en Techo / WISP) |
+| **Perfil de Tráfico** | Ancho de banda elevado (100–500+ Mbps), latencia ultra-baja (<10 ms), estabilidad frente a tormentas | Ancho de banda moderado, latencia 20–60 ms sensible al clima |
+| **Dirección IP Pública** | Pool residencial / dinámico de Megacable | Pool de direcciones IP públicas de EniNetworks |
+| **Rol Óptimo en el Ecosistema** | **Tráfico Crítico y Almacenamiento:**<br>• Nodo **DeNet Storage** (traslado veloz de fragmentos de datos)<br>• Acceso administrativo SSH, Cockpit y API Cloud Relay<br>• Descarga de modelos y paquetes RPM | **Monetización DePIN y Redundancia:**<br>• Nodo **Grass Network** (aprovecha una segunda IP pública residencial)<br>• **Failover de Respaldo:** Salida de emergencia si la fibra física sufre corte exterior<br>• Bots de scraping y monitoreo blockchain distribuido |
+
+### Caso de Uso de Doble Monetización Residencial (Grass Network):
+Las redes de compartición de ancho de banda descentralizado (DePIN) recompensan nodos según su dirección IP pública única:
+* Colocar la laptop en la red de Megacable y el servidor en la de EniNetworks (o viceversa mediante dos interfaces de red) permite operar **dos nodos residenciales genuinos simultáneos**, duplicando la acumulación de recompensas de forma legítima sin incurrir en penalizaciones por duplicidad de IP.
+
+## 6. Acceso administrativo remoto durante viajes (propuesta pendiente)
+
+Consulta a Gemini Notebook del 2026-11-30: la opción preferida para administrar la infraestructura desde una red externa es una VPN privada tipo mesh/overlay (por ejemplo, Tailscale sobre WireGuard), instalada en AlmaLinux y en los dispositivos que viajarán. No se recomienda publicar SSH, Cockpit, RDP ni iLO mediante reenvío de puertos. Esta es una recomendación, no una configuración ya implementada.
+
+### Diseño propuesto y límites
+
+* **Servidor AlmaLinux:** mantenerlo conectado al repetidor y usarlo como nodo VPN de acceso a SSH y Cockpit. Restringir esos servicios al túnel o a la LAN de administración, usar una cuenta administrativa no-root, llaves SSH, MFA y reglas de acceso mínimas.
+* **iLO 100i:** identificar primero su dirección de gestión y confirmar conectividad desde la LAN. Solo anunciar o enrutar el destino de iLO mediante la VPN; evitar anunciar toda la red doméstica si no es necesario. Si el gateway VPN está instalado en AlmaLinux, iLO no será alcanzable remotamente cuando AlmaLinux esté apagado o bloqueado. Para conservar acceso fuera de banda en ese caso se requiere otro gateway VPN siempre encendido en la misma red, por ejemplo un router compatible o un nodo auxiliar.
+* **Laptop Windows 11:** si viaja con el usuario, puede ser cliente de la VPN para llegar al servidor. Si permanece en casa, Windows debe permanecer encendido, conectado y sin suspensión para aceptar administración remota; no depender de Wake-on-LAN hasta verificar soporte y funcionamiento a través de su enlace de red.
+* **Túnel administrado:** puede ser una alternativa de contingencia para un servicio concreto, pero no sustituye automáticamente la conectividad IP privada necesaria para iLO. No exponer paneles administrativos directamente en Internet.
+
+### Validaciones obligatorias antes del viaje
+
+1. Reemplazar la batería CMOS agotada y probar varios arranques en frío y reinicios con la laptop apagada; verificar que AlmaLinux arranque desde el disco local sin depender de PXE ejecutado en la laptop.
+2. Confirmar la IP, interfaz, firmware y capacidades/licencia reales de iLO 100i. No asumir que habrá consola remota gráfica o medios virtuales.
+3. Comprobar si Megacable o EniNetworks usan CGNAT o entregan IP pública y probar el failover real. La fuente consultada afirma CGNAT, mientras esta Wiki documenta un pool público para EniNetworks; la condición actual queda sin verificar. Una VPN de conexiones salientes puede funcionar aun detrás de CGNAT.
+4. Probar desde datos móviles: SSH, Cockpit sobre la VPN, RDP si la laptop queda en casa, ruta a iLO, reconexión después de reiniciar AlmaLinux y recuperación tras un cambio de WAN.
+5. Confirmar MFA, ACL de VPN, firewall de mínimo privilegio, copias de seguridad y un método de recuperación que no dependa únicamente de la laptop.
+
+La respuesta del Notebook no se aplicó literalmente: las afirmaciones sobre CGNAT, licencia de iLO, suspensión y rutas requieren verificación local. No se incorporan aquí credenciales ni valores de autenticación.
+
+### Dashboard actual y ampliación futura (análisis 2026-11-30)
+
+El dashboard Next.js usa `output: 'export'` y se publica como archivos estáticos en GitHub Pages. Actualmente consulta el último snapshot de telemetría, muestra estado del Xeon y presenta enlaces/indicadores de administración; no ejecuta acciones. El Cloud Relay solo implementa autenticación, salud, ingestión de telemetría y lectura de muestras. El daemon AlmaLinux envía telemetría saliente cada cinco segundos; no hay cola de comandos, agente de laptop ni canal de respuesta de instrucciones.
+
+Para administrar y enviar prompts a modelos locales, la evolución segura sería:
+
+1. Mantener el dashboard estático como interfaz, pero añadir al Cloud Relay una API de trabajos autenticada y una cola persistente con destino (`laptop` o `xeon`), vencimiento, estado, respuesta y auditoría. La cola actual de telemetría es volátil; no es una base apropiada para tareas remotas.
+2. Ejecutar un agente limitado en cada equipo (servicio `systemd` en AlmaLinux y tarea/servicio de Windows en la laptop). Cada agente debe iniciar automáticamente y solicitar trabajos por una conexión saliente HTTPS autenticada; no abrir puertos entrantes en los módems. El agente llama únicamente al Ollama/LiteLLM local del equipo correspondiente y devuelve resultado/estado al Relay.
+3. Separar usuario y dispositivos con credenciales distintas, permisos por nodo, MFA, expiración y rotación. Restringir CORS a los orígenes reales, usar almacenamiento duradero para trabajos y añadir límites de tamaño, frecuencia, reintentos y caducidad.
+4. Tratar un prompt como texto para inferencia, no como permiso para ejecutar shell o herramientas MCP. Para acciones operativas, usar una lista cerrada de operaciones, validación de parámetros, confirmación humana, registros de auditoría y un interruptor de revocación. No enviar secretos al modelo ni al Relay.
+5. Mostrar explícitamente “online/desactualizado” por equipo y estado de cada trabajo. El endpoint de telemetría actual puede devolver datos de ejemplo cuando aún no hay muestras; esos valores no deben habilitar ni aparentar control remoto.
+
+El acceso inmediato durante el viaje debería ser una VPN privada entre los dispositivos del usuario, la laptop y el servidor; usar SSH/Cockpit/RDP solo dentro de esa red. El acceso al dashboard no sustituye la VPN. La laptop debe permanecer encendida y sin suspensión si se quiere enviarle prompts desde fuera; su agente puede usar el stack local solo si Windows/WSL y los servicios de modelo siguen ejecutándose. Para instrucciones sensibles, evitar que el contenido transite o quede almacenado en un Relay SaaS y preferir una ruta privada directa.
+
+### Condiciones de disponibilidad con UPS
+
+El UPS debe alimentar también ONT/módem, router, repetidor y cualquier gateway VPN, no solo el Xeon. Conectar su interfaz de señalización al host y configurar apagado ordenado cuando la batería llegue a un umbral seguro; probar el tiempo real de autonomía. Verificar además el arranque automático del servidor al restablecerse la energía y reemplazar la batería CMOS agotada antes del viaje: un UPS no evita una caída larga ni corrige la pérdida de configuración de BIOS.
+
+### Observaciones de seguridad del código existente
+
+El flujo de login del frontend envía un SHA-256 determinista, que funciona como credencial reutilizable; el guard del navegador solo valida expiración y no es una frontera de autorización. El Relay verifica JWT en sus rutas protegidas, pero existen valores de autenticación por defecto en código, y el middleware CORS permite cualquier origen. Antes de añadir control remoto se deben eliminar esos valores por defecto, rotar credenciales reales, fijar secretos mediante configuración segura, endurecer autenticación y restringir orígenes. No copiar los valores actuales a esta Wiki ni a NotebookLM.
+
+
+================================================================================
+# FILE: wiki/systems/headless-pxe-netboot.md
+================================================================================
+
+---
+title: "Arquitectura de Despliegue Headless PXE Netboot para HP ProLiant ML150 G6"
+description: "Servidor PXE/TFTP/HTTP autonomo en Python para instalacion desatendida de AlmaLinux 9 en servidores sin monitor ni teclado."
+category: "systems"
+date: "2026-11-23"
+status: "active"
+tags: ["pxe", "netboot", "tftp", "http", "ipxe", "kickstart", "almalinux9", "headless"]
+---
+
+# Arquitectura de Despliegue Headless PXE Netboot
+
+## 1. Contexto y Desafio Tecnico
+El servidor **HP ProLiant ML150 G6** es un nodo de computo empresarial:
+- Controlador de almacenamiento interno: HP Smart Array P410 / SAS-SATA con discos configurados.
+- Sistema operativo preexistente en disco: **Windows Server 2008 R2 Enterprise**.
+- Prioridad de arranque del BIOS: Da preferencia al disco duro interno sobre el arranque por red PXE.
+- Sin monitor ni teclado USB externo conectado directamente al servidor (pantalla verificada por HDMI en TV mediante conversor VGA a HDMI con alimentacion USB).
+- Medios disponibles en laptop: Grabadora externa USB **PHILIPS CDRW/DVD SCB5265 (Unidad E:)** y discos virgenes **CD-R (700 MB)**.
+
+## 2. Estrategia de Arranque Hibrido: CD-R iPXE + Red Gigabit (PXE/HTTP)
+Dado que la imagen oficial `AlmaLinux-9-boot.iso` pesa 1.55 GB y excede la capacidad fisica de un CD-R (700 MB maximo, requiere DVD):
+1. Se emplea **iPXE ISO (`ipxe.iso`, ~9 MB)** grabada en el CD-R.
+2. El BIOS del HP ProLiant ML150 G6 prioriza de fabrica la unidad lectora frontal DVD/CD sobre los discos duros internos.
+3. El CD-R arranca iPXE en menos de 2 segundos sin requerir intervencion de teclado.
+4. iPXE se comunica por el puerto inferior Gigabit (`1/Mgmt`) con el servidor autonomo en la laptop (`192.168.137.1:8000`).
+5. Descarga `vmlinuz` (14.62 MB) e `initrd.img` (218.16 MB) por HTTP a 1 Gbps e inicia la instalacion desatendida via Kickstart (`ks.cfg`).
+
+```text
+[ Laptop Windows 11 ] (Gateway: 192.168.137.1)
+  │  ├── Conexión Compartida (ICS): Enruta tráfico de Wi-Fi hacia Ethernet
+  │  ├── Servidor HTTP (Puerto 8000): Sirve boot.ipxe, ks.cfg, vmlinuz e initrd.img
+  │  ├── Servidor TFTP (Puerto 69): Sirve undionly.kpxe (iPXE)
+  │  └── Servidor DHCP/ProxyDHCP (Puerto 67): Responde con opciones PXE dinámicas
+  │
+  ▼ (Cable Ethernet Gigabit - 1 Gbps)
+[ HP ProLiant ML150 G6 ] (Puerto Inferior 1/Mgmt - NC107i Gigabit)
+  1. BIOS PXE ROM solicita IP -> Recibe 192.168.137.50 y next-server=undionly.kpxe
+  2. TFTP descarga undionly.kpxe en ~150 ms
+  3. iPXE arranca -> Solicita DHCP con Opción 175
+  4. DHCP detecta iPXE -> Entrega URL http://192.168.137.1:8000/boot.ipxe
+  5. iPXE descarga vmlinuz (~15 MB) e initrd.img (~228 MB) por HTTP a 1 Gbps (~2-3 seg)
+  6. Anaconda inicia en modo texto desatendido leyendo ks.cfg
+  7. Instalación automatizada completa de AlmaLinux 9 y reinicio con OpenSSH activo
+```
+
+## 3. Resolucion del Bucle Infinito de iPXE
+Para evitar que el cliente iPXE descargue cíclicamente su propio binario en entornos headless, el servidor DHCP implementa discriminación por cabeceras RFC 2132 / RFC 3925:
+- **Cliente BIOS Estándar (Sin Opción 175):** Se le entrega `undionly.kpxe` vía TFTP.
+- **Cliente iPXE (Con Opción 175 o User-Class 'iPXE'):** Se le entrega la directiva HTTP directa `http://192.168.137.1:8000/boot.ipxe`.
+
+## 4. Parametros Kickstart (ks.cfg) para Operacion Headless
+- Modo texto estricto (`text`, `skipx`).
+- Aceptación automática de licencia (`eula --agreed`).
+- Particionamiento automático MBR/BIOS (`bootloader --location=mbr`, `clearpart --all --initlabel`, `autopart --type=plain`).
+- Red por DHCP en enlace activo (`network --bootproto=dhcp --device=link --activate --onboot=yes`).
+- Contraseña de root preconfigurada (`rootpw --plaintext [REDACTED]`).
+- SSH habilitado automáticamente (`services --enabled="sshd"`).
+- Reinicio automático al terminar (`reboot`).
+
+## 5. Pruebas de Diagnóstico y Resultados de Campo con el Servidor (Noviembre 2026)
+
+Durante las sesiones de laboratorio y pruebas en vivo con el HP ProLiant ML150 G6 se ejecutaron y validaron los siguientes componentes:
+
+### 5.1 Diagnóstico de Video y Descubrimiento del Estado del Servidor
+- **Prueba:** Conexión del puerto VGA trasero hacia TV mediante adaptador activo VGA a HDMI.
+- **Resultado:** El convertidor activo requería alimentación externa de 5V micro-USB para energizar el circuito analógico-digital. Al energizarlo por USB, la señal de video apareció de forma inmediata.
+- **Hallazgo:** La pantalla reveló que el servidor tiene preinstalado **Windows Server 2008 R2 Enterprise** en un arreglo SAS RAID administrado por la controladora **HP Smart Array P410**.
+
+### 5.2 Pruebas de Red y Sondeo DHCP/ICS
+- **Entorno:** Conexión compartida a Internet (ICS) en Windows 11 sobre el segmento `192.168.137.0/24` (laptop como Gateway en `192.168.137.1`).
+- **Scripts de Diagnóstico con Timeouts Estrictos (Mandato 6):**
+  - `scripts/scan-ics-range.ps1`: Escaneo paralelo de direcciones IP en la subred ICS.
+  - `scripts/detect-ilo.ps1`: Sondeo de puertos HTTP (80) y HTTPS (443) para identificar la interfaz HP iLO 100i con timeout de 2 segundos por nodo.
+  - `scripts/monitor-hp-ip.ps1`: Monitoreo continuo de solicitudes ARP y asignaciones de IP para el servidor.
+  - `scripts/check-dhcp-leases.ps1`: Inspección de concesiones de red emitidas por ICS.
+  - `scripts/sniff-broadcasts.ps1` y `scripts/sniff-ports.ps1`: Captura no bloqueante de tramas DHCP UDP 67/68 y TFTP UDP 69.
+- **Conclusión de Red:** El servidor físico no realizaba broadcast DHCP PXE durante el encendido debido a que la secuencia de arranque del BIOS priorizaba el disco duro interno Smart Array P410.
+
+### 5.3 Implementación y Verificación del Servidor PXE Autónomo
+- **Componente:** `scripts/headless_pxe_server.py` implementado en Python estándar sin dependencias externas pesadas.
+- **Servicios Integrados:**
+  - Servidor DHCP/ProxyDHCP en puerto UDP 67.
+  - Servidor TFTP en puerto UDP 69 sirviendo `undionly.kpxe`.
+  - Servidor HTTP en puerto TCP 8000 sirviendo `boot.ipxe`, `ks.cfg`, `vmlinuz` (14.62 MB) e `initrd.img` (218.16 MB).
+- **Control de Bucle:** Discriminación de Opción 175 verificada para entrega directa del script de arranque HTTP al detectar clientes iPXE.
+- **Lanzador Rápido:** Creación de `iniciar-servidor-pxe.bat` para ejecución en Windows 11 con elevación de privilegios de red.
+
+### 5.4 Grabación Desatendida de iPXE en CD-R
+- **Desafío:** Imposibilidad de grabar el ISO completo de AlmaLinux 9 (1.55 GB) en un CD-R virgen (700 MB) y ausencia de teclado físico USB conectado al servidor para cambiar el orden de arranque en el BIOS.
+- **Solución:** Grabación de la imagen ultraligera `ipxe.iso` (9 MB) en CD-R.
+- **Herramienta:** Creación de `scripts/burn-iso.ps1`, automatizando `C:\Windows\System32\isoburn.exe /Q E: C:\Users\lenin\pxeboot\ipxe.iso` sobre la unidad óptica externa PHILIPS CDRW/DVD SCB5265 (Unidad E:).
+- **Resultado:** Grabación de pistas finalizada exitosamente con código de salida 0, lista para ser leída por la lectora frontal del servidor y conectar por Gigabit al servidor PXE de la laptop.
+
+### 5.5 Diagnóstico de Beeps del BIOS, Arreglo SAS y Validación de Hardware
+- **Comportamiento con Discos Extraídos (2 Beeps Cortos):**
+  - Al extraer las dos charolas de discos SAS frontales hacia afuera para evitar el inicio de Windows Server, la controladora Smart Array P410 emitió 2 beeps cortos y pausó el POST en la advertencia `1785-Slot X Drive Array - Drive(s) Not Detected (Press F1 to continue)`.
+  - Sin confirmación, el servidor se mantuvo esperando en pausa preventiva.
+- **Comportamiento con Discos Reinsertados (1 Beep Corto):**
+  - Al reinsertar y bloquear las dos charolas de discos SAS (450 GB 15K RPM HP Spare 517352-001) y reiniciar, el servidor emitió un único beep corto (POST exitoso y saludable).
+  - El BIOS reconoció 8192 MB (8 GB) limpios en las ranuras primarias blancas `DIMM2A` y `DIMM4B` con módulos Micron/IBM DDR3 ECC Registered.
+
+### 5.6 Configuración del BIOS Setup y Bloqueo Definitivo de Windows
+- **Acceso a Setup de Firmware:** Entrada interactiva confirmada con tecla **`F10`** (o `Supr` / Delete).
+- **Parámetros Validados:**
+  - Placa Base: HP ProLiant ML150 G6, ROMID 021, ROM Revision 01/18/2011.
+  - Procesador: Intel Xeon E5504 @ 2.00GHz (1 procesador físico, 4 cores).
+  - Red Onboard: MAC `44:1E:A1:6E:D2:E4` (HP NC107i / Broadcom MBA v11.0.8).
+  - Prioridad de Arranque USB: `USB Device Boot Priority: [High]`.
+- **Orden de Arranque Establecido (Pestaña Boot):**
+  - `1st Boot Device:` **`[CD/DVD]`**
+  - `2nd Boot Device:` **`[Network:MBA v11.0.]`**
+  - `3rd Boot Device:` **`[Disabled]`** (📌 Deshabilitación total de `[Hard Drive]`).
+- **Efecto de Bloqueo:** El sistema preexistente Windows Server 2008 R2 Enterprise (dominio gubernamental `gppan.senado.gob.mx\administrador`) queda 100% inhabilitado para arrancar.
+- **Estado de Halt y Señal de Vídeo:** Al fallar la lectura del CD y agotarse los intentos de PXE, el BIOS ejecuta un ciclo de Halt / Boot Failure. La controladora gráfica Matrox G200e desconecta la sincronización VGA analógica, provocando que el conversor activo muestre en la TV LG el mensaje de **"Sin señal"**.
+
+### 5.7 Refactorización del Servidor PXE Autónomo (Subnet Directed Broadcast)
+- **Diagnóstico del Fallo de Negociación DHCP:**
+  - En Windows 11 con múltiples interfaces activas (Wi-Fi + Ethernet Realtek + adaptadores virtuales VMware/WSL), los paquetes dirigidos a la dirección de difusión universal `255.255.255.255:68` son enrutados por el kernel hacia la interfaz con la ruta predeterminada (Wi-Fi), impidiendo que el cliente en el enlace directo Ethernet reciba el `DHCPOFFER`.
+  - La inclusión de la Opción DHCP 60 (`PXEClient`) en el puerto 67 instruye al cliente PXE a ignorar el `bootfile` y buscar un ProxyDHCP externo en el puerto 4011.
+- **Correcciones Implementadas en `headless_pxe_server.py`:**
+  1. **Subnet Directed Broadcast:** Se transmite tanto a `192.168.137.255:68` como a `255.255.255.255:68`, garantizando la salida física del paquete por la NIC Ethernet local.
+  2. **Depuración de Opción 60:** Eliminación de la Opción 60 en las respuestas del puerto 67, permitiendo que la ROM Broadcom MBA v11.0 tome el `bootfile` (`undionly.kpxe`) y la IP TFTP (`192.168.137.1`) de forma directa y unificada.
+  3. **Multi-Socket Binding:** Enlace concurrente en `192.168.137.1:67/4011/69` y `0.0.0.0:67/4011/69` con hilos dedicados para TFTP y HTTP.
+
+### 5.8 Resolución de Error SSL por Reloj de BIOS y Despliegue de BaseOS
+- **Incidente de Certificados No Válidos (`curl: (60) SSL certificate problem`):**
+  - Al iniciar el ramdisk Anaconda y cargar `dracut-initqueue`, la descarga de la imagen del instalador (`stage2`) falló repetidamente contra `https://repo.almalinux.org/...`.
+  - Causa Raíz: El reloj en tiempo real (RTC) del servidor HP se encontraba en `Tue 01/18/2011` debido a la pila de BIOS agotada. Para las herramientas criptográficas modernas en 2011, los certificados SSL/TLS emitidos en 2025/2026 figuran con fecha futura (`certificate is not yet valid`).
+- **Remediación en Tiempo Real en `boot.ipxe` y `ks.cfg`:**
+  - Redirección del origen de paquetes a protocolo HTTP plano: `http://repo.almalinux.org/almalinux/9/BaseOS/x86_64/os/`.
+  - Incorporación de parámetros de bypass de verificación en la línea de comando del kernel y Kickstart: `inst.noverifyssl` y `--noverifyssl`.
+- **Resultado del Despliegue en Vivo:**
+  - Descarga exitosa de `vmlinuz` (14 MB), `initrd.img` (218 MB), `boot.ipxe` y `ks.cfg` por HTTP local en el puerto 8000.
+  - Activación del framebuffer de consola Matrox G200e (`mgag200drmfb`) en resolución de 128×48 caracteres.
+  - Transferencia ininterrumpida de más de 1.4 GB de paquetes RPM base mediante la conexión compartida ICS de la laptop a velocidades de ~12 MB/s, procediendo al particionado desatendido del arreglo Smart Array P410 (`/dev/sda`).
+
+### 5.9 Despacho de Arranque Multi-Opción con Fallback a Disco SAS (`sanboot 0x80`)
+- **Desafío:** Pérdida recurrente de configuración en NVRAM del BIOS (batería CR2032 agotada) que revierte el equipo a los valores de fábrica de 2011, provocando bucles si el usuario no interviene en menos de 1 segundo en el menú BBS.
+- **Solución iPXE:** Transformación de `boot.ipxe` en un menú selectivo con timeout de 3 segundos:
+  - Opción por defecto: `sanboot --no-describe --drive 0x80` (ejecuta INT 13h directo sobre el MBR de la controladora Smart Array P410).
+  - Opciones secundarias: Modo Rescate de Linux por red (`inst.rescue`) y Reinstalación desatendida Kickstart (`:reinstall`).
+- **Resguardo y Versionado Oficial:** Copia de respaldo en `boot.ipxe.installer-backup` e incorporación de toda la suite de arranque (`headless_pxe_server.py`, `ks.cfg`, `boot.ipxe`) dentro del repositorio rastreado por Git en `server/pxe/` (Commit `39d8342`).
+
+### 5.10 Vía B: Arquitectura de Red de Dos Fases (inst.stage2) y Mitigación de Triple Fault
+- **Diagnóstico del Reinicio Temprano (Triple Fault en Modo Real BIOS):**
+  - Durante las pruebas con los 8 GB RDIMM Micron estabilizados, la transferencia por red de `vmlinuz` (15 MB) e `initrd.img` (228 MB) culminó en exactamente 5 segundos a 1 Gbps (243 MB entregados).
+  - Sin embargo, a los 35-45 segundos el servidor experimentó un reinicio automático de hardware.
+  - Causa Raíz 1: En los kernels modernos de RHEL 9 / AlmaLinux 9 (Linux 5.14+), el parámetro heredado de 16 bits `vga=normal` se encuentra completamente deprecado; al intentar invocar la llamada de selector de vídeo de BIOS en modo real, el kernel falla y dispara una excepción de CPU.
+  - Causa Raíz 2: La BIOS AMI 2011 opera en modo real de 16-bit al despachar llamadas iPXE/UNDI; la descompresión en memoria contigua de un ramdisk de 228 MB (que en memoria alcanza 700+ MB) colisiona con el área EBDA y buffers de la Smart Array P410.
+- **Implementación de la Vía B (Arranque Desatendido 100% Red Oficial):**
+  - **Parámetro Obligatorio `inst.stage2`:** Se sustituye `inst.repo` por `inst.stage2=http://repo.almalinux.org/almalinux/9/BaseOS/x86_64/os`, permitiendo a Dracut montar dinámicamente el entorno de Anaconda por streaming HTTP sin saturar la memoria baja.
+  - **Depuración de Parámetros de Pantalla:** Se purga `vga=normal` y se fija `nomodeset inst.text console=tty0 console=ttyS0,115200n8`, estabilizando el conversor VGA a HDMI de la GPU Matrox MGA G200e.
+  - **Alineación de Kickstart:** `selinux --permissive` y sincronización con `chronyd` para desacoplar el arranque del desfase temporal de la pila de litio agotada.
+## 6. Culminación Exitosa del Ciclo de Despliegue y Arranque SAS
+
+La arquitectura en dos fases (Vía B con `inst.stage2` oficial) resolvió de forma definitiva el límite de ramdisk de 228 MB en Legacy BIOS:
+1. **Fase de Instalación:** Anaconda completó el particionado de discos SAS de 15,000 RPM, descargó 1.4 GB de paquetes RPM base por Gigabit y configuró OpenSSH y NTP antes del reinicio.
+2. **Fase de Producción:** Con la opción predeterminada `local_sas` (`sanboot --no-describe --drive 0x80`) en `boot.ipxe`, el servidor arranca de forma autónoma desde el almacenamiento SAS local.
+3. **Acceso Operativo:** Puerto SSH 22 disponible en `192.168.137.50` con credencial `root` / `[REDACTED]`.
 
 
 ================================================================================
@@ -364,6 +2290,138 @@ Antes de iniciar cualquier exploración estructural en el repositorio:
 
 
 ================================================================================
+# FILE: wiki/concepts/token-orchestration-and-budget.md
+================================================================================
+
+---
+type: concept
+title: "Orquestación Eficiente de Tokens, Cuotas y Contexto Mínimo"
+description: "Matriz de asignación por categoría, bloques de contexto por stack, fallback único ante 429/529, telemetría JSONL con alerta al 20% y extracción granular"
+tags: [orchestration, tokens, budget, telemetry, codebase-memory, mcp]
+created: 2026-12-02
+updated: 2026-12-02
+---
+
+# Orquestación Eficiente de Tokens, Cuotas y Contexto Mínimo
+
+## 1. Matriz de Asignación por Categoría
+
+| Categoría | Proveedor / Modelo Primario | Fallback Único (`429/529`) | Regla de Control |
+| :--- | :--- | :--- | :--- |
+| `arquitectura` | `nvidia:moonshotai/kimi-k3.1-pro` | `nvidia:lightning` → `groq:gpt-oss-120b` → coordinador | Máx. 1 planificación + 1 revisión final |
+| `edicion_codigo` | `nvidia:nvidia/nemotron-3.5-lightning-30b-a3b` | `groq:gpt-oss-120b` → `ollama-local` | Tope de 6 ciclos edición/test |
+| `boilerplate` | `groq:openai/gpt-oss-120b` | `groq:qwen` → `ollama-local` | 1 artefacto = 1 llamada |
+| `secretos_offline` | `ollama-local` (`qwen3:8b-8k` / `qwen3:8b-agent`) | Ninguno (healthcheck `:11434`) | Nunca enviar a nube |
+| `vision` | `nvidia:nvidia/nemotron-3.5-super-vl-120b-a12b` | `nvidia:lightning` → coordinador | 0 MB VRAM local |
+| `auditoria` | `codebase-memory` + `groq-cloud` | `ollama-local` | Verificar en grafo antes de leer |
+| `documentacion_wiki` | Ejecutor económico (`groq` / `lightning`) | `ollama-local` | Revisión final por coordinador |
+
+---
+
+## 2. Bloques de Contexto Mínimo por Stack
+
+Implementado en `ollama-agent/app/providers.py` (`build_minimal_context_block(stack)`):
+
+- **Común:** Sin secretos hardcodeados; sin LaTeX; salida directa sin preámbulo ni bloque de pensamiento; 1 artefacto por llamada; diff mínimo; tests antes de refactor.
+- **`nodejs`:** Node.js v20+; respeta ESM o CommonJS detectado; sin dependencias npm nuevas; timeout 8s; fetch nativo + AbortController.
+- **`python`:** Python 3.11+; type hints; respeta poetry/pip detectado; pytest/unittest para tests; sin dependencias nuevas; timeouts explícitos; sin prints de depuración.
+- **`wordpress`:** PHP 8+; estándares WordPress; no editar core; usar hooks/filtros; nonces y sanitización/escape obligatorios; WP-CLI para operaciones; no SQL directo sin `prepare()`.
+- **`otro`:** Declara convenciones detectadas antes de generar código; si faltan, pide confirmación.
+
+---
+
+## 3. Telemetría JSONL, Cuotas y Extracción Granular
+
+- **Registro unificado:** Tanto `ollama-agent/app/telemetry.py` como `mcp_telemetry.py` registran en `%LOCALAPPDATA%\Xeon-Nexus-Sentinel\logs\agent-telemetry.jsonl`: `timestamp`, `category`, `provider`, `model`, `calls`, `est_in_tokens`, `est_out_tokens`, `retries`, `truncated`, `duration_ms`, `status`, `quota_remaining_pct` y `quota_alert`.
+- **Alerta al 20%:** Si `quota_remaining_pct <= 20.0`, se activa `quota_alert: true` y los MCP externos anteponen un aviso explícito.
+- **Extracción granular (`ollama-agent/app/projects.py`):** Los archivos adjuntos admiten sufijo `#L<inicio>-L<fin>` (ej. `app/main.py#L10-L45`), permitiendo consultar primero `codebase-memory` (`search_graph`, `get_code_snippet`) y enviar únicamente el rango necesario sin desperdiciar tokens en archivos completos.
+
+
+================================================================================
+# FILE: wiki/concepts/hybrid-ai-and-crypto-synergy.md
+================================================================================
+
+---
+type: concept
+title: "Arquitectura Híbrida: Laptop NVIDIA RTX 4060 + Servidor HP ProLiant 24/7"
+description: "Sinergia distribuida de cómputo entre la estación de trabajo Windows 11 con GPU Ada Lovelace y el servidor AlmaLinux 9 headless para IA y Criptomonedas"
+tags: [hybrid-architecture, rtx-4060, xeon-e5504, distributed-ai, llama-rpc, depin, crypto-orchestrator, denet-storage]
+created: 2026-11-26
+updated: 2026-11-26
+---
+
+# Arquitectura Híbrida: Laptop NVIDIA RTX 4060 + Servidor HP ProLiant 24/7
+
+## 1. Fundamento de la Sinergia Híbrida
+El ecosistema combina dos perfiles de hardware complementarios unidos por un **enlace físico Gigabit directo de 1 Gbps con latencia sub-milisegundo (< 0.3 ms)**:
+1. **La Laptop (THUNDEROBOT ZERO):** Computador de alta potencia interactiva con Intel Core i9-13900HX (24C/32T, 36MB L3), 32 GB DDR5 y GPU dedicada **NVIDIA GeForce RTX 4060 (8 GB VRAM GDDR6, Compute 8.9)**.
+2. **El Servidor (HP ProLiant ML150 G6):** Nodo de infraestructura empresarial continuo con Intel Xeon E5504, 8 GB DDR3 ECC Registered, controlador Smart Array P410 y discos SAS de 15,000 RPM en RAID (340 GB libres en `/home`).
+
+```text
+[ LAPTOP THUNDEROBOT ZERO ] (192.168.137.1)
+  ├── CPU: i9-13900HX (24C / 32T, AVX2, VNNI)
+  ├── RAM: 32 GB DDR5-5600 MT/s
+  └── GPU: NVIDIA RTX 4060 (8 GB GDDR6 Ada Lovelace)
+         │
+         │  ◄── Enlace Ethernet Gigabit 1 Gbps (Latencia < 0.3 ms) ──►
+         ▼
+[ SERVIDOR HP PROLIANT ML150 G6 ] (192.168.137.50)
+  ├── CPU: Intel Xeon E5504 (Nehalem, SSE4.2)
+  ├── RAM: 8 GB DDR3 ECC Micron RDIMM
+  └── SAS: Smart Array P410 (RAID SAS 15K RPM, 340 GB /home)
+```
+
+---
+
+## 2. Sinergia en Inteligencia Artificial (IA Híbrida Distribuida)
+
+### A. Reparto de Roles y Tareas de IA
+| Carga de Trabajo | Nodo Óptimo | Justificación Técnica |
+| :--- | :--- | :--- |
+| **Generación Interactiva Rápida (50–90 tok/s)** | **Laptop (RTX 4060 GPU)** | Los Tensor Cores de 4ª generación en Ada Lovelace procesan modelos 7B–8B (Llama-3.1-8B, Qwen2.5-7B) en Q4_K_M o FP8 a velocidades interactivas instantáneas. |
+| **Generación de Embeddings Vectoriales** | **Laptop (RTX 4060 GPU)** | La GPU procesa lotes masivos de texto a alta velocidad usando modelos como `bge-m3` o `nomic-embed-text`. |
+| **Base de Datos Vectorial y RAG Continuo** | **Servidor HP (AlmaLinux 9)** | Aloja la base de datos vectorial (Qdrant, ChromaDB, PGvector) en `/home`. Permite que la base de conocimiento esté siempre en línea sin gastar memoria de la laptop. |
+| **Inferencia Distribuida (llama.cpp RPC)** | **Laptop (GPU) + Servidor (RAM)** | Para modelos de 14B a 32B que exceden los 8 GB de la GPU: la laptop ejecuta capas en VRAM y descarga el resto hacia la RAM del servidor vía `rpc-server`. |
+| **Agentes Autónomos y Scraping Nocturno** | **Servidor HP (Headless)** | Tareas programadas de análisis web, clasificación de archivos o resúmenes periódicos corren 24/7 en segundo plano sin drenar la batería de la laptop. |
+
+### B. Inferencia Distribuida con `llama.cpp` RPC
+1. **En el Servidor HP ProLiant (`192.168.137.50`):**
+   Se ejecuta el binario `rpc-server` en el puerto 50052, exponiendo los 7.0 GiB de RAM libres para hospedar tensores del modelo:
+   ```bash
+   /home/llama.cpp/build/bin/rpc-server -p 50052 -H 0.0.0.0
+   ```
+2. **En la Laptop (`192.168.137.1`):**
+   `llama-cli` o `llama-server` compila con aceleración CUDA completa y divide el modelo:
+   ```bash
+   llama-server -m models/Qwen2.5-14B-Instruct-Q4_K_M.gguf -ngl 24 --rpc 192.168.137.50:50052
+   ```
+   * Las primeras 24 capas se aceleran a máxima velocidad en la RTX 4060 (8 GB VRAM) y las capas restantes se computan en la RAM del servidor HP a través del enlace Gigabit.
+
+---
+
+## 3. Sinergia en Criptomonedas, DePIN y Almacenamiento Descentralizado
+
+### A. Reparto de Responsabilidades Cripto
+* **Laptop (Estación de Operación Segura e Interfaz):**
+  * Gestión de claves privadas, billeteras frías/calientes (Metamask, Rabby), interfaces de usuario Web3 y dashboards de monitoreo.
+  * No apta para tareas 24/7 (el desgaste de ventiladores, consumo térmico y el espacio libre limitado en el SSD NVMe de ~23 GB desaconsejan alojar nodos masivos).
+* **Servidor HP ProLiant (Worker Desatendido 24/7):**
+  * Hardware empresarial diseñado para operar 365 días al año sin descanso.
+  * Los discos SAS mecánicos de 15,000 RPM soportan ciclos continuos de lectura/escritura sin degradación de celdas flash.
+
+### B. Despliegue de DeNet Storage y Almacenamiento Descentralizado
+* **Ventaja Crítica:** La laptop tiene solo ~23 GB libres en su NVMe, lo que imposibilita almacenar datos de terceros. El servidor dispone de **340 GB libres en `/home`**.
+* **Arquitectura:**
+  * Se asignan **200 GB a 250 GB** del arreglo SAS en el servidor HP para el nodo *Datakeeper* de **DeNet Storage** mediante un contenedor Docker.
+  * La laptop administra y monitorea el nodo a través de la red local, recibiendo las recompensas en su wallet sin ocupar espacio en su disco local.
+
+### C. Redes DePIN y Automatización de Nodos
+1. **Compartición de Ancho de Banda (Grass Network):** El servidor corre el nodo Docker de Grass 24/7 conectado al enlace ICS de la laptop o router, generando puntos continuos.
+2. **Bots de Trading y Arbitraje DeFi:** Scripts en Python en el servidor HP monitorizan pares de liquidez o ejecutan órdenes de compra/venta programadas las 24 horas del día.
+3. **Proxy RPC Privado:** El servidor cachea llamadas RPC hacia redes EVM y Solana, proporcionando a la laptop consultas instantáneas sin sufrir bloqueos por límites de peticiones (*rate-limits*) de proveedores públicos.
+
+
+================================================================================
 # FILE: wiki/concepts/execution-timeouts-and-anti-hang-patterns.md
 ================================================================================
 
@@ -417,144 +2475,339 @@ Solo las transferencias de datos masivas (como respaldos de gigabytes con `rclon
 
 
 ================================================================================
-# FILE: wiki/concepts/hardware-upgrades-and-crypto-orchestration.md
+# FILE: wiki/concepts/vixl-agent-no-response-troubleshooting.md
 ================================================================================
 
 ---
 type: concept
-title: "Guía de Expansión de Hardware, Despliegue de LLMs SSE4.2 y Orquestación Cripto"
-description: "Especificaciones de actualización a doble CPU Xeon, disipador HP, memorias RDIMM, viabilidad de GPU, compilación de llama.cpp para SSE4.2 y orquestación DePIN/Cripto en HP ProLiant ML150 G6"
-tags: [hardware, xeon-upgrade, heatsink, rdimm, gpu-viability, sse42, llama-cpp, denet-storage, crypto-orchestrator, depin]
+title: "Diagnóstico de turnos agénticos sin respuesta en Vixl"
+description: "Distingue respuestas incompletas, fallos de tool calling, errores de proveedor y problemas del sandbox en Vixl con LiteLLM."
+tags: [vixl, litellm, tool-calling, ollama, groq, troubleshooting, observability]
+created: 2026-11-28
+updated: 2026-11-28
+---
+
+# Diagnóstico de turnos agénticos sin respuesta en Vixl
+
+## Resumen
+
+Un turno puede terminar normalmente y aun así no mostrar una respuesta ni ejecutar una herramienta. La evidencia recopilada aquí muestra ese síntoma tanto con Groq GPT-OSS como con Qwen local: Vixl registró tokens de texto, pero su historial persistió solo una parte de razonamiento, sin texto final ni evento `tool-run`. Esta evidencia orienta la investigación hacia el manejo de respuestas/streams entre el proveedor, LiteLLM y Vixl, pero no identifica por sí sola cuál capa descartó el contenido.
+
+El diagnóstico detallado y la configuración del stack están en [Vixl, LiteLLM, Ollama y MCP](../systems/local-autonomous-agent-stack-vixl-litellm.md).
+
+## Evidencia reproducida
+
+En dos chats nuevos de Vixl Agent se usó el mismo prompt de auditoría de PowerShell (741 caracteres):
+
+| Proveedor seleccionado | Resultado guardado por Vixl | Uso de la llamada principal |
+| --- | --- | --- |
+| `groq-gpt-oss-120b` | Turno normal, solo parte `reasoning`; sin texto final ni `tool-run` | 5,680 tokens de entrada; 532 de salida (374 de razonamiento y 158 de texto) |
+| `qwen3-agent-no-think` | Turno normal, solo parte `reasoning`; sin texto final ni `tool-run` | 5,680 tokens de entrada; 804 de salida (636 de razonamiento y 168 de texto) |
+
+El fingerprint de ese prompt coincide también con un turno anterior de auditoría que sí produjo eventos `tool-run`. La herramienta de terminal y el prompt han funcionado, pero la ejecución no es consistente. Los conteos de `text_tokens` no demuestran que Vixl recibiera o persistiera ese texto: para distinguir proveedor de adaptador se necesita el `finish_reason`, el número de `tool_calls` y cualquier error/correlation ID del mismo turno.
+
+Comprobaciones del intento Qwen:
+
+- LiteLLM estaba escuchando en el puerto 4000 y `/health/liveliness` respondió HTTP 200.
+- `/v1/models` devolvió HTTP 401 cuando se consultó sin autenticación; esa respuesta aislada no demuestra una caída.
+- Ollama 0.40.18 respondió y mostraba `qwen3:8b-agent` cargado con contexto 16,384.
+- No se encontró un archivo de log de LiteLLM en las ubicaciones consultadas. La sesión desatendida no permitió inspeccionar el buffer visual de su terminal.
+
+## No confundir estos casos
+
+| Señal | Interpretación |
+| --- | --- |
+| HTTP 429 con `TPM` excedido | Rechazo de cuota. El fallback puede ejecutarse si LiteLLM lo tiene configurado y la excepción coincide con su regla. |
+| Finalización normal, sin texto ni `tool_calls` en la respuesta del proveedor | La respuesta del modelo/proveedor no pidió una herramienta o no produjo texto utilizable. |
+| Respuesta del proveedor con `tool_calls`, pero Vixl sin `tool-run` | Investigar parsing, streaming y orquestación de herramientas de Vixl. |
+| `tool-run` con `SANDBOX_UNAVAILABLE` | Fallo de sandbox/permiso de ejecución; distinto de una respuesta sin llamada a herramienta. |
+| `MCP 4/4` | Confirma conexión de los servidores MCP mostrados, no la ejecución del terminal de Windows. |
+| `think: false` en el alias Qwen | Control del modo thinking de Ollama; no aplica a Groq y no garantiza que el mensaje agéntico carezca de metadatos de razonamiento. |
+
+El fallback Groq→Qwen solo responde a una llamada primaria fallida. No corrige una respuesta HTTP exitosa que termina sin una acción utilizable. Cambiar de Groq a Qwen es una prueba comparativa, no una solución confirmada para este síntoma.
+
+## Secuencia de diagnóstico segura
+
+1. En la terminal de LiteLLM, localizar la solicitud correspondiente y recoger solo el `finish_reason`, presencia/cantidad de `tool_calls`, código de error y correlation ID.
+2. Correlacionar esos datos con el turno de Vixl:
+   - Si la respuesta de LiteLLM contiene `tool_calls` y no existe `tool-run`, revisar el adaptador y el ciclo agéntico de Vixl.
+   - Si no contiene ni `tool_calls` ni texto final, revisar el request/modelo seleccionado y su respuesta antes de modificar el fallback.
+   - Si aparece un error de proveedor, tratarlo por su código; no clasificar una finalización normal como un 429.
+   - Si existe `tool-run` con error de sandbox, resolver permisos/sandbox de forma separada.
+3. Reproducir con una operación inocua y de solo lectura, con el sandbox habilitado y una sola herramienta explícita.
+4. No habilitar logging bruto de prompts/respuestas ni guardar claves. Los mensajes de razonamiento no son necesarios para este diagnóstico.
+5. No cambiar configuración de proveedor hasta determinar en qué límite desaparece la respuesta.
+
+**Estado:** causa raíz pendiente de observar la respuesta de LiteLLM en la terminal durante un turno afectado. El proxy y Ollama estaban disponibles en la última comprobación.
+
+
+================================================================================
+# FILE: wiki/concepts/server-memory-and-bios-governance.md
+================================================================================
+
+---
+type: concept
+title: "Gobernanza de Memoria RAM, Arquitectura RDIMM/UDIMM y Configuración de Arranque en HP ProLiant ML150 G6"
+description: "Estándares de memoria DDR3 ECC, incompatibilidad entre RDIMM y UDIMM, configuración de BIOS AMI v02.61 y arranque con Smart Array P410"
+tags: [rdimm, udimm, ecc, hp-proliant, smart-array, bios, matrox-g200, memory-rules]
 created: 2026-11-26
 updated: 2026-11-26
 ---
 
-# Guía de Expansión de Hardware, Despliegue de LLMs SSE4.2 y Orquestación Cripto
+# Gobernanza de Memoria RAM, Arquitectura RDIMM/UDIMM y Configuración de Arranque en HP ProLiant ML150 G6
 
-## 1. Política de Periféricos y Modo Headless
-* **Acceso y Operación Primaria:** El servidor opera en modo *headless* 100% autónomo. La interfaz de gestión primaria es OpenSSH (`ssh root@192.168.137.50`) a través del enlace Gigabit de 1 Gbps.
-* **Uso del Teclado Físico:** Conectar un teclado USB es posible para emergencias de consola local, pero **completamente innecesario en producción**.
-* **Impacto en el Arranque (POST):** Durante la inicialización del firmware AMI BIOS O21 (2011), la rutina `Auto-detecting USB Mass Storage Devices` interroga los puertos USB. Conectar teclados u otros periféricos en el arranque puede causar demoras de sondeo o pausas interactivas si la BIOS intenta registrarlos como dispositivos de almacenamiento masivo. Se recomienda mantener los puertos USB libres durante los reinicios normales.
+Este documento compendia las reglas de arquitectura de hardware, directivas de población de memoria RAM DDR3 ECC y procedimientos de configuración de arranque (BIOS y Option ROM de controladora RAID) para el nodo servidor HP ProLiant ML150 G6 con procesadores Intel Xeon serie 5500 (Nehalem-EP).
 
 ---
 
-## 2. Hoja de Ruta de Expansión de Procesadores y Disipador (Doble Zócalo LGA 1366)
+## 1. Arquitectura de Memoria del Servidor (Intel Nehalem-EP / Xeon 5500)
 
-La placa base del HP ProLiant ML150 G6 (chipset Intel 5520/5500) cuenta con dos zócalos LGA 1366. El zócalo secundario (CPU 2) se encuentra actualmente desocupado bajo el protector plástico amarillo de fábrica (*CAUTION*).
+El procesador Intel Xeon E5504 integra su propio controlador de memoria (IMC - Integrated Memory Controller) con arquitectura de **Triple Canal (Triple-Channel)** DDR3 a 800/1066/1333 MHz.
 
-### A. Opciones de Procesadores Compatibles
-1. **Opción Económica (Paridad Absoluta):**
-   * Añadir un segundo **Intel Xeon E5504** idéntico al actual (Nehalem-EP, 45 nm, 2.00 GHz, 4 núcleos / 4 hilos, 4 MB caché L3, TDP 80W).
-   * Total: 8 núcleos físicos / 8 hilos, 8 MB caché L3 combinada.
-2. **Upgrade de Alto Rendimiento Recomendado (Westmere-EP, 32 nm):**
-   * Reemplazar por un par emparejado de **Intel Xeon X5670** (2.93 GHz, Turbo 3.33 GHz) o **Intel Xeon X5675** (3.06 GHz, Turbo 3.46 GHz).
-   * Características por procesador: 6 núcleos físicos / 12 hilos, **12 MB de caché L3**, TDP de 95W.
-   * Total del Servidor: **12 núcleos físicos / 24 hilos** y **24 MB de caché L3 total**.
-   * Beneficio: Duplica el rendimiento computacional, habilita 12 hilos de inferencia/cómputo y amplía el límite direccionable de RAM hasta 96 GB / 192 GB.
+### Comparativa Tecnológica: RDIMM vs UDIMM
 
-### B. Disipador Térmico para el Segundo Zócalo (CPU 2)
-* El segundo zócalo requiere el disipador pasivo diseñado específicamente para el chasis ML150 G6, que canaliza el flujo de aire de los ventiladores frontales:
-  * **HP Spare Part Number:** `513944-001`.
-  * **HP Option Kit:** `487109-B21`.
-  * **Características Físicas:** Base de cobre con aletas de aluminio y 4 tornillos de resorte cautivos con rosca LGA 1366. No se deben utilizar disipadores estándar de escritorio (LGA 115x o LGA 1366 con anclaje de plástico *push-pin*) debido a la distancia de perforación y presión del socket de servidor.
+| Parámetro | RDIMM (Registered DIMM / terminación "R") | UDIMM (Unbuffered DIMM / terminación "E") |
+| :--- | :--- | :--- |
+| **Identificador Estándar** | `PC3-10600R`, `PC3-8500R` | `PC3-10600E`, `PC3-8500E` |
+| **Componente Clave** | Chip de registro de hardware (RCD - Registering Clock Driver) que amortigua señales de comando y dirección. | Conexión eléctrica directa entre las líneas del bus del IMC y cada chip DRAM. |
+| **Carga Eléctrica en CPU** | Muy baja; el procesador solo maneja la carga del registro, no de los chips individuales. | Elevada; la capacitancia y carga eléctrica se multiplican por cada chip DRAM insertado. |
+| **Capacidad Máxima (ML150 G6)** | Hasta **48 GB** (Xeon 5500) o hasta **96 GB / 192 GB** (Xeon 5600) poblando los 12 zócalos. | Limitada a un máximo de **24 GB** en todo el servidor (máximo 2 zócalos por canal). |
+| **Estabilidad y Tolerancia 24/7** | Misión crítica empresarial, reduce jitter y ruido eléctrico en el bus. | Estaciones de trabajo de entrada o microservidores de bajo consumo. |
+| **Paradoja de Precios de Mercado** | **Extremadamente económicas** en reventa (surplus de datacenters; no sirven en PCs comunes). | **Más costosas** (alta demanda por usuarios que reviven placas de escritorio y estaciones Z). |
 
 ---
 
-## 3. Gobernanza y Compatibilidad de Memorias RAM para Expansión
+## 2. Incompatibilidad Absoluta y Regla de Coexistencia de Memoria
 
-El servidor cuenta actualmente con **8 GB (2x 4 GB)** limpios en DDR3 Registered ECC Micron (`MT36JBZS51272PY-1G4D1`, `PC3-10600R`).
-
-### Reglas Estrictas de Adquisición:
-1. **Tipo Obligatorio: DDR3 ECC Registered (RDIMM):**
-   * Módulos con sufijo **`R`**: **`PC3-10600R`** (1333 MHz) o **`PC3-8500R`** (1066 MHz), o variantes de bajo voltaje **`PC3L-10600R`** (1.35V retrocompatibles a 1.5V).
-   * Organización recomendada: **Dual Rank (`2Rx4` o `2Rx8`)**.
-2. **Prohibición Absoluta:**
-   * **PROHIBIDO:** Módulos Unbuffered ECC terminados en **`E`** (como `PC3-10600E` UDIMM) y módulos no-ECC de escritorio común.
-   * **PROHIBIDO:** Memorias de reducción de carga (**LRDIMM**, sufijo `L`).
-   * **PROHIBIDO:** Mezclar RDIMM y UDIMM en la misma placa base (el controlador MRC de Intel detendrá el arranque con fallo de memoria).
-3. **Población en Triple Canal:**
-   * Cada CPU gestiona 3 canales de memoria con 6 ranuras (3 blancas primarias `1A`, `2A`, `3A` y 3 negras secundarias `1B`, `2B`, `3B`).
-   * Para conservar el ancho de banda óptimo de 3 canales, adquirir módulos en múltiplos de **3 o 6 por procesador**:
-     * Con 1 CPU: 3x 4 GB (12 GB) o 6x 4 GB (24 GB) / 3x 8 GB (24 GB) o 6x 8 GB (48 GB).
-     * Con 2 CPUs: 6x 4 GB (24 GB) o 12x 4 GB (48 GB) / 12x 8 GB (96 GB).
+> [!CAUTION]
+> **REGLA ABSOLUTA DE HARDWARE (HP QuickSpecs & Intel Memory Reference Code):**
+> **ESTÁ TERMINANTEMENTE PROHIBIDO MEZCLAR MÓDULOS RDIMM CON UDIMM EN EL MISMO SISTEMA.**
+>
+> 1. **Incompatibilidad a Nivel de Placa y Sistema:** La prohibición aplica no solo al mismo canal, sino a **toda la placa base**.
+> 2. **Comportamiento en Dual Socket:** Si se instala un segundo procesador Xeon (CPU2), **NO es posible** colocar RDIMM en el CPU1 y UDIMM en el CPU2. El bus QPI (QuickPath Interconnect) y la inicialización de la BIOS exigen un único modo de temporización y búfer homogéneo.
+> 3. **Consecuencia de la Mezcla:** El código MRC (Memory Reference Code) de la BIOS se detiene en POST Fase 1, emite pitidos de error de memoria y bloquea la salida de vídeo (pantalla negra permanente).
 
 ---
 
-## 4. Viabilidad y Restricciones de Tarjetas Gráficas (GPU)
+## 3. Inventario de Módulos del Nodo y Diagnóstico de Adquisición
 
-Es técnicamente viable incorporar una tarjeta gráfica para aceleración de inferencia o vídeo, sujeta a cuatro factores limitantes del chasis:
+### A. Módulos Adquiridos (Tecnología Correcta)
+* **Modelo:** Micron 4 GB `PC3-10600R` (`MT36JBZS51272PY-1G4D1`).
+* **Especificación:** DDR3-1333 Registered ECC con paridad, diseño de bajo perfil.
+* **Cantidad:** 2 módulos (8 GB totales).
+* **Veredicto:** Son las memorias óptimas de grado servidor. Estandarizan el equipo en arquitectura RDIMM.
 
-1. **Fuente de Poder Delta 460W:** Entrega un máximo combinado de 385W en el riel de +12V y **carece por completo de conectores auxiliares de alimentación PCIe (6 u 8 pines)**.
-2. **Límite de Consumo del Bus PCIe:** La ranura PCIe 2.0 x16 entrega un máximo de **75W**. Toda GPU debe ser alimentada exclusivamente por la ranura.
-3. **Espacio Físico y Deflector de Aire:** El deflector plástico azul (*air baffle*) limita la longitud y grosor de las tarjetas; se prefieren modelos de ranura simple (*single-slot*) o perfil bajo.
-4. **Firmware BIOS Legacy:** La BIOS AMI de 2011 no cuenta con UEFI moderno, lo que puede provocar que GPUs recientes (RTX serie 4000 o AMD RX 6000/7000) no den vídeo ni permitan el POST.
+### B. Módulos Preexistentes (Heredados del Propietario Anterior)
+* **Módulos Azules:** 2 × Nanya 4 GB 2Rx8 `PC3-10600E-9-10-E0` (HP P/N: `500210-071` / Kit `500672-B21`).
+* **Módulo Verde:** 1 × Samsung 2 GB 2Rx8 `PC3-10600E-09-10-E1` (HP Spare: `501533-001` / Kit `500670-B21`).
+* **Tipo:** UDIMM Unbuffered ECC.
+* **Veredicto:** Piezas originales HP de catálogo que funcionaban solas sumando 10 GB, pero incompatibles con cualquier ampliación RDIMM.
 
-### Tarjetas Recomendadas (75W sin conectores auxiliares):
-* **Inferencia de IA Ligera / CUDA:**
-  * **NVIDIA Quadro P2000 (5 GB GDDR5):** Formato *single-slot* ultra-delgado, 75W, arquitectura Pascal, 5 GB de VRAM para descargar capas de modelos en GPU.
-  * **NVIDIA Quadro P1000 (4 GB GDDR5):** Formato bajo perfil, consumo de 47W, 4 GB de VRAM.
-  * **NVIDIA GeForce GTX 1650 (4 GB GDDR5/GDDR6):** Versión estándar de 75W sin conector PCIe de 6 pines.
-  * **NVIDIA GeForce GTX 1050 Ti (4 GB GDDR5):** 75W sin conector auxiliar.
-* **Transcodificación y Salida Básica:**
-  * **NVIDIA GeForce GT 1030 (2 GB GDDR5, 30W)** o **Quadro P620 / P400**.
+### C. Directiva de Expansión Futura
+Para ampliar la memoria del servidor a 16 GB, 24 GB o 48 GB:
+* Adquirir exclusivamente módulos **RDIMM** (`PC3-10600R` o `PC3-8500R`) de 4 GB u 8 GB (ej. Micron, Samsung o Hynix de servidor).
+* Descartar cualquier compra de módulos terminados en "E" (`10600E`).
 
 ---
 
-## 5. Arquitectura de Despliegue de LLMs en CPU SSE4.2 (7.0 GiB Libres)
+## 4. Parámetros de BIOS AMI v02.61 para Arranque Fiable
 
-### Limitación Vectorial de la CPU
-El procesador Intel Xeon E5504 cuenta con extensiones **SSE4.2**, pero **carece de instrucciones AVX y AVX2**. Por esta razón, los binarios precompilados genéricos (como la distribución binaria de Ollama o builds universales de llama.cpp) fallan inmediatamente con `Illegal instruction (core dumped)`.
+Para evitar falsos bloqueos o fallos de arranque con la controladora **HP Smart Array P410** y discos SAS de 15,000 RPM:
 
-### Compilación Especializada de `llama.cpp` en AlmaLinux 9:
-```bash
-# 1. Herramientas base y dependencias
-dnf groupinstall -y "Development Tools"
-dnf install -y cmake git python3-pip
+| Parámetro en BIOS Setup | Valor Recomendado | Justificación Operativa |
+| :--- | :--- | :--- |
+| **`Quick Boot`** | **`[Disabled]`** | **Crítico:** Evita que la BIOS salte al bootloader antes de que la controladora Smart Array P410 termine de acelerar (spin-up) los discos SAS y registrar el volumen lógico. |
+| **`Quiet Boot`** | **`[Disabled]`** | Elimina el logo gráfico estático de HP y muestra en consola cruda todos los mensajes del POST, códigos de error y saltos de GRUB. |
+| **`1st Boot Device`** | **`[Hard Drive]`** | Destina el arranque al subsistema de almacenamiento principal. |
+| **`2nd Boot Device`** | **`[Disabled]`** | Previene re-arranques accidentales hacia Windows o interfaces de red cuando se desea operar localmente. |
+| **Submenú `Hard Disk Drives`** | **`1st Drive: [RAID:Smart Array P]`** | Designa la Option ROM de la controladora P410 como disco duro primario (BBS Priority). |
 
-# 2. Clonado en partición de datos (/home tiene 340 GB libres)
-cd /home
-git clone https://github.com/ggerganov/llama.cpp.git
-cd llama.cpp
+---
 
-# 3. Compilación limpia para SSE4.2 sin instrucciones vectoriales no soportadas
-cmake -B build -DLLAMA_AVX=OFF -DLLAMA_AVX2=OFF -DLLAMA_FMA=OFF -DLLAMA_F16C=OFF
-cmake --build build --config Release -j4
+## 5. Configuración de Boot Volume en Option ROM de Smart Array P410
+
+Si la BIOS no encuentra el sector de arranque de AlmaLinux 9 en `/dev/sda`:
+1. Durante el POST, observar la inicialización de la controladora:
+   ```text
+   HP Smart Array P410 Controller (256MB, vX.XX)
+   1 Logical Drive
+   Press <F8> to configure
+   ```
+2. Pulsar **`F8`** para ingresar a la utilidad ACU (Array Configuration Utility) embebida en ROM.
+3. Ingresar a **`Select Boot Volume`**.
+4. Marcar explícitamente el **`Logical Drive 1`** (419 GB SAS RAID) como disco de arranque primario.
+5. Guardar con **`F8`** y reiniciar.
+
+---
+
+## 6. Diagnóstico de Pantalla "Sin Señal" (Matrox G200e + Conversor VGA-HDMI)
+
+La aparición recurrente del mensaje *"Sin señal"* en el monitor o televisor HDMI responde a dos factores físicos:
+1. **Pausa por Detección de Cambio de RAM:** Tras retirar módulos y variar la capacidad (de 10 GB a 8 GB), la BIOS detiene el arranque con el mensaje `Memory size has changed. Press F1 to continue`. Si el monitor aún no sincroniza, la máquina parece apagada pero está esperando la tecla `F1`.
+2. **Desincronización de Reloj en el Conversor VGA-HDMI:** El chip gráfico integrado **Matrox G200e** altera su frecuencia analógica al pasar del modo texto BIOS (720×400 @ 70Hz) al framebuffer del kernel Linux (`mgag200`). Los convertidores pasivos o activos de bajo costo pierden el enganche de fase y el monitor se apaga.
+   * **Mitigación:** Esperar 60-90 segundos a que concluya el arranque del sistema operativo y acceder remotamente por red (SSH / Cockpit) o reconectar el cable de alimentación auxiliar USB del conversor.
+
+
+================================================================================
+# FILE: wiki/concepts/randomx-cache-isolation.md
+================================================================================
+
+---
+type: concept
+title: "Aislamiento de Recursos y Caché L3 en Minería RandomX"
+description: "Fórmula de dimensionamiento de hilos para RandomX basada en 2 MB de caché L3 y gobernanza contra la inferencia de IA"
+tags: [randomx, xmrig, cache-l3, numa, mineria, cpu, xeon]
+created: 2026-11-22
+updated: 2026-11-22
+---
+
+# Aislamiento de Recursos y Caché L3 en Minería RandomX
+
+## 1. La Regla de Oro de RandomX (2 MB L3 por Hilo)
+
+El algoritmo RandomX utilizado por Monero está diseñado para resistir ASICs mediante el uso intensivo de la memoria caché de nivel 3 (L3 Cache) y accesos de memoria aleatorios con alta sensibilidad a la latencia.
+
+Cada hilo de minería en RandomX requiere estrictamente **2 MB de memoria caché L3**.
+
+### Cálculo de Hilos Máximos
+
+Para dimensionar los hilos de XMRig sin saturar el procesador:
+
+`Hilos Máximos = Piso(Caché L3 Total en MB / 2)`
+
+Por ejemplo:
+- Intel Xeon E5520 (8 MB Caché L3): Hilos Máximos = 8 / 2 = 4 hilos.
+- Intel Xeon X5670 (12 MB Caché L3): Hilos Máximos = 12 / 2 = 6 hilos.
+
+Si se configuran más hilos de los permitidos por la caché física, los hilos excedentes deben acceder a la memoria RAM DDR3 para buscar los datos de Scratchpad, multiplicando la latencia por un factor de 10× y provocando una caída catastrófica del hashrate global.
+
+## 2. Competencia de Memoria: IA vs Minería
+
+Tanto la inferencia de modelos de lenguaje en CPU como la minería RandomX saturan por completo los canales de memoria del bus IMC. Ejecutar ambas tareas en paralelo degrada el rendimiento de la IA a menos de 1 token por segundo y reduce el hashrate en más del 70%.
+
+### Algoritmo del Gobernador (`ai-miner-governor.sh`)
+
+1. El script vigila la presencia de peticiones de inferencia activas en el puerto de Ollama / `llama.cpp`.
+2. Al detectar inferencia en curso:
+   - Envía comando HTTP `POST /1/pause` al minero XMRig.
+   - Libera el 100% del ancho de banda del bus de memoria y núcleos para el modelo de IA.
+3. Al concluir la generación del texto:
+   - Envía comando HTTP `POST /1/resume` al minero.
+   - Restablece la minería de fondo.
+
+
+================================================================================
+# FILE: wiki/concepts/cpu-inference-tuning.md
+================================================================================
+
+---
+type: concept
+title: "Afinamiento de Inferencia de IA en CPU Xeon Legada"
+description: "Estrategias de cuantización y compilación para inferencia de LLM en procesadores Intel Xeon sin soporte AVX2"
+tags: [ia, llm, llama-cpp, cuantizacion, sse4-2, xeon, cpu]
+created: 2026-11-22
+updated: 2026-11-22
+---
+
+# Afinamiento de Inferencia de IA en CPU Xeon Legada
+
+## 1. Desafío Arquitectónico: Ausencia de AVX2
+
+Los procesadores Intel Xeon de la generación Nehalem y Westmere (LGA1366) carecen de los conjuntos de instrucciones vectoriales AVX y AVX2. Su límite vectorial se encuentra en **SSE4.2**. La mayoría de binarios precompilados modernos de PyTorch, TensorFlow o `llama.cpp` fallan con error de instrucción ilegal (`Illegal instruction (core dumped)`) si se ejecutan directamente.
+
+## 2. Soluciones y Reglas de Optimización
+
+1. **Compilación Nativa de `llama.cpp`:**
+   - La herramienta debe compilarse desde el código fuente desactivando AVX y activando SSE4.2:
+     `cmake -B build -DLLAMA_AVX=OFF -DLLAMA_AVX2=OFF -DLLAMA_FMA=OFF -DLLAMA_F16C=OFF`
+2. **Selección de Modelos Cuantizados:**
+   - Para CPUs con ancho de banda de memoria limitado (DDR3 ECC), los modelos óptimos son de 1B a 3B parámetros con cuantización agresiva `Q4_K_M` o `Q3_K_M`.
+   - Ejemplos recomendados: Llama-3.2-1B-Instruct, Qwen2.5-0.5B / 1.5B, SmolLM2-1.7B.
+3. **Mapeo en Memoria y Bloqueo de Paginación:**
+   - Se debe utilizar la bandera `--mlock` para impedir que el sistema operativo mueva los pesos del modelo al espacio de intercambio (swap) en disco.
+4. **Asignación de Hilos:**
+   - El número de hilos de cómputo (`-t`) debe coincidir exactamente con el número de núcleos físicos del socket asignado (excluyendo Hyper-Threading para evitar contención de caché L1/L2).
+
+
+================================================================================
+# FILE: wiki/concepts/storage-optimization-and-gdrive-backup.md
+================================================================================
+
+---
+title: "Optimización de Almacenamiento Local y Respaldo en Google Drive con Rclone"
+type: "concept"
+category: "storage"
+tags: ["storage", "rclone", "gdrive", "backup", "windows11", "wsl", "disk-cleanup"]
+last_updated: "2026-11-22"
+status: "active"
+---
+
+# Optimización de Almacenamiento Local y Respaldo en Google Drive con Rclone
+
+## 1. Visión General
+
+El entorno de desarrollo y operación de **Xeon Nexus Sentinel** requiere balancear el espacio en disco de la estación de control (Laptop Windows 11 con WSL2) con las necesidades de compilación, modelos locales de IA y telemetría.
+
+Para evitar saturación de la partición de sistema `C:`, se implementó una estrategia híbrida de dos niveles:
+1. **Limpieza interna periódica sin privilegios de administrador:** Eliminación de cachés de npm, pip, NuGet, temporales de usuario y artefactos de desarrollo (`node_modules` inactivos, `.next/cache`).
+2. **Respaldo y liberación de espacio en nube con `rclone`:** Conexión directa a Google Drive (cuenta de 5 TiB con 4.899 TiB disponibles) mediante binario portable en espacio de usuario (`C:\Users\lenin\rclone\rclone.exe`) y script de orquestación `scripts/gdrive-backup.ps1`.
+
+---
+
+## 2. Métricas de Capacidad Verificadas
+
+- **Capacidad Total en Google Drive:** 5 TiB
+- **Espacio Libre en Nube:** 4.899 TiB
+- **Espacio Utilizado Actual:** 19.038 GiB
+- **Espacio Recuperado en Windows C:** +19.91 GB (de 8.94 GB a 28.85 GB libres)
+- **Espacio Reclamado en WSL2:** +33 GB (de 85 GB a 52 GB usados)
+
+---
+
+## 3. Automatización: `scripts/gdrive-backup.ps1`
+
+El script implementa tres operaciones principales con validación de integridad previa al borrado:
+
+| Acción | Modo Rclone | Comportamiento | Casos de Uso Recomendados |
+| :--- | :--- | :--- | :--- |
+| `Copy` | `rclone copy` | Duplica los archivos locales en la nube sin alterar el origen. | Respaldos preventivos de código, configuraciones y modelos. |
+| `Move` | `rclone move` | Transfiere a la nube y **elimina localmente sólo tras verificación SHA-1**. | Liberación de espacio en carpetas de Descargas, renders o videos. |
+| `Sync` | `rclone sync` | Mantiene el destino exactamente idéntico al origen. | Espejado unidireccional de directorios de trabajo. |
+
+### Parámetros Principales
+- `-SourcePath`: Ruta local de origen (ej: `C:\Users\lenin\Documents`).
+- `-RemotePath`: Directorio remoto en Google Drive (ej: `gdrive:Backup/Documents`).
+- `-BeforeDate`: Fecha de corte temporal (por defecto: `'2026-01-01'`).
+- `-CheckLastAccess`: Validación dual estricta. Exige que el archivo no haya sido modificado ni abierto/leído (`LastAccessTime`) después de la fecha de corte. Protege archivos antiguos que se siguen utilizando activamente (como canciones o documentos de consulta frecuente).
+- `-MinAgeDays`: Filtra únicamente archivos con más de N días de antigüedad (ej: `-MinAgeDays 60`).
+- `-DryRun`: Switch de simulación que lista las acciones sin realizar ningún cambio ni borrado.
+
+---
+
+## 4. Regla de Inactividad Real (LastWriteTime vs LastAccessTime)
+
+En Windows 11 NTFS, la actualización de último acceso se encuentra habilitada (`DisableLastAccess = 2`). Una auditoría sobre 170,495 archivos reveló que 40,842 archivos modificados antes de 2026 (23.77 GB) fueron abiertos y utilizados durante 2026.
+Para evitar archivar o borrar archivos de consulta activa (como la música o referencias cotidianas), el sistema requiere la evaluación conjunta:
+`LastWriteTime < FechaCorte Y LastAccessTime < FechaCorte`.
+
+---
+
+## 4. Ejemplos de Uso en PowerShell
+
+### Simulación preventiva (Dry-Run)
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\gdrive-backup.ps1 -SourcePath "C:\Users\lenin\Downloads" -MinAgeDays 60 -Action Move -DryRun
 ```
 
-### Modelos Óptimos con Cuantización Q4_K_M (Formato GGUF):
-Con **7.0 GiB libres en RAM** en AlmaLinux 9, los siguientes modelos caben íntegramente en memoria sin recurrir a disco:
-* **Llama-3.2-1B-Instruct** (~0.8 GB en Q4_K_M): Inferencia a ~18 tokens/s, ideal para clasificación y extracción de datos.
-* **Qwen2.5-1.5B-Instruct** (~1.1 GB en Q4_K_M): Excelente dominio en español y asistencia general.
-* **Llama-3.2-3B-Instruct** (~2.0 GB en Q4_K_M): Alta fidelidad conversacional y seguimiento de instrucciones.
-* **Qwen2.5-3B-Instruct** (~2.1 GB en Q4_K_M): Razonamiento y estructuración de salidas JSON.
-
-*Ejecución con bloqueo en memoria RAM (bloquea el paging a swap):*
-```bash
-./build/bin/llama-cli -m /home/modelos/Llama-3.2-3B-Instruct-Q4_K_M.gguf -p "Tu consulta aqui" -t 4 --mlock
+### Liberación real de espacio para archivos con más de 60 días
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\gdrive-backup.ps1 -SourcePath "C:\Users\lenin\Downloads" -MinAgeDays 60 -Action Move
 ```
 
----
-
-## 6. Integración con DeNet Storage y Orquestación Cripto / DePIN
-
-El servidor HP ProLiant ML150 G6 es una plataforma ideal para orquestar servicios de infraestructura descentralizada 24/7 sin recurrir a minería intensiva de CPU:
-
-### A. DeNet Storage (Nodo Datakeeper)
-* **Requisitos:** Servidor Linux con alta disponibilidad de red y almacenamiento en disco.
-* **Asignación en el Servidor:** La partición `/home` dispone de **340 GB libres en XFS** respaldada por discos SAS de 15,000 RPM en arreglo RAID Smart Array P410.
-* **Implementación:** Asignar entre 150 GB y 250 GB de almacenamiento dedicado para el nodo DeNet (vía contenedor Docker o binario nativo), generando recompensas por provisión de espacio sin consumir CPU ni agotar la RAM.
-
-### B. Orquestador de Servicios y Nodos Cripto
-1. **Nodos Ligeros y Servidores Proxy RPC:**
-   * Servidor de balanceo y caché RPC local para redes EVM o servidor Electrum para Bitcoin.
-   * Permite que aplicaciones locales o bots consulten el estado de la blockchain con latencias mínimas sin sobrecargar recursos.
-2. **Bots de Automatización y Trading:**
-   * Ejecución ininterrumpida de bots en Python o Node.js para monitoreo de liquidez en DEXs, arbitraje o alertas de transferencias en contratos inteligentes.
-3. **Redes DePIN sin Colateral (Colocalización en Docker):**
-   * **Grass Network:** Compartición de ancho de banda residual en contenedor aislado.
-   * **Mysterium / Presearch:** Servicios de red descentralizados livianos.
-4. **Centro de Telemetría y Monitoreo:**
-   * Servidor de métricas central con Prometheus y Grafana para supervisar nodos externos, billeteras o granjas de cómputo, complementado con el daemon `xeon-sentinel` y Cockpit en el puerto 9090.
+### Respaldo de proyectos o documentos sin borrar localmente
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\gdrive-backup.ps1 -SourcePath "C:\Users\lenin\Documents" -Action Copy
+```
 
 
 ================================================================================
@@ -701,87 +2954,247 @@ Auto-detecting USB Mass Storage Devices ..
 
 
 ================================================================================
-# FILE: wiki/concepts/hybrid-ai-and-crypto-synergy.md
+# FILE: wiki/concepts/secrets-management-and-gitguardian.md
 ================================================================================
 
 ---
 type: concept
-title: "Arquitectura Híbrida: Laptop NVIDIA RTX 4060 + Servidor HP ProLiant 24/7"
-description: "Sinergia distribuida de cómputo entre la estación de trabajo Windows 11 con GPU Ada Lovelace y el servidor AlmaLinux 9 headless para IA y Criptomonedas"
-tags: [hybrid-architecture, rtx-4060, xeon-e5504, distributed-ai, llama-rpc, depin, crypto-orchestrator, denet-storage]
+title: "Gestión Segura de Credenciales y Validación con GitGuardian"
+description: "Estrategias de protección de secretos, aislamiento de contraseñas en hosting estático y uso del nivel gratuito de GitGuardian"
+tags: [seguridad, secretos, gitguardian, ggshield, devsecops, jwt]
+created: 2026-11-22
+updated: 2026-11-22
+---
+
+# Gestión Segura de Credenciales y Validación con GitGuardian
+
+## 1. ¿Por Qué las Credenciales NO Quedan Expuestas en GitHub?
+
+### A. Capa Frontend (GitHub Pages)
+- El panel de control se compila a JavaScript estático (`output: 'export'`).
+- El código en GitHub Pages **no almacena ni incluye la contraseña del administrador**.
+- Cuando el usuario ingresa sus datos en `/login/`:
+  1. El navegador utiliza la Web Crypto API (`crypto.subtle.digest`) para calcular el hash SHA-256 de la contraseña en la memoria volátil del navegador.
+  2. El frontend despacha una petición `POST /api/auth/login` con el usuario y el hash al Cloud Relay.
+  3. Ni la contraseña en claro ni las credenciales maestras quedan en el árbol de Git ni en los archivos HTML/JS estáticos.
+
+### B. Capa de Servicios (Cloud Relay en Koyeb / Zeabur / Render)
+- El microservicio en Python lee las credenciales exclusivamente desde **variables de entorno del sistema operativo del contenedor**:
+  - `ADMIN_USER`
+  - `ADMIN_PASSWORD_HASH`
+  - `JWT_SECRET_KEY`
+  - `SERVER_INGEST_TOKEN`
+- Estas variables se definen directamente en la consola web del proveedor cloud (fuera del repositorio) y `.gitignore` bloquea cualquier archivo `.env` o token local.
+
+---
+
+## 2. Implementación Gratuita de GitGuardian
+
+GitGuardian ofrece un plan gratuito permanente (Free Tier) para desarrolladores individuales y proyectos personales (hasta 25 desarrolladores):
+
+### Opción A: GitGuardian GitHub App (Monitoreo en la Nube)
+1. Instalar la aplicación gratuita **GitGuardian** desde el GitHub Marketplace:
+   `https://github.com/marketplace/gitguardian`
+2. Seleccionar el repositorio `merolhack/xeon-nexus-sentinel`.
+3. Cada vez que se realiza un `git push` o un Pull Request, los servidores de GitGuardian escanean automáticamente todos los commits. Si se detecta un token o clave privada, el desarrollador recibe una notificación de incidente inmediata.
+
+### Opción B: CLI `ggshield` Local (Shift-Left DevSecOps)
+Permite bloquear la creación del commit en la propia máquina antes de que los datos salgan hacia internet:
+1. Instalar `ggshield` en el entorno WSL o Windows:
+   ```bash
+   pip install ggshield
+   ```
+2. Iniciar sesión con la cuenta gratuita:
+   ```bash
+   ggshield auth login
+   ```
+3. Activar el hook pre-commit:
+   ```bash
+   ggshield install -m repo
+   ```
+   A partir de ese momento, `ggshield secret scan pre-commit` se ejecutará en cada `git commit`.
+
+### Opción C: Escaneo Nativo Integrado en el Repositorio (`scripts/scan-secrets.sh`)
+Para operar de inmediato sin depender de cuentas externas:
+- El repositorio incluye [scripts/scan-secrets.sh](file:///wsl.localhost/ubuntu-20.04/home/merolhack/fl/xeon-nexus-sentinel/scripts/scan-secrets.sh) y [.githooks/pre-commit](file:///wsl.localhost/ubuntu-20.04/home/merolhack/fl/xeon-nexus-sentinel/.githooks/pre-commit).
+- Verifica mediante expresiones regulares que ningún cambio preparado contenga tokens de GitHub (`ghp_`), AWS (`AKIA...`), claves privadas SSH/RSA (`BEGIN PRIVATE KEY`) o tokens JWT.
+- Activar los hooks compartidos con:
+  ```bash
+  git config core.hooksPath .githooks
+  ```
+
+
+================================================================================
+# FILE: wiki/concepts/hardware-upgrades-and-crypto-orchestration.md
+================================================================================
+
+---
+type: concept
+title: "Guía de Expansión de Hardware, Despliegue de LLMs SSE4.2 y Orquestación Cripto"
+description: "Especificaciones de actualización a doble CPU Xeon, disipador HP, memorias RDIMM, viabilidad de GPU, compilación de llama.cpp para SSE4.2 y orquestación DePIN/Cripto en HP ProLiant ML150 G6"
+tags: [hardware, xeon-upgrade, heatsink, rdimm, gpu-viability, sse42, llama-cpp, denet-storage, crypto-orchestrator, depin]
 created: 2026-11-26
 updated: 2026-11-26
 ---
 
-# Arquitectura Híbrida: Laptop NVIDIA RTX 4060 + Servidor HP ProLiant 24/7
+# Guía de Expansión de Hardware, Despliegue de LLMs SSE4.2 y Orquestación Cripto
 
-## 1. Fundamento de la Sinergia Híbrida
-El ecosistema combina dos perfiles de hardware complementarios unidos por un **enlace físico Gigabit directo de 1 Gbps con latencia sub-milisegundo (< 0.3 ms)**:
-1. **La Laptop (THUNDEROBOT ZERO):** Computador de alta potencia interactiva con Intel Core i9-13900HX (24C/32T, 36MB L3), 32 GB DDR5 y GPU dedicada **NVIDIA GeForce RTX 4060 (8 GB VRAM GDDR6, Compute 8.9)**.
-2. **El Servidor (HP ProLiant ML150 G6):** Nodo de infraestructura empresarial continuo con Intel Xeon E5504, 8 GB DDR3 ECC Registered, controlador Smart Array P410 y discos SAS de 15,000 RPM en RAID (340 GB libres en `/home`).
+## 1. Política de Periféricos y Modo Headless
+* **Acceso y Operación Primaria:** El servidor opera en modo *headless* 100% autónomo. La interfaz de gestión primaria es OpenSSH (`ssh root@192.168.137.50`) a través del enlace Gigabit de 1 Gbps.
+* **Uso del Teclado Físico:** Conectar un teclado USB es posible para emergencias de consola local, pero **completamente innecesario en producción**.
+* **Impacto en el Arranque (POST):** Durante la inicialización del firmware AMI BIOS O21 (2011), la rutina `Auto-detecting USB Mass Storage Devices` interroga los puertos USB. Conectar teclados u otros periféricos en el arranque puede causar demoras de sondeo o pausas interactivas si la BIOS intenta registrarlos como dispositivos de almacenamiento masivo. Se recomienda mantener los puertos USB libres durante los reinicios normales.
 
-```text
-[ LAPTOP THUNDEROBOT ZERO ] (192.168.137.1)
-  ├── CPU: i9-13900HX (24C / 32T, AVX2, VNNI)
-  ├── RAM: 32 GB DDR5-5600 MT/s
-  └── GPU: NVIDIA RTX 4060 (8 GB GDDR6 Ada Lovelace)
-         │
-         │  ◄── Enlace Ethernet Gigabit 1 Gbps (Latencia < 0.3 ms) ──►
-         ▼
-[ SERVIDOR HP PROLIANT ML150 G6 ] (192.168.137.50)
-  ├── CPU: Intel Xeon E5504 (Nehalem, SSE4.2)
-  ├── RAM: 8 GB DDR3 ECC Micron RDIMM
-  └── SAS: Smart Array P410 (RAID SAS 15K RPM, 340 GB /home)
+---
+
+## 2. Hoja de Ruta de Expansión de Procesadores y Disipador (Doble Zócalo LGA 1366)
+
+La placa base del HP ProLiant ML150 G6 (chipset Intel 5520/5500) cuenta con dos zócalos LGA 1366. El zócalo secundario (CPU 2) se encuentra actualmente desocupado bajo el protector plástico amarillo de fábrica (*CAUTION*).
+
+### A. Opciones de Procesadores Compatibles
+1. **Opción Económica (Paridad Absoluta):**
+   * Añadir un segundo **Intel Xeon E5504** idéntico al actual (Nehalem-EP, 45 nm, 2.00 GHz, 4 núcleos / 4 hilos, 4 MB caché L3, TDP 80W).
+   * Total: 8 núcleos físicos / 8 hilos, 8 MB caché L3 combinada.
+2. **Upgrade de Alto Rendimiento Recomendado (Westmere-EP, 32 nm):**
+   * Reemplazar por un par emparejado de **Intel Xeon X5670** (2.93 GHz, Turbo 3.33 GHz) o **Intel Xeon X5675** (3.06 GHz, Turbo 3.46 GHz).
+   * Características por procesador: 6 núcleos físicos / 12 hilos, **12 MB de caché L3**, TDP de 95W.
+   * Total del Servidor: **12 núcleos físicos / 24 hilos** y **24 MB de caché L3 total**.
+   * Beneficio: Duplica el rendimiento computacional, habilita 12 hilos de inferencia/cómputo y amplía el límite direccionable de RAM hasta 96 GB / 192 GB.
+
+### B. Disipador Térmico para el Segundo Zócalo (CPU 2)
+* El segundo zócalo requiere el disipador pasivo diseñado específicamente para el chasis ML150 G6, que canaliza el flujo de aire de los ventiladores frontales:
+  * **HP Spare Part Number:** `513944-001`.
+  * **HP Option Kit:** `487109-B21`.
+  * **Características Físicas:** Base de cobre con aletas de aluminio y 4 tornillos de resorte cautivos con rosca LGA 1366. No se deben utilizar disipadores estándar de escritorio (LGA 115x o LGA 1366 con anclaje de plástico *push-pin*) debido a la distancia de perforación y presión del socket de servidor.
+
+---
+
+## 3. Gobernanza y Compatibilidad de Memorias RAM para Expansión
+
+El servidor cuenta actualmente con **8 GB (2x 4 GB)** limpios en DDR3 Registered ECC Micron (`MT36JBZS51272PY-1G4D1`, `PC3-10600R`).
+
+### Reglas Estrictas de Adquisición:
+1. **Tipo Obligatorio: DDR3 ECC Registered (RDIMM):**
+   * Módulos con sufijo **`R`**: **`PC3-10600R`** (1333 MHz) o **`PC3-8500R`** (1066 MHz), o variantes de bajo voltaje **`PC3L-10600R`** (1.35V retrocompatibles a 1.5V).
+   * Organización recomendada: **Dual Rank (`2Rx4` o `2Rx8`)**.
+2. **Prohibición Absoluta:**
+   * **PROHIBIDO:** Módulos Unbuffered ECC terminados en **`E`** (como `PC3-10600E` UDIMM) y módulos no-ECC de escritorio común.
+   * **PROHIBIDO:** Memorias de reducción de carga (**LRDIMM**, sufijo `L`).
+   * **PROHIBIDO:** Mezclar RDIMM y UDIMM en la misma placa base (el controlador MRC de Intel detendrá el arranque con fallo de memoria).
+3. **Población en Triple Canal:**
+   * Cada CPU gestiona 3 canales de memoria con 6 ranuras (3 blancas primarias `1A`, `2A`, `3A` y 3 negras secundarias `1B`, `2B`, `3B`).
+   * Para conservar el ancho de banda óptimo de 3 canales, adquirir módulos en múltiplos de **3 o 6 por procesador**:
+     * Con 1 CPU: 3x 4 GB (12 GB) o 6x 4 GB (24 GB) / 3x 8 GB (24 GB) o 6x 8 GB (48 GB).
+     * Con 2 CPUs: 6x 4 GB (24 GB) o 12x 4 GB (48 GB) / 12x 8 GB (96 GB).
+
+---
+
+## 4. Viabilidad y Restricciones de Tarjetas Gráficas (GPU)
+
+Es técnicamente viable incorporar una tarjeta gráfica para aceleración de inferencia o vídeo, sujeta a cuatro factores limitantes del chasis:
+
+1. **Fuente de Poder Delta 460W:** Entrega un máximo combinado de 385W en el riel de +12V y **carece por completo de conectores auxiliares de alimentación PCIe (6 u 8 pines)**.
+2. **Límite de Consumo del Bus PCIe:** La ranura PCIe 2.0 x16 entrega un máximo de **75W**. Toda GPU debe ser alimentada exclusivamente por la ranura.
+3. **Espacio Físico y Deflector de Aire:** El deflector plástico azul (*air baffle*) limita la longitud y grosor de las tarjetas; se prefieren modelos de ranura simple (*single-slot*) o perfil bajo.
+4. **Firmware BIOS Legacy:** La BIOS AMI de 2011 no cuenta con UEFI moderno, lo que puede provocar que GPUs recientes (RTX serie 4000 o AMD RX 6000/7000) no den vídeo ni permitan el POST.
+
+### Tarjetas Recomendadas (75W sin conectores auxiliares):
+* **Inferencia de IA Ligera / CUDA:**
+  * **NVIDIA Quadro P2000 (5 GB GDDR5):** Formato *single-slot* ultra-delgado, 75W, arquitectura Pascal, 5 GB de VRAM para descargar capas de modelos en GPU.
+  * **NVIDIA Quadro P1000 (4 GB GDDR5):** Formato bajo perfil, consumo de 47W, 4 GB de VRAM.
+  * **NVIDIA GeForce GTX 1650 (4 GB GDDR5/GDDR6):** Versión estándar de 75W sin conector PCIe de 6 pines.
+  * **NVIDIA GeForce GTX 1050 Ti (4 GB GDDR5):** 75W sin conector auxiliar.
+* **Transcodificación y Salida Básica:**
+  * **NVIDIA GeForce GT 1030 (2 GB GDDR5, 30W)** o **Quadro P620 / P400**.
+
+---
+
+## 5. Arquitectura de Despliegue de LLMs en CPU SSE4.2 (7.0 GiB Libres)
+
+### Limitación Vectorial de la CPU
+El procesador Intel Xeon E5504 cuenta con extensiones **SSE4.2**, pero **carece de instrucciones AVX y AVX2**. Por esta razón, los binarios precompilados genéricos (como la distribución binaria de Ollama o builds universales de llama.cpp) fallan inmediatamente con `Illegal instruction (core dumped)`.
+
+### Compilación Especializada de `llama.cpp` en AlmaLinux 9:
+```bash
+# 1. Herramientas base y dependencias
+dnf groupinstall -y "Development Tools"
+dnf install -y cmake git python3-pip
+
+# 2. Clonado en partición de datos (/home tiene 340 GB libres)
+cd /home
+git clone https://github.com/ggerganov/llama.cpp.git
+cd llama.cpp
+
+# 3. Compilación limpia para SSE4.2 sin instrucciones vectoriales no soportadas
+cmake -B build -DLLAMA_AVX=OFF -DLLAMA_AVX2=OFF -DLLAMA_FMA=OFF -DLLAMA_F16C=OFF
+cmake --build build --config Release -j4
+```
+
+### Modelos Óptimos con Cuantización Q4_K_M (Formato GGUF):
+Con **7.0 GiB libres en RAM** en AlmaLinux 9, los siguientes modelos caben íntegramente en memoria sin recurrir a disco:
+* **Llama-3.2-1B-Instruct** (~0.8 GB en Q4_K_M): Inferencia a ~18 tokens/s, ideal para clasificación y extracción de datos.
+* **Qwen2.5-1.5B-Instruct** (~1.1 GB en Q4_K_M): Excelente dominio en español y asistencia general.
+* **Llama-3.2-3B-Instruct** (~2.0 GB en Q4_K_M): Alta fidelidad conversacional y seguimiento de instrucciones.
+* **Qwen2.5-3B-Instruct** (~2.1 GB en Q4_K_M): Razonamiento y estructuración de salidas JSON.
+
+*Ejecución con bloqueo en memoria RAM (bloquea el paging a swap):*
+```bash
+./build/bin/llama-cli -m /home/modelos/Llama-3.2-3B-Instruct-Q4_K_M.gguf -p "Tu consulta aqui" -t 4 --mlock
 ```
 
 ---
 
-## 2. Sinergia en Inteligencia Artificial (IA Híbrida Distribuida)
+## 6. Integración con DeNet Storage y Orquestación Cripto / DePIN
 
-### A. Reparto de Roles y Tareas de IA
-| Carga de Trabajo | Nodo Óptimo | Justificación Técnica |
-| :--- | :--- | :--- |
-| **Generación Interactiva Rápida (50–90 tok/s)** | **Laptop (RTX 4060 GPU)** | Los Tensor Cores de 4ª generación en Ada Lovelace procesan modelos 7B–8B (Llama-3.1-8B, Qwen2.5-7B) en Q4_K_M o FP8 a velocidades interactivas instantáneas. |
-| **Generación de Embeddings Vectoriales** | **Laptop (RTX 4060 GPU)** | La GPU procesa lotes masivos de texto a alta velocidad usando modelos como `bge-m3` o `nomic-embed-text`. |
-| **Base de Datos Vectorial y RAG Continuo** | **Servidor HP (AlmaLinux 9)** | Aloja la base de datos vectorial (Qdrant, ChromaDB, PGvector) en `/home`. Permite que la base de conocimiento esté siempre en línea sin gastar memoria de la laptop. |
-| **Inferencia Distribuida (llama.cpp RPC)** | **Laptop (GPU) + Servidor (RAM)** | Para modelos de 14B a 32B que exceden los 8 GB de la GPU: la laptop ejecuta capas en VRAM y descarga el resto hacia la RAM del servidor vía `rpc-server`. |
-| **Agentes Autónomos y Scraping Nocturno** | **Servidor HP (Headless)** | Tareas programadas de análisis web, clasificación de archivos o resúmenes periódicos corren 24/7 en segundo plano sin drenar la batería de la laptop. |
+El servidor HP ProLiant ML150 G6 es una plataforma ideal para orquestar servicios de infraestructura descentralizada 24/7 sin recurrir a minería intensiva de CPU:
 
-### B. Inferencia Distribuida con `llama.cpp` RPC
-1. **En el Servidor HP ProLiant (`192.168.137.50`):**
-   Se ejecuta el binario `rpc-server` en el puerto 50052, exponiendo los 7.0 GiB de RAM libres para hospedar tensores del modelo:
-   ```bash
-   /home/llama.cpp/build/bin/rpc-server -p 50052 -H 0.0.0.0
-   ```
-2. **En la Laptop (`192.168.137.1`):**
-   `llama-cli` o `llama-server` compila con aceleración CUDA completa y divide el modelo:
-   ```bash
-   llama-server -m models/Qwen2.5-14B-Instruct-Q4_K_M.gguf -ngl 24 --rpc 192.168.137.50:50052
-   ```
-   * Las primeras 24 capas se aceleran a máxima velocidad en la RTX 4060 (8 GB VRAM) y las capas restantes se computan en la RAM del servidor HP a través del enlace Gigabit.
+### A. DeNet Storage (Nodo Datakeeper)
+* **Requisitos:** Servidor Linux con alta disponibilidad de red y almacenamiento en disco.
+* **Asignación en el Servidor:** La partición `/home` dispone de **340 GB libres en XFS** respaldada por discos SAS de 15,000 RPM en arreglo RAID Smart Array P410.
+* **Implementación:** Asignar entre 150 GB y 250 GB de almacenamiento dedicado para el nodo DeNet (vía contenedor Docker o binario nativo), generando recompensas por provisión de espacio sin consumir CPU ni agotar la RAM.
+
+### B. Orquestador de Servicios y Nodos Cripto
+1. **Nodos Ligeros y Servidores Proxy RPC:**
+   * Servidor de balanceo y caché RPC local para redes EVM o servidor Electrum para Bitcoin.
+   * Permite que aplicaciones locales o bots consulten el estado de la blockchain con latencias mínimas sin sobrecargar recursos.
+2. **Bots de Automatización y Trading:**
+   * Ejecución ininterrumpida de bots en Python o Node.js para monitoreo de liquidez en DEXs, arbitraje o alertas de transferencias en contratos inteligentes.
+3. **Redes DePIN sin Colateral (Colocalización en Docker):**
+   * **Grass Network:** Compartición de ancho de banda residual en contenedor aislado.
+   * **Mysterium / Presearch:** Servicios de red descentralizados livianos.
+4. **Centro de Telemetría y Monitoreo:**
+   * Servidor de métricas central con Prometheus y Grafana para supervisar nodos externos, billeteras o granjas de cómputo, complementado con el daemon `xeon-sentinel` y Cockpit en el puerto 9090.
+
+
+================================================================================
+# FILE: wiki/concepts/static-client-auth.md
+================================================================================
 
 ---
+type: concept
+title: "Autenticación Criptográfica para Clientes Estáticos"
+description: "Esquema de autenticación sin backend dinámico en hosting estático mediante Web Crypto API y tokens JWT"
+tags: [seguridad, web-crypto-api, jwt, static-auth, sha256]
+created: 2026-11-22
+updated: 2026-11-22
+---
 
-## 3. Sinergia en Criptomonedas, DePIN y Almacenamiento Descentralizado
+# Autenticación Criptográfica para Clientes Estáticos
 
-### A. Reparto de Responsabilidades Cripto
-* **Laptop (Estación de Operación Segura e Interfaz):**
-  * Gestión de claves privadas, billeteras frías/calientes (Metamask, Rabby), interfaces de usuario Web3 y dashboards de monitoreo.
-  * No apta para tareas 24/7 (el desgaste de ventiladores, consumo térmico y el espacio libre limitado en el SSD NVMe de ~23 GB desaconsejan alojar nodos masivos).
-* **Servidor HP ProLiant (Worker Desatendido 24/7):**
-  * Hardware empresarial diseñado para operar 365 días al año sin descanso.
-  * Los discos SAS mecánicos de 15,000 RPM soportan ciclos continuos de lectura/escritura sin degradación de celdas flash.
+## 1. El Reto del Hosting Estático en GitHub Pages
 
-### B. Despliegue de DeNet Storage y Almacenamiento Descentralizado
-* **Ventaja Crítica:** La laptop tiene solo ~23 GB libres en su NVMe, lo que imposibilita almacenar datos de terceros. El servidor dispone de **340 GB libres en `/home`**.
-* **Arquitectura:**
-  * Se asignan **200 GB a 250 GB** del arreglo SAS en el servidor HP para el nodo *Datakeeper* de **DeNet Storage** mediante un contenedor Docker.
-  * La laptop administra y monitorea el nodo a través de la red local, recibiendo las recompensas en su wallet sin ocupar espacio en su disco local.
+GitHub Pages distribuye contenido exclusivamente estático (HTML, CSS y JS compilados). No existe un servidor Node.js o PHP intermedio para gestionar sesiones con cookies seguras `HttpOnly` originadas en el mismo dominio.
 
-### C. Redes DePIN y Automatización de Nodos
-1. **Compartición de Ancho de Banda (Grass Network):** El servidor corre el nodo Docker de Grass 24/7 conectado al enlace ICS de la laptop o router, generando puntos continuos.
-2. **Bots de Trading y Arbitraje DeFi:** Scripts en Python en el servidor HP monitorizan pares de liquidez o ejecutan órdenes de compra/venta programadas las 24 horas del día.
-3. **Proxy RPC Privado:** El servidor cachea llamadas RPC hacia redes EVM y Solana, proporcionando a la laptop consultas instantáneas sin sufrir bloqueos por límites de peticiones (*rate-limits*) de proveedores públicos.
+## 2. Flujo de Autenticación Criptográfica
+
+Para permitir la visualización privada de métricas:
+
+1. **Ingreso en el Cliente:** El usuario introduce su nombre de usuario y contraseña en la página `/login/`.
+2. **Pre-hashing con Web Crypto API:** El navegador calcula un hash SHA-256 de la contraseña utilizando la API nativa `crypto.subtle.digest`. Nunca se transmite la contraseña en texto plano en la red.
+3. **Petición al Cloud Relay:** El frontend envía las credenciales hasheadas a la ruta `POST /api/auth/login` del microservicio FastAPI en la nube.
+4. **Validación Segura:** La API compara el usuario y el hash con las variables de entorno `ADMIN_USER` y `ADMIN_PASSWORD_HASH` mediante comparación en tiempo constante (`hmac.compare_digest`) para prevenir ataques de temporización.
+5. **Emisión de Token JWT:** Si la validación es correcta, la API emite un token JWT firmado con algoritmo HS256 y un tiempo de expiración (ej. 24 horas).
+6. **Almacenamiento en `sessionStorage`:** El frontend guarda el token únicamente en la memoria de la pestaña del navegador (`sessionStorage`), reduciendo el riesgo de persistencia indebida.
+7. **Guardia de Navegación (`AuthGuard`):** Las rutas protegidas validan la presencia y vigencia del token antes de renderizar los gráficos de telemetría.
 
 
 ================================================================================
@@ -899,345 +3312,6 @@ El objetivo de un **harness autónomo** es delegar tareas de ingeniería de soft
 
 
 ================================================================================
-# FILE: wiki/concepts/randomx-cache-isolation.md
-================================================================================
-
----
-type: concept
-title: "Aislamiento de Recursos y Caché L3 en Minería RandomX"
-description: "Fórmula de dimensionamiento de hilos para RandomX basada en 2 MB de caché L3 y gobernanza contra la inferencia de IA"
-tags: [randomx, xmrig, cache-l3, numa, mineria, cpu, xeon]
-created: 2026-11-22
-updated: 2026-11-22
----
-
-# Aislamiento de Recursos y Caché L3 en Minería RandomX
-
-## 1. La Regla de Oro de RandomX (2 MB L3 por Hilo)
-
-El algoritmo RandomX utilizado por Monero está diseñado para resistir ASICs mediante el uso intensivo de la memoria caché de nivel 3 (L3 Cache) y accesos de memoria aleatorios con alta sensibilidad a la latencia.
-
-Cada hilo de minería en RandomX requiere estrictamente **2 MB de memoria caché L3**.
-
-### Cálculo de Hilos Máximos
-
-Para dimensionar los hilos de XMRig sin saturar el procesador:
-
-`Hilos Máximos = Piso(Caché L3 Total en MB / 2)`
-
-Por ejemplo:
-- Intel Xeon E5520 (8 MB Caché L3): Hilos Máximos = 8 / 2 = 4 hilos.
-- Intel Xeon X5670 (12 MB Caché L3): Hilos Máximos = 12 / 2 = 6 hilos.
-
-Si se configuran más hilos de los permitidos por la caché física, los hilos excedentes deben acceder a la memoria RAM DDR3 para buscar los datos de Scratchpad, multiplicando la latencia por un factor de 10× y provocando una caída catastrófica del hashrate global.
-
-## 2. Competencia de Memoria: IA vs Minería
-
-Tanto la inferencia de modelos de lenguaje en CPU como la minería RandomX saturan por completo los canales de memoria del bus IMC. Ejecutar ambas tareas en paralelo degrada el rendimiento de la IA a menos de 1 token por segundo y reduce el hashrate en más del 70%.
-
-### Algoritmo del Gobernador (`ai-miner-governor.sh`)
-
-1. El script vigila la presencia de peticiones de inferencia activas en el puerto de Ollama / `llama.cpp`.
-2. Al detectar inferencia en curso:
-   - Envía comando HTTP `POST /1/pause` al minero XMRig.
-   - Libera el 100% del ancho de banda del bus de memoria y núcleos para el modelo de IA.
-3. Al concluir la generación del texto:
-   - Envía comando HTTP `POST /1/resume` al minero.
-   - Restablece la minería de fondo.
-
-
-================================================================================
-# FILE: wiki/concepts/secrets-management-and-gitguardian.md
-================================================================================
-
----
-type: concept
-title: "Gestión Segura de Credenciales y Validación con GitGuardian"
-description: "Estrategias de protección de secretos, aislamiento de contraseñas en hosting estático y uso del nivel gratuito de GitGuardian"
-tags: [seguridad, secretos, gitguardian, ggshield, devsecops, jwt]
-created: 2026-11-22
-updated: 2026-11-22
----
-
-# Gestión Segura de Credenciales y Validación con GitGuardian
-
-## 1. ¿Por Qué las Credenciales NO Quedan Expuestas en GitHub?
-
-### A. Capa Frontend (GitHub Pages)
-- El panel de control se compila a JavaScript estático (`output: 'export'`).
-- El código en GitHub Pages **no almacena ni incluye la contraseña del administrador**.
-- Cuando el usuario ingresa sus datos en `/login/`:
-  1. El navegador utiliza la Web Crypto API (`crypto.subtle.digest`) para calcular el hash SHA-256 de la contraseña en la memoria volátil del navegador.
-  2. El frontend despacha una petición `POST /api/auth/login` con el usuario y el hash al Cloud Relay.
-  3. Ni la contraseña en claro ni las credenciales maestras quedan en el árbol de Git ni en los archivos HTML/JS estáticos.
-
-### B. Capa de Servicios (Cloud Relay en Koyeb / Zeabur / Render)
-- El microservicio en Python lee las credenciales exclusivamente desde **variables de entorno del sistema operativo del contenedor**:
-  - `ADMIN_USER`
-  - `ADMIN_PASSWORD_HASH`
-  - `JWT_SECRET_KEY`
-  - `SERVER_INGEST_TOKEN`
-- Estas variables se definen directamente en la consola web del proveedor cloud (fuera del repositorio) y `.gitignore` bloquea cualquier archivo `.env` o token local.
-
----
-
-## 2. Implementación Gratuita de GitGuardian
-
-GitGuardian ofrece un plan gratuito permanente (Free Tier) para desarrolladores individuales y proyectos personales (hasta 25 desarrolladores):
-
-### Opción A: GitGuardian GitHub App (Monitoreo en la Nube)
-1. Instalar la aplicación gratuita **GitGuardian** desde el GitHub Marketplace:
-   `https://github.com/marketplace/gitguardian`
-2. Seleccionar el repositorio `merolhack/xeon-nexus-sentinel`.
-3. Cada vez que se realiza un `git push` o un Pull Request, los servidores de GitGuardian escanean automáticamente todos los commits. Si se detecta un token o clave privada, el desarrollador recibe una notificación de incidente inmediata.
-
-### Opción B: CLI `ggshield` Local (Shift-Left DevSecOps)
-Permite bloquear la creación del commit en la propia máquina antes de que los datos salgan hacia internet:
-1. Instalar `ggshield` en el entorno WSL o Windows:
-   ```bash
-   pip install ggshield
-   ```
-2. Iniciar sesión con la cuenta gratuita:
-   ```bash
-   ggshield auth login
-   ```
-3. Activar el hook pre-commit:
-   ```bash
-   ggshield install -m repo
-   ```
-   A partir de ese momento, `ggshield secret scan pre-commit` se ejecutará en cada `git commit`.
-
-### Opción C: Escaneo Nativo Integrado en el Repositorio (`scripts/scan-secrets.sh`)
-Para operar de inmediato sin depender de cuentas externas:
-- El repositorio incluye [scripts/scan-secrets.sh](file:///wsl.localhost/ubuntu-20.04/home/merolhack/fl/xeon-nexus-sentinel/scripts/scan-secrets.sh) y [.githooks/pre-commit](file:///wsl.localhost/ubuntu-20.04/home/merolhack/fl/xeon-nexus-sentinel/.githooks/pre-commit).
-- Verifica mediante expresiones regulares que ningún cambio preparado contenga tokens de GitHub (`ghp_`), AWS (`AKIA...`), claves privadas SSH/RSA (`BEGIN PRIVATE KEY`) o tokens JWT.
-- Activar los hooks compartidos con:
-  ```bash
-  git config core.hooksPath .githooks
-  ```
-
-
-================================================================================
-# FILE: wiki/concepts/server-memory-and-bios-governance.md
-================================================================================
-
----
-type: concept
-title: "Gobernanza de Memoria RAM, Arquitectura RDIMM/UDIMM y Configuración de Arranque en HP ProLiant ML150 G6"
-description: "Estándares de memoria DDR3 ECC, incompatibilidad entre RDIMM y UDIMM, configuración de BIOS AMI v02.61 y arranque con Smart Array P410"
-tags: [rdimm, udimm, ecc, hp-proliant, smart-array, bios, matrox-g200, memory-rules]
-created: 2026-11-26
-updated: 2026-11-26
----
-
-# Gobernanza de Memoria RAM, Arquitectura RDIMM/UDIMM y Configuración de Arranque en HP ProLiant ML150 G6
-
-Este documento compendia las reglas de arquitectura de hardware, directivas de población de memoria RAM DDR3 ECC y procedimientos de configuración de arranque (BIOS y Option ROM de controladora RAID) para el nodo servidor HP ProLiant ML150 G6 con procesadores Intel Xeon serie 5500 (Nehalem-EP).
-
----
-
-## 1. Arquitectura de Memoria del Servidor (Intel Nehalem-EP / Xeon 5500)
-
-El procesador Intel Xeon E5504 integra su propio controlador de memoria (IMC - Integrated Memory Controller) con arquitectura de **Triple Canal (Triple-Channel)** DDR3 a 800/1066/1333 MHz.
-
-### Comparativa Tecnológica: RDIMM vs UDIMM
-
-| Parámetro | RDIMM (Registered DIMM / terminación "R") | UDIMM (Unbuffered DIMM / terminación "E") |
-| :--- | :--- | :--- |
-| **Identificador Estándar** | `PC3-10600R`, `PC3-8500R` | `PC3-10600E`, `PC3-8500E` |
-| **Componente Clave** | Chip de registro de hardware (RCD - Registering Clock Driver) que amortigua señales de comando y dirección. | Conexión eléctrica directa entre las líneas del bus del IMC y cada chip DRAM. |
-| **Carga Eléctrica en CPU** | Muy baja; el procesador solo maneja la carga del registro, no de los chips individuales. | Elevada; la capacitancia y carga eléctrica se multiplican por cada chip DRAM insertado. |
-| **Capacidad Máxima (ML150 G6)** | Hasta **48 GB** (Xeon 5500) o hasta **96 GB / 192 GB** (Xeon 5600) poblando los 12 zócalos. | Limitada a un máximo de **24 GB** en todo el servidor (máximo 2 zócalos por canal). |
-| **Estabilidad y Tolerancia 24/7** | Misión crítica empresarial, reduce jitter y ruido eléctrico en el bus. | Estaciones de trabajo de entrada o microservidores de bajo consumo. |
-| **Paradoja de Precios de Mercado** | **Extremadamente económicas** en reventa (surplus de datacenters; no sirven en PCs comunes). | **Más costosas** (alta demanda por usuarios que reviven placas de escritorio y estaciones Z). |
-
----
-
-## 2. Incompatibilidad Absoluta y Regla de Coexistencia de Memoria
-
-> [!CAUTION]
-> **REGLA ABSOLUTA DE HARDWARE (HP QuickSpecs & Intel Memory Reference Code):**
-> **ESTÁ TERMINANTEMENTE PROHIBIDO MEZCLAR MÓDULOS RDIMM CON UDIMM EN EL MISMO SISTEMA.**
-> 
-> 1. **Incompatibilidad a Nivel de Placa y Sistema:** La prohibición aplica no solo al mismo canal, sino a **toda la placa base**. 
-> 2. **Comportamiento en Dual Socket:** Si se instala un segundo procesador Xeon (CPU2), **NO es posible** colocar RDIMM en el CPU1 y UDIMM en el CPU2. El bus QPI (QuickPath Interconnect) y la inicialización de la BIOS exigen un único modo de temporización y búfer homogéneo.
-> 3. **Consecuencia de la Mezcla:** El código MRC (Memory Reference Code) de la BIOS se detiene en POST Fase 1, emite pitidos de error de memoria y bloquea la salida de vídeo (pantalla negra permanente).
-
----
-
-## 3. Inventario de Módulos del Nodo y Diagnóstico de Adquisición
-
-### A. Módulos Adquiridos (Tecnología Correcta)
-* **Modelo:** Micron 4 GB `PC3-10600R` (`MT36JBZS51272PY-1G4D1`).
-* **Especificación:** DDR3-1333 Registered ECC con paridad, diseño de bajo perfil.
-* **Cantidad:** 2 módulos (8 GB totales).
-* **Veredicto:** Son las memorias óptimas de grado servidor. Estandarizan el equipo en arquitectura RDIMM.
-
-### B. Módulos Preexistentes (Heredados del Propietario Anterior)
-* **Módulos Azules:** 2 × Nanya 4 GB 2Rx8 `PC3-10600E-9-10-E0` (HP P/N: `500210-071` / Kit `500672-B21`).
-* **Módulo Verde:** 1 × Samsung 2 GB 2Rx8 `PC3-10600E-09-10-E1` (HP Spare: `501533-001` / Kit `500670-B21`).
-* **Tipo:** UDIMM Unbuffered ECC.
-* **Veredicto:** Piezas originales HP de catálogo que funcionaban solas sumando 10 GB, pero incompatibles con cualquier ampliación RDIMM.
-
-### C. Directiva de Expansión Futura
-Para ampliar la memoria del servidor a 16 GB, 24 GB o 48 GB:
-* Adquirir exclusivamente módulos **RDIMM** (`PC3-10600R` o `PC3-8500R`) de 4 GB u 8 GB (ej. Micron, Samsung o Hynix de servidor).
-* Descartar cualquier compra de módulos terminados en "E" (`10600E`).
-
----
-
-## 4. Parámetros de BIOS AMI v02.61 para Arranque Fiable
-
-Para evitar falsos bloqueos o fallos de arranque con la controladora **HP Smart Array P410** y discos SAS de 15,000 RPM:
-
-| Parámetro en BIOS Setup | Valor Recomendado | Justificación Operativa |
-| :--- | :--- | :--- |
-| **`Quick Boot`** | **`[Disabled]`** | **Crítico:** Evita que la BIOS salte al bootloader antes de que la controladora Smart Array P410 termine de acelerar (spin-up) los discos SAS y registrar el volumen lógico. |
-| **`Quiet Boot`** | **`[Disabled]`** | Elimina el logo gráfico estático de HP y muestra en consola cruda todos los mensajes del POST, códigos de error y saltos de GRUB. |
-| **`1st Boot Device`** | **`[Hard Drive]`** | Destina el arranque al subsistema de almacenamiento principal. |
-| **`2nd Boot Device`** | **`[Disabled]`** | Previene re-arranques accidentales hacia Windows o interfaces de red cuando se desea operar localmente. |
-| **Submenú `Hard Disk Drives`** | **`1st Drive: [RAID:Smart Array P]`** | Designa la Option ROM de la controladora P410 como disco duro primario (BBS Priority). |
-
----
-
-## 5. Configuración de Boot Volume en Option ROM de Smart Array P410
-
-Si la BIOS no encuentra el sector de arranque de AlmaLinux 9 en `/dev/sda`:
-1. Durante el POST, observar la inicialización de la controladora:
-   ```text
-   HP Smart Array P410 Controller (256MB, vX.XX)
-   1 Logical Drive
-   Press <F8> to configure
-   ```
-2. Pulsar **`F8`** para ingresar a la utilidad ACU (Array Configuration Utility) embebida en ROM.
-3. Ingresar a **`Select Boot Volume`**.
-4. Marcar explícitamente el **`Logical Drive 1`** (419 GB SAS RAID) como disco de arranque primario.
-5. Guardar con **`F8`** y reiniciar.
-
----
-
-## 6. Diagnóstico de Pantalla "Sin Señal" (Matrox G200e + Conversor VGA-HDMI)
-
-La aparición recurrente del mensaje *"Sin señal"* en el monitor o televisor HDMI responde a dos factores físicos:
-1. **Pausa por Detección de Cambio de RAM:** Tras retirar módulos y variar la capacidad (de 10 GB a 8 GB), la BIOS detiene el arranque con el mensaje `Memory size has changed. Press F1 to continue`. Si el monitor aún no sincroniza, la máquina parece apagada pero está esperando la tecla `F1`.
-2. **Desincronización de Reloj en el Conversor VGA-HDMI:** El chip gráfico integrado **Matrox G200e** altera su frecuencia analógica al pasar del modo texto BIOS (720×400 @ 70Hz) al framebuffer del kernel Linux (`mgag200`). Los convertidores pasivos o activos de bajo costo pierden el enganche de fase y el monitor se apaga.
-   * **Mitigación:** Esperar 60-90 segundos a que concluya el arranque del sistema operativo y acceder remotamente por red (SSH / Cockpit) o reconectar el cable de alimentación auxiliar USB del conversor.
-
-
-================================================================================
-# FILE: wiki/concepts/static-client-auth.md
-================================================================================
-
----
-type: concept
-title: "Autenticación Criptográfica para Clientes Estáticos"
-description: "Esquema de autenticación sin backend dinámico en hosting estático mediante Web Crypto API y tokens JWT"
-tags: [seguridad, web-crypto-api, jwt, static-auth, sha256]
-created: 2026-11-22
-updated: 2026-11-22
----
-
-# Autenticación Criptográfica para Clientes Estáticos
-
-## 1. El Reto del Hosting Estático en GitHub Pages
-
-GitHub Pages distribuye contenido exclusivamente estático (HTML, CSS y JS compilados). No existe un servidor Node.js o PHP intermedio para gestionar sesiones con cookies seguras `HttpOnly` originadas en el mismo dominio.
-
-## 2. Flujo de Autenticación Criptográfica
-
-Para permitir la visualización privada de métricas:
-
-1. **Ingreso en el Cliente:** El usuario introduce su nombre de usuario y contraseña en la página `/login/`.
-2. **Pre-hashing con Web Crypto API:** El navegador calcula un hash SHA-256 de la contraseña utilizando la API nativa `crypto.subtle.digest`. Nunca se transmite la contraseña en texto plano en la red.
-3. **Petición al Cloud Relay:** El frontend envía las credenciales hasheadas a la ruta `POST /api/auth/login` del microservicio FastAPI en la nube.
-4. **Validación Segura:** La API compara el usuario y el hash con las variables de entorno `ADMIN_USER` y `ADMIN_PASSWORD_HASH` mediante comparación en tiempo constante (`hmac.compare_digest`) para prevenir ataques de temporización.
-5. **Emisión de Token JWT:** Si la validación es correcta, la API emite un token JWT firmado con algoritmo HS256 y un tiempo de expiración (ej. 24 horas).
-6. **Almacenamiento en `sessionStorage`:** El frontend guarda el token únicamente en la memoria de la pestaña del navegador (`sessionStorage`), reduciendo el riesgo de persistencia indebida.
-7. **Guardia de Navegación (`AuthGuard`):** Las rutas protegidas validan la presencia y vigencia del token antes de renderizar los gráficos de telemetría.
-
-
-================================================================================
-# FILE: wiki/concepts/storage-optimization-and-gdrive-backup.md
-================================================================================
-
----
-title: "Optimización de Almacenamiento Local y Respaldo en Google Drive con Rclone"
-type: "concept"
-category: "storage"
-tags: ["storage", "rclone", "gdrive", "backup", "windows11", "wsl", "disk-cleanup"]
-last_updated: "2026-11-22"
-status: "active"
----
-
-# Optimización de Almacenamiento Local y Respaldo en Google Drive con Rclone
-
-## 1. Visión General
-
-El entorno de desarrollo y operación de **Xeon Nexus Sentinel** requiere balancear el espacio en disco de la estación de control (Laptop Windows 11 con WSL2) con las necesidades de compilación, modelos locales de IA y telemetría.
-
-Para evitar saturación de la partición de sistema `C:`, se implementó una estrategia híbrida de dos niveles:
-1. **Limpieza interna periódica sin privilegios de administrador:** Eliminación de cachés de npm, pip, NuGet, temporales de usuario y artefactos de desarrollo (`node_modules` inactivos, `.next/cache`).
-2. **Respaldo y liberación de espacio en nube con `rclone`:** Conexión directa a Google Drive (cuenta de 5 TiB con 4.899 TiB disponibles) mediante binario portable en espacio de usuario (`C:\Users\lenin\rclone\rclone.exe`) y script de orquestación `scripts/gdrive-backup.ps1`.
-
----
-
-## 2. Métricas de Capacidad Verificadas
-
-- **Capacidad Total en Google Drive:** 5 TiB
-- **Espacio Libre en Nube:** 4.899 TiB
-- **Espacio Utilizado Actual:** 19.038 GiB
-- **Espacio Recuperado en Windows C:** +19.91 GB (de 8.94 GB a 28.85 GB libres)
-- **Espacio Reclamado en WSL2:** +33 GB (de 85 GB a 52 GB usados)
-
----
-
-## 3. Automatización: `scripts/gdrive-backup.ps1`
-
-El script implementa tres operaciones principales con validación de integridad previa al borrado:
-
-| Acción | Modo Rclone | Comportamiento | Casos de Uso Recomendados |
-| :--- | :--- | :--- | :--- |
-| `Copy` | `rclone copy` | Duplica los archivos locales en la nube sin alterar el origen. | Respaldos preventivos de código, configuraciones y modelos. |
-| `Move` | `rclone move` | Transfiere a la nube y **elimina localmente sólo tras verificación SHA-1**. | Liberación de espacio en carpetas de Descargas, renders o videos. |
-| `Sync` | `rclone sync` | Mantiene el destino exactamente idéntico al origen. | Espejado unidireccional de directorios de trabajo. |
-
-### Parámetros Principales
-- `-SourcePath`: Ruta local de origen (ej: `C:\Users\lenin\Documents`).
-- `-RemotePath`: Directorio remoto en Google Drive (ej: `gdrive:Backup/Documents`).
-- `-BeforeDate`: Fecha de corte temporal (por defecto: `'2026-01-01'`).
-- `-CheckLastAccess`: Validación dual estricta. Exige que el archivo no haya sido modificado ni abierto/leído (`LastAccessTime`) después de la fecha de corte. Protege archivos antiguos que se siguen utilizando activamente (como canciones o documentos de consulta frecuente).
-- `-MinAgeDays`: Filtra únicamente archivos con más de N días de antigüedad (ej: `-MinAgeDays 60`).
-- `-DryRun`: Switch de simulación que lista las acciones sin realizar ningún cambio ni borrado.
-
----
-
-## 4. Regla de Inactividad Real (LastWriteTime vs LastAccessTime)
-
-En Windows 11 NTFS, la actualización de último acceso se encuentra habilitada (`DisableLastAccess = 2`). Una auditoría sobre 170,495 archivos reveló que 40,842 archivos modificados antes de 2026 (23.77 GB) fueron abiertos y utilizados durante 2026.
-Para evitar archivar o borrar archivos de consulta activa (como la música o referencias cotidianas), el sistema requiere la evaluación conjunta:
-`LastWriteTime < FechaCorte Y LastAccessTime < FechaCorte`.
-
----
-
-## 4. Ejemplos de Uso en PowerShell
-
-### Simulación preventiva (Dry-Run)
-```powershell
-powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\gdrive-backup.ps1 -SourcePath "C:\Users\lenin\Downloads" -MinAgeDays 60 -Action Move -DryRun
-```
-
-### Liberación real de espacio para archivos con más de 60 días
-```powershell
-powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\gdrive-backup.ps1 -SourcePath "C:\Users\lenin\Downloads" -MinAgeDays 60 -Action Move
-```
-
-### Respaldo de proyectos o documentos sin borrar localmente
-```powershell
-powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\gdrive-backup.ps1 -SourcePath "C:\Users\lenin\Documents" -Action Copy
-```
-
-
-================================================================================
 # FILE: wiki/concepts/strata-vs-ollama-inference.md
 ================================================================================
 
@@ -1306,216 +3380,45 @@ El análisis de compatibilidad frente a las especificaciones del nodo servidor r
 
 
 ================================================================================
-# FILE: wiki/entities/hp-server-node.md
+# FILE: wiki/guides/README.md
 ================================================================================
 
 ---
-type: entity
-title: "Nodo Físico: Servidor HP ProLiant ML150 G6"
-description: "Servidor empresarial torre de doble zócalo Xeon operando en modo headless con AlmaLinux 9 Minimal"
-tags: [servidor, hp-proliant, almalinux, headless, ilo, xeon, smart-array, ipxe]
-created: 2026-11-22
-updated: 2026-11-23
+type: concept
+title: "Guías Operativas del Ecosistema (wiki/guides/)"
+description: "Índice de guías paso a paso para operación, despliegue y mantenimiento de Xeon-Nexus-Sentinel"
+tags: [guides, operations, index]
+created: 2026-12-02
+updated: 2026-12-02
 ---
 
-# Nodo Físico: Servidor HP ProLiant ML150 G6 (`hp-server-node`)
+# Guías Operativas (`wiki/guides/`)
 
-## 1. Identificación y Rol
+Este directorio agrupa guías prácticas paso a paso separadas de la teoría (`wiki/concepts/`) y de la arquitectura de servicios (`wiki/systems/`).
 
-* **Hostname Local:** `xeon-sentinel.local` o IP estática en red interna.
-* **Sistema Operativo Destino:** AlmaLinux 9.x Minimal (x86_64, sin interfaz gráfica). Instalación desatendida completada en arreglo RAID Smart Array P410 (`/dev/sda`).
-* **Sistema Operativo Preexistente (Erradicado):** Windows Server 2008 R2 Enterprise (sobrescrito y particionado por Kickstart).
-* **Modo Operativo:** Headless continuo (sin teclado ni monitor conectados en producción).
-* **Propósito:** Nodo de cómputo en segundo plano para minería RandomX de baja prioridad, ejecución cuantizada de modelos ligeros con `llama.cpp` y recolección de métricas.
-
-## 2. Puntos de Entrada y Control
-
-* **HP iLO 100i (BMC):** Puerto Ethernet dedicado o compartido. Permite control de energía (power-on/reboot forzado) e inspección de salud térmica.
-* **OpenSSH (Puerto 22):** Acceso administrativo seguro preconfigurado con usuario `root`, contraseña `nexusadmin2026!` y directiva `PermitRootLogin yes`.
-* **Cockpit (Puerto 9090):** Panel web nativo para gestión de discos, red, paquetes y terminal web directa.
-* **Daemon Local (xeon-sentinel):** Servicio systemd que recopila telemetría y controla el gobernador de alternancia.
-
-## 3. Especificaciones de Hardware Verificadas en Laboratorio
-
-* **Procesadores:** Dual Intel Xeon LGA1366 (Nehalem, 4 núcleos por zócalo, SSE4.2, triple canal de memoria DDR3 ECC).
-* **Memoria RAM Verificada y Población de Slots:**
-  * **Configuración Actual Operativa:** 8192 MB (8 GB) limpios en DDR3-1333 Registered ECC.
-  * **Módulos Instalados:** 2 × Micron 4 GB `PC3-10600R` (`MT36JBZS51272PY-1G4D1`) en zócalos primarios blancos `DIMM 2A` y `DIMM 4B` de CPU1.
-  * **Gobernanza de Memoria y Coexistencia:** Prohibición absoluta de mezcla entre módulos RDIMM y UDIMM (`PC3-10600E`). Los módulos preexistentes heredados (2x Nanya 4GB + 1x Samsung 2GB UDIMM) fueron desacoplados para garantizar la estabilidad eléctrica. (Véase detalle en [server-memory-and-bios-governance.md](../concepts/server-memory-and-bios-governance.md)).
-* **Controlador de Almacenamiento:** HP Smart Array P410 con caché SAS/SATA y arreglo RAID activo.
-* **Unidades de Disco Físicas (Identificadas en Bahías Hot-Plug):**
-  * **Bahía 1:** 450 GB SAS 6G Dual-Port 15,000 RPM (HP Spare: `517352-001`).
-  * **Bahía 2:** 450 GB SAS 6G Dual-Port 15,000 RPM (HP Spare: `517352-001`).
-  * **Bahía 3:** Vacía.
-  * **Bahía 4:** Bandeja ciega de relleno (Drive Blank Filler).
-* **Puertos y Panel Frontal:**
-  * 2 puertos frontales USB 2.0 (compatibles con teclado/mouse USB).
-  * LEDs de estado: LED de encendido (Verde continuo), LED de salud del chasis (Verde continuo, confirmando salud operativa 100%), LED de actividad de red.
-  * Botón de encendido frontal (Power/Standby con apagado forzado de 5 segundos).
-* **Puertos de Red (NIC):** Dos puertos Gigabit integrados HP NC107i (Broadcom BCM5723):
-  * **Puerto 1 / Mgmt (inferior):** Puerto Ethernet primario para PXE Netboot, enlace Gigabit con la laptop (192.168.137.1) y gestión.
-  * **Puerto 2 (superior):** Puerto Ethernet secundario.
-* **Video y Pantalla:** Chip gráfico Matrox G200 integrado con salida VGA trasera estándar.
-* **Unidad Óptica:** Lector interno frontal DVD/CD SATA/IDE con bandeja motorizada (`hp DVDROM DH40N`).
-
-## 4. Hallazgos y Resultados de las Pruebas Físicas (Noviembre 2026)
-
-* **Diagnóstico de Video VGA a HDMI y Pérdida de Sincronismo:**
-  * Se conectó un adaptador activo VGA a HDMI hacia una pantalla/TV HDMI LG.
-  * El conversor activo requiere alimentación auxiliar de 5V micro-USB para energizar el circuito analógico-digital. Al energizarlo, la pantalla proyecta nítidamente el logo gráfico inicial de HP ProLiant.
-  * Durante la transición del logo gráfico (640×480) hacia el modo texto (720×400 / Option ROMs), el puerto VGA reinicia momentáneamente la señal de sincronismo, causando que algunos convertidores pierdan el bloqueo de reloj y la TV muestre *"No hay señal"*.
-* **Diagnóstico Acústico de Beeps de POST:**
-  * **2 beeps cortos:** Ocurrieron al encender el servidor con las charolas de discos SAS extraídas hacia afuera. La controladora Smart Array P410 detectó la ausencia del arreglo (`1785-Slot X Drive Array - Drive(s) Not Detected`) y detuvo el POST esperando confirmación interactiva (`Press <F1> to continue, <F2> to configure`).
-  * **1 beep corto:** Al volver a insertar los discos SAS en sus bahías y encender el servidor, sonó un único beep corto, el cual corresponde al código estándar de éxito de POST y transferencia de control hacia el dispositivo de arranque.
-* **Intervención y Validación de Teclado y Setup de BIOS:**
-  * Se confirmó la disponibilidad de teclado USB para la interacción directa con el firmware.
-  * Tecla de acceso confirmada al BIOS Setup: **`F10`** (o `Supr` / Delete).
-  * Firmware detectado: **AMI BIOS v02.61, ROMID 021, Fecha de Revisión 01/18/2011**.
-  * Detección de Procesador: Intel(R) Xeon(R) CPU E5504 @ 2.00GHz (1 CPU físico, 4 de 4 cores lógicos habilitados).
-  * Detección de Memoria: **`System Memory Size: 8192MB` (8 GB)** limpios y estables tras aislar los dos módulos nuevos VLP Micron/IBM 4 GB DDR3 ECC Registered en las ranuras primarias blancas `DIMM2A` y `DIMM4B`.
-  * Dirección MAC integrada: **`44-1E-A1-6E-D2-E4`** (HP NC107i Gigabit / Broadcom MBA v11.0.8).
-* **Despliegue y Conclusión Exitosa de AlmaLinux 9 vía Vía B (inst.stage2 Oficial):**
-  * La instalación desatendida se ejecutó mediante arquitectura de red en dos fases con `inst.stage2=http://repo.almalinux.org/almalinux/9/BaseOS/x86_64/os` y `inst.ks=http://192.168.137.1:8000/ks.cfg`.
-  * Parámetros de pantalla optimizados: `nomodeset inst.text console=tty0 console=ttyS0,115200n8`, erradicando el parámetro obsoleto `vga=normal` que provocaba excepciones de CPU.
-  * Se transfirieron más de 1.4 GB de paquetes RPM base a velocidades de entre 23 y 31 MB/s a través del enlace Gigabit de la laptop (`192.168.137.1`).
-  * Anaconda completó el particionado de los discos SAS 15K RPM (`/dev/sda`), instaló el cargador GRUB en el MBR, ejecutó la configuración `%post` de SSH y sincronizador `chronyd`, y ejecutó el reinicio autónomo hacia el disco SAS local.
-## 5. Telemetría y Estado Operativo en Vivo de AlmaLinux 9 (Noviembre 2026)
-
-Tras el reinicio del servidor y la cesión de control al almacenamiento SAS local, la conexión SSH administrativa (`ssh root@192.168.137.50`) quedó plenamente operativa. La telemetría en vivo auditada por el agente reporta:
-
-* **Sistema Operativo y Kernel:** `AlmaLinux release 9.9 (Chartreuse Bobcat)` con kernel Linux `5.14.0-741.27.1.el9_9.x86_64`.
-* **Procesador Físico:** Intel Xeon E5504 @ 2.00 GHz, 4 núcleos físicos (0-3), 1 zócalo poblado, SSE4.2, 4 MB L3 caché, nodo NUMA 0.
-* **Memoria RAM Real:** 7.5 GiB utilizables en DDR3 Registered ECC Micron (`PC3-10600R`). Consumo base en reposo de solo 509 MiB (7.0 GiB libres para inferencia y cómputo) y Swap de 7.9 GiB.
-* **Almacenamiento SAS Real (`lsblk` / `df -h`):**
-  * `/dev/sda1` (1.0 GB XFS): Montado en `/boot`.
-  * `/dev/sda2` (7.9 GB SWAP): Partición de intercambio activa.
-  * `/dev/sda3` (70.0 GB XFS): Partición raíz `/` (2.1 GB usados, 68 GB disponibles).
-  * `/dev/sda5` (340.3 GB XFS): Partición `/home` para datasets y binarios.
-* **Red Gigabit e Internet:**
-  * Interfaz del SO: `enp4s0` con dirección IPv4 estática `192.168.137.50/24`.
-  * Conectividad WAN: Confirmada mediante resolución HTTP/2 hacia `repo.almalinux.org` vía nodo CDN en Querétaro.
-* **Sincronización Horaria (NTP):**
-  * Servicio `chronyd` activo y sincronizado.
-  * Zona horaria: `America/Mexico_City (CST, -0600)`.
-  * La hora del RTC y del reloj del sistema ha quedado corregida automáticamente, neutralizando el desfase de fábrica de 2011.
-* **Hoja de Ruta de Expansión y Cargas de Trabajo:** Véase [hardware-upgrades-and-crypto-orchestration.md](../concepts/hardware-upgrades-and-crypto-orchestration.md) para detalles sobre actualización a doble socket Xeon 5600, disipador HP `513944-001`, memorias RDIMM, viabilidad de GPU 75W, compilación de `llama.cpp` (SSE4.2) y orquestación DeNet Storage / Cripto.
-* **Topología de Red y Autonomía 24/7:** Véase [dual-wan-and-repeater-network-topology.md](../systems/dual-wan-and-repeater-network-topology.md) para detalles del desacoplamiento de la laptop mediante repetidor AC1200, IP aliasing y estrategia multi-proveedor (Megacable Fibra + EniNetworks WISP).
+- Para configuración remota de Windows 11 y AlmaLinux 9, véase [remote-admin-setup-scripts.md](../systems/remote-admin-setup-scripts.md).
+- Para despacho de prompts y perfiles en Android, véase [remote-prompt-dispatch.md](../systems/remote-prompt-dispatch.md).
 
 
 ================================================================================
-# FILE: wiki/entities/thunderobot-laptop-node.md
+# FILE: wiki/synthesis/README.md
 ================================================================================
 
 ---
-type: entity
-title: "Nodo de Trabajo: Laptop THUNDEROBOT ZERO (Windows 11 Pro)"
-description: "Estación de trabajo y control con Intel Core i9-13900HX, 32 GB DDR5, NVIDIA RTX 4060 8GB y enlace Gigabit directo al servidor HP"
-tags: [laptop, thunderobot-zero, rtx-4060, i9-13900hx, windows11, cuda, hybrid-ai]
-created: 2026-11-26
-updated: 2026-11-26
+type: concept
+title: "Síntesis Transversales del Proyecto (wiki/synthesis/)"
+description: "Índice de síntesis comparativas y análisis transversales entre hardware, nube y modelos de IA"
+tags: [synthesis, architecture, index]
+created: 2026-12-02
+updated: 2026-12-02
 ---
 
-# Nodo de Trabajo: Laptop THUNDEROBOT ZERO (`laptop-node`)
+# Síntesis Transversales (`wiki/synthesis/`)
 
-## 1. Identificación y Rol Arquitectónico
-* **Identificador de Nodo:** `laptop-node` / `THUNDEROBOT-ZERO`.
-* **Sistema Operativo:** Microsoft Windows 11 Pro (64-bit, Build 26200).
-* **Rol en el Ecosistema:** Estación principal de desarrollo, interfaz gráfica de usuario (Next.js Dashboard, Cockpit), orquestación de agentes IA (Antigravity IDE) y aceleración por GPU (CUDA / Tensor Cores) para inferencia rápida y generación de embeddings.
-* **Topología de Red:** Puerta de enlace (`192.168.137.1`) que provee conexión a Internet compartida (ICS) y enlace Gigabit directo por cable Ethernet hacia el servidor HP ProLiant ML150 G6 (`192.168.137.50`).
+Este directorio concentra comparativas entre múltiples sistemas y decisiones de arquitectura transversales.
 
----
-
-## 2. Especificaciones de Hardware Auditadas en Vivo (PowerShell / CIM)
-
-### A. Procesador (CPU)
-* **Modelo:** 13th Gen Intel Core i9-13900HX (Raptor Lake).
-* **Topología de Núcleos:** 24 núcleos físicos / 32 procesadores lógicos:
-  * 8 Performance-cores (P-cores) con Hyper-Threading (hasta 5.40 GHz Turbo).
-  * 16 Efficient-cores (E-cores) para tareas en segundo plano.
-* **Caché L3:** 36 MB Intel Smart Cache.
-* **Conjunto de Instrucciones:** AVX, AVX2, FMA3, BMI2, SSE4.2, Intel DL Boost (VNNI) para aceleración de inferencia en CPU.
-
-### B. Memoria RAM
-* **Capacidad Total:** 32 GB (34,359,738,368 bytes / 33.28 GB visibles).
-* **Configuración:** 2 ranuras SODIMM pobladas en Dual-Channel:
-  * Ranura 1: 16 GB Samsung DDR5-5600 MT/s (`M425R2GA3BB0-CWMOD`).
-  * Ranura 2: 16 GB Samsung DDR5-5600 MT/s (`M425R2GA3BB0-CWMOD`).
-* **Memoria Libre en Auditoría:** ~7.28 GB libres físicos en reposo de desarrollo.
-
-### C. Subsistema Gráfico (GPU Dual)
-1. **GPU Integrada (Bajo Consumo):**
-   * Intel UHD Graphics (Raptor Lake-S Mobile Graphics Controller).
-   * 1 GB RAM asignada, encargada de la pantalla principal y reproducción multimedia ligera.
-2. **GPU Dedicada (Aceleración IA / CUDA):**
-   * **Modelo:** NVIDIA GeForce RTX 4060 Laptop GPU.
-   * **Arquitectura:** Ada Lovelace (4 nm TSMC).
-   * **VRAM Dedicada:** 8 GB GDDR6 (8,188 MiB total, ~7,956 MiB libres para modelos).
-   * **Capacidad de Cómputo (Compute Capability):** **8.9** (Tensor Cores de 4ª generación, núcleos RT de 3ª generación, soporte nativo FP8, FP16, INT8, INT4).
-   * **Controlador NVIDIA:** Versión 562.24 (Driver 32.0.16.2124), compatible con CUDA 12.x.
-   * **Temperatura en Reposo:** ~45.8 °C con consumo base de 15.0W.
-
-### D. Almacenamiento
-* **Unidad Física:** SSD NVMe M.2 de 1 TB (`KPEGYMTBW2U001TCJD`), Bus PCIe NVMe, estado Healthy.
-* **Partición C: (NTFS):** 1,022 GB de capacidad total, ~23.2 GB libres (requiere políticas de retención con `rclone` hacia Google Drive de 5 TiB).
-
-### E. Conectividad y Redes
-* **Ethernet Primario (Enlace Servidor):** Realtek PCIe GbE Family Controller (`74:D4:DD:44:D8:80`) operando a **1 Gbps Full Duplex** hacia el servidor HP (`192.168.137.1` -> `192.168.137.50`).
-* **Wi-Fi WAN:** Intel Wi-Fi 6 AX201 160MHz (`F0:20:FF:14:BC:16`).
-* **Virtualización:** Hyper-V activado (`HypervisorPresent: True`), WSL2 operativo con Ubuntu 20.04.
-
----
-
-## 3. Scripts Estándar de PowerShell para Auditoría en Windows 11
-
-Para reproducir esta telemetría en cualquier momento sin herramientas de terceros:
-
-```powershell
-# 1. CPU y Núcleos
-Get-CimInstance Win32_Processor | Select-Object Name, NumberOfCores, NumberOfLogicalProcessors, MaxClockSpeed, L3CacheSize | Format-List
-
-# 2. GPU NVIDIA (CUDA / VRAM / Drivers)
-nvidia-smi --query-gpu=name,memory.total,memory.free,driver_version,compute_cap,power.draw,temperature.gpu --format=csv,noheader,nounits
-
-# 3. Módulos de Memoria Física
-Get-CimInstance Win32_PhysicalMemory | Select-Object DeviceLocator, Capacity, Speed, Manufacturer, PartNumber | Format-Table -AutoSize
-
-# 4. Salud de Discos y Espacio Libre
-Get-PhysicalDisk | Select-Object DeviceId, FriendlyName, MediaType, Size, BusType, HealthStatus | Format-Table -AutoSize
-Get-CimInstance Win32_LogicalDisk | Select-Object DeviceID, FileSystem, Size, FreeSpace, Description | Format-Table -AutoSize
-
-# 5. Adaptadores de Red y Velocidad de Enlace
-Get-NetAdapter | Select-Object Name, InterfaceDescription, Status, LinkSpeed, MacAddress | Format-Table -AutoSize
-```
-* **Stack de Agente Autónomo Local (Vixl + LiteLLM + Ollama + MCP):** Véase [local-autonomous-agent-stack-vixl-litellm.md](../systems/local-autonomous-agent-stack-vixl-litellm.md) para el detalle de la configuración de Vixl como host MCP, LiteLLM en puerto 4000 con bypass de thinking y Ollama con `qwen3:8b-agent` (16K context).
-
-
-================================================================================
-# FILE: wiki/entities/windows-laptop-node.md
-================================================================================
-
----
-type: entity
-title: "Nodo Workstation: Laptop Windows 11"
-description: "Estación de trabajo principal para desarrollo agéntico con Antigravity IDE, Ollama y consola de control"
-tags: [workstation, windows11, antigravity-ide, ollama, wsl2]
-created: 2026-11-22
-updated: 2026-11-22
----
-
-# Nodo Workstation: Laptop Windows 11 (`windows-laptop-node`)
-
-## 1. Identificación y Rol
-
-* **Sistema Operativo:** Windows 11 Pro con subsistema WSL 2 (Ubuntu 20.04 LTS).
-* **Entorno de Desarrollo:** Antigravity IDE (agente AI integrado con servidores MCP y LLM Wiki).
-* **Motor de Inferencia Local:** Ollama Desktop para modelos locales de asistencia (`qwen3:8b-8k`, `gemma4`).
-* **Propósito:** Estación de trabajo para el programador. Proporciona los periféricos físicos (pantalla, teclado y ratón) para administrar el servidor HP ProLiant a través de la red local.
-
-## 2. Conectividad con el Servidor
-
-* Conexión vía WiFi hacia el punto de acceso / repetidor compartido con el servidor.
-* Sesiones de terminal OpenSSH y visualización del panel web de Cockpit en navegador.
-* Gestión de repositorios en GitHub mediante `gh` CLI y flujos CI/CD.
+- Para gobernanza de tokens y cuotas entre proveedores, véase [token-orchestration-and-budget.md](../concepts/token-orchestration-and-budget.md).
+- Para evaluación de ejecución Docker y Fase 2, véase [remote-workspace-jobs-and-docker-testing.md](../systems/remote-workspace-jobs-and-docker-testing.md).
 
 
 ================================================================================
@@ -1853,747 +3756,86 @@ Genera la estructura de directorios, los archivos de memoria OKF y todo el códi
 
 
 ================================================================================
-# FILE: wiki/systems/almalinux-daemon.md
+# FILE: wiki/raw/mystnodes-deployment.md
 ================================================================================
 
 ---
 type: system
-title: "Daemon de Telemetría en AlmaLinux 9"
-description: "Servicio en segundo plano para recolección de métricas de CPU, RAM, temperatura, IA y minería en AlmaLinux 9"
-tags: [almalinux, daemon, python, telemetria, systemd]
-created: 2026-11-22
-updated: 2026-11-22
----
-
-# Daemon de Telemetría en AlmaLinux 9 (`xeon-sentinel`)
-
-## 1. Responsabilidad y Funcionamiento
-
-El daemon de telemetría reside en el servidor HP ProLiant ML150 G6 operando sobre **AlmaLinux 9 Minimal**. Su propósito es inspeccionar el estado del hardware, los procesos de inferencia local (`llama.cpp` o Ollama) y el minero XMRig (RandomX), empaquetando periódicamente un objeto JSON que se despacha vía HTTP POST al Cloud Relay.
-
-## 2. Métricas Recolectadas
-
-1. **CPU y Frecuencia:** Lectura diferencial de `/proc/stat` y `/proc/cpuinfo` calculando el porcentaje de uso por núcleo e integral.
-2. **Memoria y NUMA:** Lectura de `/proc/meminfo` (MemTotal, MemFree, Buffers, Cached) y desglose de páginas locales vs remotas vía `numastat`.
-3. **Sensores Térmicos:** Extracción mediante `sysfs` (`/sys/class/thermal/` o `coretemp`) o comando IPMI BMC.
-4. **Estado de IA Local:** Sonda HTTP hacia el endpoint `/api/tags` o `/api/ps` de Ollama / `llama.cpp` server para medir modelos cargados y tiempos de generación.
-5. **Estado de Criptominería:** Consulta al endpoint HTTP local de XMRig (`http://127.0.0.1:18088/1/summary`) extrayendo hashrate a 10s, 60s, 15m y temperatura de encapsulado.
-
-## 3. Configuración y Ejecución
-
-- **Archivo de Configuración:** `server/daemon/config.yaml`
-- **Servicio Systemd:** `server/systemd/xeon-sentinel.service`
-- **Cadencia de Publicación:** Cada 5 segundos en condiciones normales, con reintentos exponenciales ante fallos de red.
-
-
-================================================================================
-# FILE: wiki/systems/cloud-relay-api.md
-================================================================================
-
----
-type: system
-title: "Cloud Relay API en Python (FastAPI)"
-description: "Microservicio REST intermediario para ingesta y distribución de telemetría en nubes SaaS gratuitas"
-tags: [fastapi, python, cloud-relay, koyeb, zeabur, render, jwt]
-created: 2026-11-22
-updated: 2026-11-22
----
-
-# Cloud Relay API en Python (`cloud-relay`)
-
-## 1. Propósito de la Capa de Intermediación
-
-Debido a que el servidor HP ProLiant se encuentra tras una conexión de banda ancha residencial (NAT de doble capa o Carrier-Grade NAT sin IP pública fija) y el frontend se ejecuta como archivos estáticos en GitHub Pages, el **Cloud Relay** actúa como puente público seguro de baja latencia.
-
-## 2. Endpoints Expuestos
-
-| Método | Ruta | Autenticación | Función |
-| :--- | :--- | :--- | :--- |
-| `POST` | `/api/telemetry` | Encabezado `X-Server-Token` | Recibe payload JSON del daemon en AlmaLinux y lo almacena en RAM circular |
-| `GET` | `/api/telemetry/latest` | `Bearer <JWT_TOKEN>` | Devuelve la instantánea más reciente de métricas al frontend |
-| `GET` | `/api/telemetry/history` | `Bearer <JWT_TOKEN>` | Devuelve una serie temporal con las últimas 100 muestras |
-| `POST` | `/api/auth/login` | Público (Body JSON) | Valida usuario y contraseña cifrada emitiendo un JWT firmado |
-| `GET` | `/api/health` | Público | Comprobación de estado para keep-alive y monitorización de uptime |
-
-## 3. Aislamiento y Memoria Volátil
-
-- El servicio mantiene un buffer circular `deque(maxlen=100)` en memoria volátil de Python.
-- No utiliza bases de datos externas como PostgreSQL o Redis, garantizando un consumo de RAM inferior a 70 MB y adaptándose al nivel gratuito de Koyeb, Zeabur o Render.
-
-
-================================================================================
-# FILE: wiki/systems/dual-wan-and-repeater-network-topology.md
-================================================================================
-
----
-type: system
-title: "Topología de Red Autónoma: Repetidor AC1200, IP Aliasing y Estrategia Multi-ISP"
-description: "Arquitectura de desacoplamiento de la laptop para operación 24/7 del servidor HP mediante repetidor WiFi, direccionamiento IP múltiple y aprovechamiento de Megacable (Fibra) y EniNetworks (WISP)"
-tags: [networking, repeater-bridge, ip-aliasing, dual-wan, megacable, eninetworks, headless-24-7, depin-multi-ip]
-created: 2026-11-26
-updated: 2026-11-26
----
-
-# Topología de Red Autónoma: Repetidor AC1200, IP Aliasing y Estrategia Multi-ISP
-
-## 1. El Desafío: Desacoplamiento de la Estación de Trabajo
-* **Situación Inicial:** El servidor HP ProLiant ML150 G6 se encontraba conectado directamente al puerto Ethernet de la laptop mediante Conexión Compartida a Internet (ICS) en Windows (`192.168.137.1` -> `192.168.137.50`).
-* **Limitación Operativa:** La laptop es una estación móvil de trabajo que no puede permanecer conectada por cable de forma permanente. Apagarla, reiniciarla o trasladarla desconectaba al servidor de Internet e interrumpía los servicios desatendidos.
-* **Objetivo de Infraestructura:** Otorgar al servidor HP ProLiant conectividad de red y salida a Internet **100% autónoma 24/7**, accesible desde cualquier punto de la casa por WiFi sin necesidad de cables hacia la laptop.
-
----
-
-## 2. Topología Física con Repetidor WiFi Dual-Band AC1200
-
-El repetidor AC1200 dispone de radio dual (2.4 GHz y 5 GHz hasta 867 Mbps) y **2 puertos LAN Ethernet RJ-45 (10/100 Mbps)**:
-
-```text
-[ Módem Megacable (Fibra Óptica) ]
-         │
-         │  (Enlace WiFi 5 GHz)
-         ▼
-[ Repetidor AC1200 en Modo Puente / Extender ] (Junto al servidor)
-         ├── Puerto LAN 1 (RJ45) ──► HP ProLiant Puerto Inferior (enp4s0) -> AlmaLinux 9
-         └── Puerto LAN 2 (RJ45) ──► HP ProLiant Puerto Superior (iLO 100i) -> Gestión Hardware
-```
-
-### Protocolo de Despliegue Físico:
-1. **Ubicación:** Enchufe eléctrico inmediato al chasis HP ProLiant ML150 G6.
-2. **Vinculación Inalámbrica:** El repetidor se asocia por WiFi en la banda de **5 GHz** al módem de **Megacable** para garantizar mínima latencia y máxima tasa de transferencia sin saturación del espectro de 2.4 GHz.
-3. **Conexiones Cableadas Cortas:**
-   * **Puerto LAN 1 del Repetidor:** Conectado al puerto inferior Gigabit (`enp4s0`, controlador Broadcom BCM5723) del servidor. Cursa el tráfico de producción de AlmaLinux 9 (SSH, DeNet Storage, DePIN y APIs).
-   * **Puerto LAN 2 del Repetidor:** Conectado al puerto superior Fast Ethernet (`iLO 100i Mgmt`) del servidor. Permite gestión remota fuera de banda (encendido, apagado, ciclos de energía y consola BIOS remota) a través de la red local.
-4. **Acceso Inalámbrico desde la Laptop:** La laptop se conecta normalmente a la red WiFi del hogar y accede al servidor por SSH (`ssh root@<IP_Megacable>`) con total movilidad.
-
----
-
-## 3. Direccionamiento IP y Gestión Multi-IP en AlmaLinux 9
-
-Para mantener la compatibilidad con el entorno de laboratorio actual y permitir reconectar el cable directo de la laptop cuando se requiera máxima velocidad (1 Gbps) para inferencia de IA distribuida, se implementa una estrategia de **IP Aliasing (Múltiples IPs en la misma tarjeta física)**:
-
-### A. Estructura de Direcciones en `enp4s0`:
-1. **IP Primaria (Dinámica o Estática en LAN de Megacable):**
-   * Asignada por el servidor DHCP del módem/repetidor (ej. `192.168.1.150/24` o `192.168.0.150/24`).
-   * Configurada con la puerta de enlace predeterminada (*Default Gateway*) hacia Internet.
-   * Utilizada para navegación, actualizaciones, DeNet Storage, DePIN y SSH general desde la casa.
-2. **IP Secundaria Fija (Laboratorio de IA y Scripts):**
-   * Configurada estáticamente como alias: `192.168.137.50/24`.
-   * **Sin Gateway**, para evitar conflictos de enrutamiento con la salida principal a Internet.
-   * Permite que si en algún momento se conecta el cable de la laptop directamente al servidor, la comunicación funcione de inmediato sin modificar scripts ni configuraciones.
-
-### B. Comando de Configuración en AlmaLinux 9 (`nmcli`):
-```bash
-# Agregar la IP secundaria fija manteniendo la primaria del módem
-nmcli connection modify enp4s0 +ipv4.addresses 192.168.137.50/24
-nmcli connection up enp4s0
-```
-
----
-
-## 4. Opciones de Expansión Hardware (Dual-NIC Físico)
-
-En caso de requerir aislamiento físico estricto de redes o conexión cableada simultánea a dos módems:
-* **Slot PCIe Libre:** Instalar una tarjeta PCIe x1 Gigabit Ethernet (controlador Intel 82574L o Realtek RTL8111, costo aprox. 150 a 250 pesos MXN).
-* **Adaptador USB-Ethernet:** Adaptador USB a Gigabit Ethernet conectado en los puertos traseros.
-* **Separación de Tráfico:**
-  * **NIC 1 (`enp4s0` Integrada):** Conectada 24/7 al repetidor/módem para tráfico público y DePIN.
-  * **NIC 2 (PCIe / USB Nueva):** Enlace privado punto a punto de 1 Gbps reservado para la laptop (`192.168.137.50`) para inferencia RPC con `llama.cpp`.
-
----
-
-## 5. Estrategia Multi-ISP: Megacable (Fibra) vs. EniNetworks (Antena WISP)
-
-La disponibilidad de dos conexiones a Internet independientes y activas 24/7 bajo tecnologías físicas distintas ofrece una ventaja competitiva excepcional para la arquitectura:
-
-| Parámetro | Conexión A: Megacable | Conexión B: EniNetworks |
-| :--- | :--- | :--- |
-| **Medio de Acceso** | Fibra Óptica (FTTH) | Inalámbrico de Microondas (Antena en Techo / WISP) |
-| **Perfil de Tráfico** | Ancho de banda elevado (100–500+ Mbps), latencia ultra-baja (<10 ms), estabilidad frente a tormentas | Ancho de banda moderado, latencia 20–60 ms sensible al clima |
-| **Dirección IP Pública** | Pool residencial / dinámico de Megacable | Pool de direcciones IP públicas de EniNetworks |
-| **Rol Óptimo en el Ecosistema** | **Tráfico Crítico y Almacenamiento:**<br>• Nodo **DeNet Storage** (traslado veloz de fragmentos de datos)<br>• Acceso administrativo SSH, Cockpit y API Cloud Relay<br>• Descarga de modelos y paquetes RPM | **Monetización DePIN y Redundancia:**<br>• Nodo **Grass Network** (aprovecha una segunda IP pública residencial)<br>• **Failover de Respaldo:** Salida de emergencia si la fibra física sufre corte exterior<br>• Bots de scraping y monitoreo blockchain distribuido |
-
-### Caso de Uso de Doble Monetización Residencial (Grass Network):
-Las redes de compartición de ancho de banda descentralizado (DePIN) recompensan nodos según su dirección IP pública única:
-* Colocar la laptop en la red de Megacable y el servidor en la de EniNetworks (o viceversa mediante dos interfaces de red) permite operar **dos nodos residenciales genuinos simultáneos**, duplicando la acumulación de recompensas de forma legítima sin incurrir en penalizaciones por duplicidad de IP.
-
-
-================================================================================
-# FILE: wiki/systems/headless-pxe-netboot.md
-================================================================================
-
----
-title: "Arquitectura de Despliegue Headless PXE Netboot para HP ProLiant ML150 G6"
-description: "Servidor PXE/TFTP/HTTP autonomo en Python para instalacion desatendida de AlmaLinux 9 en servidores sin monitor ni teclado."
-category: "systems"
-date: "2026-11-23"
-status: "active"
-tags: ["pxe", "netboot", "tftp", "http", "ipxe", "kickstart", "almalinux9", "headless"]
----
-
-# Arquitectura de Despliegue Headless PXE Netboot
-
-## 1. Contexto y Desafio Tecnico
-El servidor **HP ProLiant ML150 G6** es un nodo de computo empresarial:
-- Controlador de almacenamiento interno: HP Smart Array P410 / SAS-SATA con discos configurados.
-- Sistema operativo preexistente en disco: **Windows Server 2008 R2 Enterprise**.
-- Prioridad de arranque del BIOS: Da preferencia al disco duro interno sobre el arranque por red PXE.
-- Sin monitor ni teclado USB externo conectado directamente al servidor (pantalla verificada por HDMI en TV mediante conversor VGA a HDMI con alimentacion USB).
-- Medios disponibles en laptop: Grabadora externa USB **PHILIPS CDRW/DVD SCB5265 (Unidad E:)** y discos virgenes **CD-R (700 MB)**.
-
-## 2. Estrategia de Arranque Hibrido: CD-R iPXE + Red Gigabit (PXE/HTTP)
-Dado que la imagen oficial `AlmaLinux-9-boot.iso` pesa 1.55 GB y excede la capacidad fisica de un CD-R (700 MB maximo, requiere DVD):
-1. Se emplea **iPXE ISO (`ipxe.iso`, ~9 MB)** grabada en el CD-R.
-2. El BIOS del HP ProLiant ML150 G6 prioriza de fabrica la unidad lectora frontal DVD/CD sobre los discos duros internos.
-3. El CD-R arranca iPXE en menos de 2 segundos sin requerir intervencion de teclado.
-4. iPXE se comunica por el puerto inferior Gigabit (`1/Mgmt`) con el servidor autonomo en la laptop (`192.168.137.1:8000`).
-5. Descarga `vmlinuz` (14.62 MB) e `initrd.img` (218.16 MB) por HTTP a 1 Gbps e inicia la instalacion desatendida via Kickstart (`ks.cfg`).
-
-```text
-[ Laptop Windows 11 ] (Gateway: 192.168.137.1)
-  │  ├── Conexión Compartida (ICS): Enruta tráfico de Wi-Fi hacia Ethernet
-  │  ├── Servidor HTTP (Puerto 8000): Sirve boot.ipxe, ks.cfg, vmlinuz e initrd.img
-  │  ├── Servidor TFTP (Puerto 69): Sirve undionly.kpxe (iPXE)
-  │  └── Servidor DHCP/ProxyDHCP (Puerto 67): Responde con opciones PXE dinámicas
-  │
-  ▼ (Cable Ethernet Gigabit - 1 Gbps)
-[ HP ProLiant ML150 G6 ] (Puerto Inferior 1/Mgmt - NC107i Gigabit)
-  1. BIOS PXE ROM solicita IP -> Recibe 192.168.137.50 y next-server=undionly.kpxe
-  2. TFTP descarga undionly.kpxe en ~150 ms
-  3. iPXE arranca -> Solicita DHCP con Opción 175
-  4. DHCP detecta iPXE -> Entrega URL http://192.168.137.1:8000/boot.ipxe
-  5. iPXE descarga vmlinuz (~15 MB) e initrd.img (~228 MB) por HTTP a 1 Gbps (~2-3 seg)
-  6. Anaconda inicia en modo texto desatendido leyendo ks.cfg
-  7. Instalación automatizada completa de AlmaLinux 9 y reinicio con OpenSSH activo
-```
-
-## 3. Resolucion del Bucle Infinito de iPXE
-Para evitar que el cliente iPXE descargue cíclicamente su propio binario en entornos headless, el servidor DHCP implementa discriminación por cabeceras RFC 2132 / RFC 3925:
-- **Cliente BIOS Estándar (Sin Opción 175):** Se le entrega `undionly.kpxe` vía TFTP.
-- **Cliente iPXE (Con Opción 175 o User-Class 'iPXE'):** Se le entrega la directiva HTTP directa `http://192.168.137.1:8000/boot.ipxe`.
-
-## 4. Parametros Kickstart (ks.cfg) para Operacion Headless
-- Modo texto estricto (`text`, `skipx`).
-- Aceptación automática de licencia (`eula --agreed`).
-- Particionamiento automático MBR/BIOS (`bootloader --location=mbr`, `clearpart --all --initlabel`, `autopart --type=plain`).
-- Red por DHCP en enlace activo (`network --bootproto=dhcp --device=link --activate --onboot=yes`).
-- Contraseña de root preconfigurada (`rootpw --plaintext nexusadmin2026!`).
-- SSH habilitado automáticamente (`services --enabled="sshd"`).
-- Reinicio automático al terminar (`reboot`).
-
-## 5. Pruebas de Diagnóstico y Resultados de Campo con el Servidor (Noviembre 2026)
-
-Durante las sesiones de laboratorio y pruebas en vivo con el HP ProLiant ML150 G6 se ejecutaron y validaron los siguientes componentes:
-
-### 5.1 Diagnóstico de Video y Descubrimiento del Estado del Servidor
-- **Prueba:** Conexión del puerto VGA trasero hacia TV mediante adaptador activo VGA a HDMI.
-- **Resultado:** El convertidor activo requería alimentación externa de 5V micro-USB para energizar el circuito analógico-digital. Al energizarlo por USB, la señal de video apareció de forma inmediata.
-- **Hallazgo:** La pantalla reveló que el servidor tiene preinstalado **Windows Server 2008 R2 Enterprise** en un arreglo SAS RAID administrado por la controladora **HP Smart Array P410**.
-
-### 5.2 Pruebas de Red y Sondeo DHCP/ICS
-- **Entorno:** Conexión compartida a Internet (ICS) en Windows 11 sobre el segmento `192.168.137.0/24` (laptop como Gateway en `192.168.137.1`).
-- **Scripts de Diagnóstico con Timeouts Estrictos (Mandato 6):**
-  - `scripts/scan-ics-range.ps1`: Escaneo paralelo de direcciones IP en la subred ICS.
-  - `scripts/detect-ilo.ps1`: Sondeo de puertos HTTP (80) y HTTPS (443) para identificar la interfaz HP iLO 100i con timeout de 2 segundos por nodo.
-  - `scripts/monitor-hp-ip.ps1`: Monitoreo continuo de solicitudes ARP y asignaciones de IP para el servidor.
-  - `scripts/check-dhcp-leases.ps1`: Inspección de concesiones de red emitidas por ICS.
-  - `scripts/sniff-broadcasts.ps1` y `scripts/sniff-ports.ps1`: Captura no bloqueante de tramas DHCP UDP 67/68 y TFTP UDP 69.
-- **Conclusión de Red:** El servidor físico no realizaba broadcast DHCP PXE durante el encendido debido a que la secuencia de arranque del BIOS priorizaba el disco duro interno Smart Array P410.
-
-### 5.3 Implementación y Verificación del Servidor PXE Autónomo
-- **Componente:** `scripts/headless_pxe_server.py` implementado en Python estándar sin dependencias externas pesadas.
-- **Servicios Integrados:**
-  - Servidor DHCP/ProxyDHCP en puerto UDP 67.
-  - Servidor TFTP en puerto UDP 69 sirviendo `undionly.kpxe`.
-  - Servidor HTTP en puerto TCP 8000 sirviendo `boot.ipxe`, `ks.cfg`, `vmlinuz` (14.62 MB) e `initrd.img` (218.16 MB).
-- **Control de Bucle:** Discriminación de Opción 175 verificada para entrega directa del script de arranque HTTP al detectar clientes iPXE.
-- **Lanzador Rápido:** Creación de `iniciar-servidor-pxe.bat` para ejecución en Windows 11 con elevación de privilegios de red.
-
-### 5.4 Grabación Desatendida de iPXE en CD-R
-- **Desafío:** Imposibilidad de grabar el ISO completo de AlmaLinux 9 (1.55 GB) en un CD-R virgen (700 MB) y ausencia de teclado físico USB conectado al servidor para cambiar el orden de arranque en el BIOS.
-- **Solución:** Grabación de la imagen ultraligera `ipxe.iso` (9 MB) en CD-R.
-- **Herramienta:** Creación de `scripts/burn-iso.ps1`, automatizando `C:\Windows\System32\isoburn.exe /Q E: C:\Users\lenin\pxeboot\ipxe.iso` sobre la unidad óptica externa PHILIPS CDRW/DVD SCB5265 (Unidad E:).
-- **Resultado:** Grabación de pistas finalizada exitosamente con código de salida 0, lista para ser leída por la lectora frontal del servidor y conectar por Gigabit al servidor PXE de la laptop.
-
-### 5.5 Diagnóstico de Beeps del BIOS, Arreglo SAS y Validación de Hardware
-- **Comportamiento con Discos Extraídos (2 Beeps Cortos):**
-  - Al extraer las dos charolas de discos SAS frontales hacia afuera para evitar el inicio de Windows Server, la controladora Smart Array P410 emitió 2 beeps cortos y pausó el POST en la advertencia `1785-Slot X Drive Array - Drive(s) Not Detected (Press F1 to continue)`.
-  - Sin confirmación, el servidor se mantuvo esperando en pausa preventiva.
-- **Comportamiento con Discos Reinsertados (1 Beep Corto):**
-  - Al reinsertar y bloquear las dos charolas de discos SAS (450 GB 15K RPM HP Spare 517352-001) y reiniciar, el servidor emitió un único beep corto (POST exitoso y saludable).
-  - El BIOS reconoció 8192 MB (8 GB) limpios en las ranuras primarias blancas `DIMM2A` y `DIMM4B` con módulos Micron/IBM DDR3 ECC Registered.
-
-### 5.6 Configuración del BIOS Setup y Bloqueo Definitivo de Windows
-- **Acceso a Setup de Firmware:** Entrada interactiva confirmada con tecla **`F10`** (o `Supr` / Delete).
-- **Parámetros Validados:**
-  - Placa Base: HP ProLiant ML150 G6, ROMID 021, ROM Revision 01/18/2011.
-  - Procesador: Intel Xeon E5504 @ 2.00GHz (1 procesador físico, 4 cores).
-  - Red Onboard: MAC `44:1E:A1:6E:D2:E4` (HP NC107i / Broadcom MBA v11.0.8).
-  - Prioridad de Arranque USB: `USB Device Boot Priority: [High]`.
-- **Orden de Arranque Establecido (Pestaña Boot):**
-  - `1st Boot Device:` **`[CD/DVD]`**
-  - `2nd Boot Device:` **`[Network:MBA v11.0.]`**
-  - `3rd Boot Device:` **`[Disabled]`** (📌 Deshabilitación total de `[Hard Drive]`).
-- **Efecto de Bloqueo:** El sistema preexistente Windows Server 2008 R2 Enterprise (dominio gubernamental `gppan.senado.gob.mx\administrador`) queda 100% inhabilitado para arrancar.
-- **Estado de Halt y Señal de Vídeo:** Al fallar la lectura del CD y agotarse los intentos de PXE, el BIOS ejecuta un ciclo de Halt / Boot Failure. La controladora gráfica Matrox G200e desconecta la sincronización VGA analógica, provocando que el conversor activo muestre en la TV LG el mensaje de **"Sin señal"**.
-
-### 5.7 Refactorización del Servidor PXE Autónomo (Subnet Directed Broadcast)
-- **Diagnóstico del Fallo de Negociación DHCP:**
-  - En Windows 11 con múltiples interfaces activas (Wi-Fi + Ethernet Realtek + adaptadores virtuales VMware/WSL), los paquetes dirigidos a la dirección de difusión universal `255.255.255.255:68` son enrutados por el kernel hacia la interfaz con la ruta predeterminada (Wi-Fi), impidiendo que el cliente en el enlace directo Ethernet reciba el `DHCPOFFER`.
-  - La inclusión de la Opción DHCP 60 (`PXEClient`) en el puerto 67 instruye al cliente PXE a ignorar el `bootfile` y buscar un ProxyDHCP externo en el puerto 4011.
-- **Correcciones Implementadas en `headless_pxe_server.py`:**
-  1. **Subnet Directed Broadcast:** Se transmite tanto a `192.168.137.255:68` como a `255.255.255.255:68`, garantizando la salida física del paquete por la NIC Ethernet local.
-  2. **Depuración de Opción 60:** Eliminación de la Opción 60 en las respuestas del puerto 67, permitiendo que la ROM Broadcom MBA v11.0 tome el `bootfile` (`undionly.kpxe`) y la IP TFTP (`192.168.137.1`) de forma directa y unificada.
-  3. **Multi-Socket Binding:** Enlace concurrente en `192.168.137.1:67/4011/69` y `0.0.0.0:67/4011/69` con hilos dedicados para TFTP y HTTP.
-
-### 5.8 Resolución de Error SSL por Reloj de BIOS y Despliegue de BaseOS
-- **Incidente de Certificados No Válidos (`curl: (60) SSL certificate problem`):**
-  - Al iniciar el ramdisk Anaconda y cargar `dracut-initqueue`, la descarga de la imagen del instalador (`stage2`) falló repetidamente contra `https://repo.almalinux.org/...`.
-  - Causa Raíz: El reloj en tiempo real (RTC) del servidor HP se encontraba en `Tue 01/18/2011` debido a la pila de BIOS agotada. Para las herramientas criptográficas modernas en 2011, los certificados SSL/TLS emitidos en 2025/2026 figuran con fecha futura (`certificate is not yet valid`).
-- **Remediación en Tiempo Real en `boot.ipxe` y `ks.cfg`:**
-  - Redirección del origen de paquetes a protocolo HTTP plano: `http://repo.almalinux.org/almalinux/9/BaseOS/x86_64/os/`.
-  - Incorporación de parámetros de bypass de verificación en la línea de comando del kernel y Kickstart: `inst.noverifyssl` y `--noverifyssl`.
-- **Resultado del Despliegue en Vivo:**
-  - Descarga exitosa de `vmlinuz` (14 MB), `initrd.img` (218 MB), `boot.ipxe` y `ks.cfg` por HTTP local en el puerto 8000.
-  - Activación del framebuffer de consola Matrox G200e (`mgag200drmfb`) en resolución de 128×48 caracteres.
-  - Transferencia ininterrumpida de más de 1.4 GB de paquetes RPM base mediante la conexión compartida ICS de la laptop a velocidades de ~12 MB/s, procediendo al particionado desatendido del arreglo Smart Array P410 (`/dev/sda`).
-
-### 5.9 Despacho de Arranque Multi-Opción con Fallback a Disco SAS (`sanboot 0x80`)
-- **Desafío:** Pérdida recurrente de configuración en NVRAM del BIOS (batería CR2032 agotada) que revierte el equipo a los valores de fábrica de 2011, provocando bucles si el usuario no interviene en menos de 1 segundo en el menú BBS.
-- **Solución iPXE:** Transformación de `boot.ipxe` en un menú selectivo con timeout de 3 segundos:
-  - Opción por defecto: `sanboot --no-describe --drive 0x80` (ejecuta INT 13h directo sobre el MBR de la controladora Smart Array P410).
-  - Opciones secundarias: Modo Rescate de Linux por red (`inst.rescue`) y Reinstalación desatendida Kickstart (`:reinstall`).
-- **Resguardo y Versionado Oficial:** Copia de respaldo en `boot.ipxe.installer-backup` e incorporación de toda la suite de arranque (`headless_pxe_server.py`, `ks.cfg`, `boot.ipxe`) dentro del repositorio rastreado por Git en `server/pxe/` (Commit `39d8342`).
-
-### 5.10 Vía B: Arquitectura de Red de Dos Fases (inst.stage2) y Mitigación de Triple Fault
-- **Diagnóstico del Reinicio Temprano (Triple Fault en Modo Real BIOS):**
-  - Durante las pruebas con los 8 GB RDIMM Micron estabilizados, la transferencia por red de `vmlinuz` (15 MB) e `initrd.img` (228 MB) culminó en exactamente 5 segundos a 1 Gbps (243 MB entregados).
-  - Sin embargo, a los 35-45 segundos el servidor experimentó un reinicio automático de hardware.
-  - Causa Raíz 1: En los kernels modernos de RHEL 9 / AlmaLinux 9 (Linux 5.14+), el parámetro heredado de 16 bits `vga=normal` se encuentra completamente deprecado; al intentar invocar la llamada de selector de vídeo de BIOS en modo real, el kernel falla y dispara una excepción de CPU.
-  - Causa Raíz 2: La BIOS AMI 2011 opera en modo real de 16-bit al despachar llamadas iPXE/UNDI; la descompresión en memoria contigua de un ramdisk de 228 MB (que en memoria alcanza 700+ MB) colisiona con el área EBDA y buffers de la Smart Array P410.
-- **Implementación de la Vía B (Arranque Desatendido 100% Red Oficial):**
-  - **Parámetro Obligatorio `inst.stage2`:** Se sustituye `inst.repo` por `inst.stage2=http://repo.almalinux.org/almalinux/9/BaseOS/x86_64/os`, permitiendo a Dracut montar dinámicamente el entorno de Anaconda por streaming HTTP sin saturar la memoria baja.
-  - **Depuración de Parámetros de Pantalla:** Se purga `vga=normal` y se fija `nomodeset inst.text console=tty0 console=ttyS0,115200n8`, estabilizando el conversor VGA a HDMI de la GPU Matrox MGA G200e.
-  - **Alineación de Kickstart:** `selinux --permissive` y sincronización con `chronyd` para desacoplar el arranque del desfase temporal de la pila de litio agotada.
-## 6. Culminación Exitosa del Ciclo de Despliegue y Arranque SAS
-
-La arquitectura en dos fases (Vía B con `inst.stage2` oficial) resolvió de forma definitiva el límite de ramdisk de 228 MB en Legacy BIOS:
-1. **Fase de Instalación:** Anaconda completó el particionado de discos SAS de 15,000 RPM, descargó 1.4 GB de paquetes RPM base por Gigabit y configuró OpenSSH y NTP antes del reinicio.
-2. **Fase de Producción:** Con la opción predeterminada `local_sas` (`sanboot --no-describe --drive 0x80`) en `boot.ipxe`, el servidor arranca de forma autónoma desde el almacenamiento SAS local.
-3. **Acceso Operativo:** Puerto SSH 22 disponible en `192.168.137.50` con credencial `root` / `nexusadmin2026!`.
-
-
-================================================================================
-# FILE: wiki/systems/hybrid-cloud-inference-nvidia-nim.md
-================================================================================
-
-# Inferencia Híbrida en la Nube con NVIDIA NIM, LiteLLM y Vixl IDE
-
----
-title: Inferencia Híbrida en la Nube con NVIDIA NIM, LiteLLM y Vixl IDE
-type: system
-tags: [cloud-ai, nvidia-nim, litellm, vixl, moonshot-kimi, nemotron, mcp, hybrid-stack]
-created: 2026-11-27
-updated: 2026-11-27
+title: "Despliegue de Nodos MystNodes en Windows 11 y AlmaLinux 9"
+description: "Guía operativa para instalar, vincular mediante API Key y verificar nodos de ancho de banda Mysterium Network (MystNodes) en estación de trabajo Windows 11 (nativo) y servidor headless AlmaLinux 9 (Docker)"
+tags: [mystnodes, mysterium, depin, windows11, almalinux9, docker, hp-proliant, okf]
+created: 2026-12-01
+updated: 2026-12-01
 status: stable
+stale_after: 2027-06-01
+sources:
+  - resource: https://my.mystnodes.com/setup-node
+    title: MystNodes Node Operator Portal
+  - resource: https://help.mystnodes.com/en/articles/8006125-node-ui-management
+    title: MystNodes Node UI Management Guide
+  - resource: https://help.mystnodes.com/en/collections/2590936-tequilapi-and-cli-mystnodes-help-center
+    title: Mysterium CLI & TequilAPI Documentation
 ---
 
-## 1. Resumen Ejecutivo
+# Despliegue de Nodos MystNodes en Windows 11 y AlmaLinux 9
 
-Para superar las barreras de memoria VRAM (límite de 8 GB en la GPU NVIDIA RTX 4060) y eliminar las alucinaciones semánticas presentes en modelos locales compactos de 8B, se diseñó e implementó una **arquitectura de inferencia híbrida**. 
+## 1. Resumen Arquitectónico y Estrategia Multi-ISP
 
-Esta solución unifica el motor local **Ollama** con el catálogo empresarial gratuito de **NVIDIA NIM (`build.nvidia.com`)** mediante **LiteLLM Proxy** actuando como bus central en el puerto `4000`. La interfaz **Vixl IDE** interactúa de manera transparente con ambos mundos, permitiendo alternar entre privacidad total offline y modelos de frontera en la nube (>100B, 1M de ventana de contexto y VLM nativo) manteniendo la ejecución de herramientas locales mediante **Model Context Protocol (MCP)**.
+Para maximizar el rendimiento de red sin degradar los recursos de cómputo ni duplicar direcciones IP residenciales, el despliegue se divide según la naturaleza de cada nodo físico:
 
----
-
-## 2. Topología de la Arquitectura Híbrida
-
-```text
-                               ┌────────────────────────────────────────────────────────┐
-                               │                    Vixl IDE (Host)                     │
-                               │  - Selector de Modelos en Chat (providers.json)        │
-                               │  - Servidores MCP locales (filesystem, memory, vision) │
-                               └──────────────────────────┬─────────────────────────────┘
-                                                          │ HTTP (Chat Completions)
-                                                          ▼
-                               ┌────────────────────────────────────────────────────────┐
-                               │             LiteLLM Proxy (Puerto 4000)                │
-                               │           C:\...\litellm-env\config.yaml               │
-                               └──────┬───────────────────────────────────┬─────────────┘
-                                      │                                   │
-                                      ▼                                   ▼
-                         [ Ollama Local (11434) ]               [ NVIDIA NIM API Cloud ]
-                           - qwen3:8b-agent                       https://integrate.api.nvidia.com/v1
-                           - qwen3-vl:8b                          - moonshotai/kimi-k3.1-pro (1M ctx)
-                           (100% Privado / Offline)               - nvidia/nemotron-3.5-super-vl-120b
-                                                                  - nvidia/nemotron-3.5-lightning-30b
-                                                                  (0 GB VRAM local / 40 RPM gratis)
-```
+| Nodo Físico | Sistema Operativo | Método de Despliegue | Puerto Local (Node UI) | Justificación Técnica |
+| :--- | :--- | :--- | :--- | :--- |
+| **Laptop THUNDEROBOT ZERO** (`laptop-node`) | Windows 11 Pro | Instalador nativo (`MystNodes Launcher`) | `http://localhost:4449` | Evita la sobrecarga de RAM y el doble NAT de WSL2/Docker Desktop; mejora el *NAT traversal* sobre la IP residencial primaria. |
+| **Servidor HP ProLiant ML150 G6** (`hp-server-node`) | AlmaLinux 9 (Headless) | Contenedor Docker (`mysteriumnetwork/myst:latest`) | `http://192.168.137.50:4449` | Aísla los túneles WireGuard del sistema operativo anfitrión, no requiere entorno gráfico y garantiza persistencia de identidad (`keystore`). |
 
 ---
 
-## 3. Catálogo de Modelos Integrados vía NVIDIA NIM
+## 2. Requisitos Previos y Obtención de API Key
 
-Al consultar el endpoint `https://integrate.api.nvidia.com/v1/models` con la clave personal `nvapi-...`, se seleccionaron los siguientes modelos de alto rendimiento para el entorno de desarrollo:
+Antes de instalar en cualquiera de los dos equipos, obtén tu identificador de operador desde el portal web:
 
-1. **`moonshotai/kimi-k3.1-pro` (Kimi K3 Pro):**
-   - **Ventana de Contexto:** 1,048,576 tokens (1M tokens).
-   - **Capacidades:** Visión multimodal (VLM), soporte nativo de llamadas a herramientas (`tools: true`) y modo de razonamiento estructurado (`thinking: true`).
-   - **Caso de uso principal:** Análisis de bases de código completas, lectura de documentos masivos y resolución de problemas arquitectónicos complejos.
+1. Accede a `https://my.mystnodes.com/me` (menú inferior izquierdo → perfil de usuario → **Settings**).
+2. En el panel **API Key**, haz clic en el ícono de copiar situado junto al botón **Reveal**.
+3. *(Opcional para cobros)* En el apartado **Wallet Address**, registra una dirección compatible con la red **Polygon** (los pagos automáticos se liquidan a partir de `5 MYST`).
 
-2. **`nvidia/nemotron-3.5-super-vl-120b-a12b` (Nemotron Super VL):**
-   - **Tamaño:** 120B de parámetros.
-   - **Capacidades:** Visión de alta fidelidad, comprensión espacial de capturas de pantalla, diagramas y diseño de interfaces.
-   - **Caso de uso principal:** Sustitución de modelos VLM locales de 8B para eliminar alucinaciones en inspección visual sin saturar la VRAM local.
-
-3. **`nvidia/nemotron-3.5-lightning-30b-a3b` (Nemotron Lightning):**
-   - **Tamaño:** 30B de parámetros.
-   - **Capacidades:** Optimizado para latencia ultrabaja y generación rápida de código.
-   - **Caso de uso principal:** Autocompletado, formateo, refactorización y docstrings interactivos.
+> ⚠️ **Seguridad:** Nunca almacenes tu API Key ni el contenido del directorio `.mysterium/keystore` dentro del repositorio Git.
 
 ---
 
-## 4. Implementación y Configuración del Stack
+## 3. Instalación en Windows 11 Pro (Instalador Nativo)
 
-### 4.1. Configuración de LiteLLM (`config.yaml`)
-El archivo `C:\Users\lenin\Documents\AIDevelopment\ollama\qwen3-8b-8k\config.yaml` mapea los identificadores amigables hacia los endpoints correspondientes:
+Aplicable a [Nodo de Trabajo: Laptop THUNDEROBOT ZERO](/wiki/entities/thunderobot-laptop-node.md).
 
-```yaml
-model_list:
-  # Inferencia Local (Ollama)
-  - model_name: qwen3-agent-no-think
-    litellm_params:
-      model: openai/qwen3:8b-agent
-      api_base: http://127.0.0.1:11434/v1
-      api_key: "ollama"
-      reasoning_effort: "none"
+### 3.1. Descarga e Instalación
+1. Ingresa a `https://my.mystnodes.com/setup-node` y selecciona la tarjeta **Windows** (`Download + guide`).
+2. Ejecuta el instalador oficial (`MystNodes Launcher`, editor *NetSys Inc.*, origen `release-assets.githubusercontent.com`) con la opción **Iniciar cuando esté listo** marcada.
+3. Permite el acceso en el Firewall de Windows cuando el sistema lo solicite para habilitar el tráfico UDP/WireGuard.
 
-  # Inferencia en la Nube (NVIDIA NIM)
-  - model_name: kimi-k3-pro-nvidia
-    litellm_params:
-      model: openai/moonshotai/kimi-k3.1-pro
-      api_base: https://integrate.api.nvidia.com/v1
-      api_key: "os.environ/NVIDIA_API_KEY"
-
-  - model_name: nemotron-super-vl-nvidia
-    litellm_params:
-      model: openai/nvidia/nemotron-3.5-super-vl-120b-a12b
-      api_base: https://integrate.api.nvidia.com/v1
-      api_key: "os.environ/NVIDIA_API_KEY"
-
-  - model_name: nemotron-lightning-nvidia
-    litellm_params:
-      model: openai/nvidia/nemotron-3.5-lightning-30b-a3b
-      api_base: https://integrate.api.nvidia.com/v1
-      api_key: "os.environ/NVIDIA_API_KEY"
-
-litellm_settings:
-  drop_params: true
-
-general_settings:
-  master_key: "sk-litellm-local-key-12345"
-```
-
-### 4.2. Registro en Vixl IDE (`providers.json`)
-Tanto en `C:\Users\lenin\.vix\providers.json` como en `C:\Users\lenin\.vixl\providers.json`, el proveedor LiteLLM expone la lista completa:
-
-```json
-{
-  "providers": {
-    "litellm": {
-      "name": "LiteLLM Proxy",
-      "base_url": "http://localhost:4000/v1",
-      "wire_api": "chat",
-      "models": [
-        "qwen3-agent-no-think",
-        "kimi-k3-pro-nvidia",
-        "nemotron-super-vl-nvidia",
-        "nemotron-lightning-nvidia"
-      ]
-    }
-  }
-}
-```
+### 3.2. Vinculación (Clickboarding) y Verificación
+1. El asistente abrirá automáticamente el navegador en `https://my.mystnodes.com/clickboarding` mostrando tu correo (`merolhack@gmail.com`) y la dirección de identidad generada (`0x...`).
+2. Haz clic en **Confirm** para vincular el nodo mediante el protocolo `mystnode://clickboarding/` sin necesidad de ingresar manualmente la API Key.
+3. **Verificación:** Al pulsar **Open MystNodes** en la pantalla final (*3 of 3 - MystNode setup complete*), la aplicación de escritorio debe mostrar el indicador verde **Online** y el inicio automático queda gestionado en *Windows Settings > Apps > Startup*.
 
 ---
 
-## 5. Desacoplamiento de Inferencia y Ejecución de Herramientas (MCP)
+## 4. Instalación en AlmaLinux 9 Headless (Docker)
 
-Uno de los mayores beneficios de esta topología es la separación entre el procesamiento del lenguaje y la ejecución en el sistema de archivos:
-1. El usuario envía una consulta solicitando leer o editar un archivo local mientras está seleccionado `kimi-k3-pro-nvidia`.
-2. El prompt viaja a la nube de NVIDIA donde el modelo de 1M de contexto determina que requiere ejecutar `call_mcp_tool`.
-3. Vixl recibe la instrucción en su entorno anfitrión (Windows 11 / WSL2), solicita permiso interactivo (*"Always Allow"*) y corre la herramienta en local (`filesystem`, `memory`, `local-vision`).
-4. El resultado se reinyecta al modelo en la nube para generar el análisis final.
+Aplicable a [Nodo Físico: Servidor HP ProLiant ML150 G6](/wiki/entities/hp-server-node.md) y compatible con [Topología de Red Autónoma: Repetidor AC1200 y Multi-ISP](/wiki/systems/dual-wan-and-repeater-network-topology.md).
 
-Esto permite que un modelo de frontera de 120B o 1M de contexto opere directamente sobre el disco local sin consumir un solo megabyte de VRAM en la GPU de la laptop.
+### 4.1. Preparación del Motor Docker y Persistencia
+Conéctate por SSH al servidor (`192.168.137.50`) con una cuenta con privilegios `sudo` y ejecuta:
 
----
+```bash
+# 1. Instalar Docker Engine si aún no está presente en AlmaLinux 9
+sudo dnf config-manager --add-repo [https://download.docker.com/linux/centos/docker-ce.repo](https://download.docker.com/linux/centos/docker-ce.repo)
+sudo dnf install -y docker-ce docker-ce-cli containerd.io
+sudo systemctl enable --now docker
 
-## 7. Integración Nativa en Antigravity IDE: Servidor MCP `nvidia-nim`
+# 2. Crear directorio persistente para identidad criptográfica (keystore)
+mkdir -p ~/.mysterium
 
-Para replicar y superar las capacidades del servidor MCP `ollama-local`, se implementó el servidor nativo FastMCP `C:\Users\lenin\Documents\AIDevelopment\ollama\nvidia_mcp_server.py`, registrado en `C:\Users\lenin\.gemini\config\mcp_config.json`:
-
-### 7.1. Herramientas Expuestas para Agentes en Antigravity
-1. **`consultar_modelo_nvidia(prompt: str, modelo: str = "lightning")`:**
-   - Permite delegar tareas de código y refactorización a `nvidia/nemotron-3.5-lightning-30b` (~2s de respuesta) o razonamiento de arquitectura masiva a `moonshotai/kimi-k3.1-pro` (1M tokens de ventana de contexto).
-2. **`analizar_imagen_nvidia(image_path: str, question: str)`:**
-   - Ingesta imágenes locales codificadas en Base64 directamente hacia el modelo multimodal `nvidia/nemotron-3.5-super-vl-120b-a12b`.
-   - Ofrece una precisión visual sin alucinaciones (reconociendo geometrías, paletas de colores y marcas exactas) con 0% de consumo de memoria VRAM en la GPU local.
-
----
-
-## 8. Política de Seguridad y Cero Secretos
-
-Siguiendo el estándar de DevSecOps del proyecto:
-* La clave real `NVIDIA_API_KEY=nvapi-...` reside exclusivamente en `.env` (ignorado por `.gitignore`) y en la configuración local de Antigravity IDE.
-* En el repositorio Git únicamente se rastrea `.env.example` con la plantilla pública `NVIDIA_API_KEY=nvapi-tu_clave_personal_de_nvidia_nim`.
-* Toda rotación o adición de proveedores en la nube debe cumplir con la validación de GitGuardian antes de ser enviada al control de versiones.
-
-
-================================================================================
-# FILE: wiki/systems/local-autonomous-agent-stack-vixl-litellm.md
-================================================================================
-
----
-type: system
-title: "Stack de Agente Autónomo Local: Vixl, LiteLLM, Ollama y Servidores MCP"
-description: "Documentación técnica del stack agéntico local sin suscripciones: interfaz Vixl, proxy LiteLLM para bypass de thinking en Qwen3, servidor Ollama y herramientas MCP"
-tags: [vixl, litellm, ollama, qwen3-8b, mcp, autonomous-agent, local-ai, tool-calling]
-created: 2026-11-27
-updated: 2026-11-27
----
-
-# Stack de Agente Autónomo Local: Vixl, LiteLLM, Ollama y Servidores MCP
-
-## 1. Resumen Ejecutivo y Propósito
-El objetivo del stack es transformar un modelo de lenguaje local (`qwen3:8b-8k` / `qwen3:8b-agent`) ejecutado en la GPU de la laptop en un **agente autónomo funcional** capaz de interactuar con el sistema de archivos, buscar en la web mediante DuckDuckGo y procesar imágenes mediante visión local, replicando las capacidades de entornos comerciales (*Antigravity*, *Claude Code*, *Cursor*) con **cero costo de suscripción y 100% de privacidad**.
-
-### Arquitectura de Integración:
-* **Vixl (Host MCP e Interfaz):** Actúa como IDE y orquestador de herramientas (`vixl.exe` con configuración en `~/.vix/` y `~/.vixl/`).
-* **LiteLLM (Proxy Traductor):** Proxy local en Python (`litellm-env` en puerto 4000) que resuelve incompatibilidades de protocolo entre Vixl y Ollama, eliminando tokens de razonamiento (*thinking*) que bloquean el *tool use*.
-* **Ollama (Motor de Inferencia GPU):** Servidor local (`http://127.0.0.1:11434/v1`) ejecutando variantes optimizadas de `qwen3` aceleradas por la NVIDIA RTX 4060.
-* **Servidores MCP:** Herramientas estandarizadas bajo el Model Context Protocol para lectura de archivos, memoria persistente, búsqueda web y visión local.
-
-```text
-[ Usuario ]
-    │
-    ▼
-[ Vixl (Host MCP) ] ─── (Peticiones OpenAI-compatible en puerto 4000) ──► [ LiteLLM (Proxy) ]
-    │                                                                           │
-    ├─► [ MCP: filesystem ]                                                     │ (Inyección de reasoning_effort: "none")
-    ├─► [ MCP: web-search ]                                                     ▼
-    ├─► [ MCP: memory ]                                                 [ Ollama (API /v1 en puerto 11434) ]
-    └─► [ MCP: local-vision ] ◄── (Visión con qwen3-vl:8b-instruct) ──── [ qwen3:8b-agent (16K context) ]
-```
-
----
-
-## 2. Fase 1: Configuración Base de Vixl y Ollama
-
-### 2.1. El Problema del Protocolo de Respuestas y `providers.json`
-Vixl se comunica con los motores mediante una API compatible con OpenAI. No obstante, por defecto, Vixl intentaba invocar la **API de "Responses"**, no implementada en Ollama, produciendo el error crítico:
-`unknown input item type: "item_reference"` al intentar encadenar llamadas a herramientas.
-
-**Solución Implementada:**
-Se creó el archivo `providers.json` forzando el dialecto clásico de *Chat Completions*:
-* **Ruta de Configuración:** `C:\Users\lenin\.vix\providers.json`
-* **Definición Clave:** `"wire_api": "chat"` con base URL `http://127.0.0.1:11434/v1`.
-
-### 2.2. Ampliación de la Ventana de Contexto (`num_ctx`)
-El modelo base `qwen3:8b-8k` venía limitado a 8,192 tokens. Este espacio resultaba insuficiente para alojar simultáneamente el prompt de sistema del agente, los esquemas JSON de las herramientas MCP y el historial de conversación.
-
-**Solución Implementada:**
-Se creó la variante especializada `qwen3:8b-agent` mediante un `Modelfile` en Ollama:
-```dockerfile
-FROM qwen3:8b-8k
-PARAMETER num_ctx 16384
-SYSTEM /no_think
-```
-*Comando de generación:* `ollama create qwen3:8b-agent -f Modelfile`
-
----
-
-## 3. Fase 2: Integración de Herramientas MCP en Vixl
-
-En el archivo `C:\Users\lenin\.vixl\mcp.json` se habilitaron cuatro servidores bajo el protocolo abierto Model Context Protocol:
-
-1. **`filesystem` (Acceso a Archivos Locales):**
-   * *Comando:* `npx -y @modelcontextprotocol/server-filesystem C:\Users\lenin\Documents`
-   * *Función:* Lectura, edición y exploración del directorio de trabajo.
-2. **`memory` (Memoria Persistente a Largo Plazo):**
-   * *Comando:* `npx -y @modelcontextprotocol/server-memory`
-   * *Función:* Grafo de conocimiento de entidades y relaciones para recordar contexto entre sesiones.
-3. **`web-search` (Búsqueda Web Gratuita):**
-   * *Comando:* `npx -y @zhafron/mcp-web-search`
-   * *Función:* Búsquedas en internet en vivo mediante DuckDuckGo sin requerir API keys ni suscripciones.
-4. **`local-vision` (Inspección Visual con VLM Local):**
-   * *Comando:* `uvx --with fastmcp==2.12.2 mcp-local-vision`
-   * *Variables de Entorno:* `VISION_MODEL=qwen3-vl:8b-instruct` y `VISION_OLLAMA_HOST=http://127.0.0.1:11434`
-   * *Función:* Permite al agente analizar capturas de pantalla e imágenes locales enviándolas al modelo multimodal local.
-
----
-
-## 4. Fase 3: Despliegue de LiteLLM Proxy para Control de "Thinking"
-
-### 4.1. El Bucle Infinito del Modo de Pensamiento (Thinking Loop)
-A pesar de la configuración inicial, `qwen3:8b-agent` se atascaba emitiendo cadenas de razonamiento en el campo `reasoning` interno sin ejecutar las llamadas a herramientas ni entregar respuestas finales. Esto ocurría porque Vixl no enviaba el parámetro requerido por Ollama para silenciar el modo de pensamiento en su endpoint `/v1`.
-
-### 4.2. Aislamiento en Entorno Virtual Dedicado
-Para prevenir conflictos de dependencias entre librerías (como el conflicto entre `gtts` y `huggingface-hub` por la versión de `click`), se creó un entorno virtual aislado en Windows:
-* **Ubicación:** `C:\Users\lenin\Documents\AIDevelopment\ollama\qwen3-8b-8k\litellm-env`
-* **Instalación:** `pip install "litellm[proxy]"`
-
-### 4.3. Configuración del Proxy (`config.yaml`)
-LiteLLM intercepta las peticiones de Vixl e inyecta la orden estricta de desactivar el razonamiento antes de despachar a Ollama:
-
-```yaml
-model_list:
-  - model_name: qwen3-agent-no-think
-    litellm_params:
-      model: openai/qwen3:8b-agent
-      api_base: http://127.0.0.1:11434/v1
-      api_key: "ollama"
-      reasoning_effort: "none" # Desactiva el modo thinking en Ollama
-
-litellm_settings:
-  drop_params: true # Descarta parámetros de OpenAI no soportados por Ollama
-
-general_settings:
-  master_key: "sk-litellm-local-key-12345" # Clave de autorización local
-```
-
-### 4.4. Configuración en Vixl (`settings.json`)
-* **Proveedor Custom:** `providers.custom.litellm`
-* **Base URL:** `http://localhost:4000/v1`
-* **API Key:** `sk-litellm-local-key-12345`
-* **Model ID:** `qwen3-agent-no-think` (mapeado a roles de agente, orquestador y planificación).
-
----
-
-## 5. Fase 4: Diagnóstico Empírico del Fallo de Visión y Resolución de Bloqueos
-
-Las pruebas de depuración en vivo e inspección forense de la base de datos de Vixl (`vixl.sqlite`), LiteLLM y Ollama revelaron las causas exactas por las que la herramienta `analyze_local_image` provocaba que Vixl se quedara esperando o finalizara en blanco:
-
-### 5.1. Causa Raíz 1: El Servidor MCP `local-vision` Nunca Arrancó (`uvx` Inexistente)
-* En `C:\Users\lenin\.vixl\mcp.json`, el servidor `local-vision` estaba configurado con `command: "uvx"`.
-* En el sistema operativo Windows 11 del host, el ejecutable `uvx.exe` **no está instalado ni existe en el PATH**.
-* Por lo tanto, el proceso del servidor MCP falló de inmediato con error `ENOENT` y la herramienta `analyze_local_image` **nunca llegó a registrarse** en el catálogo de herramientas de Vixl.
-
-### 5.2. Causa Raíz 2: Descarte Silencioso de Herramientas No Registradas en Vixl
-* Al enviar el prompt solicitando explícitamente usar `analyze_local_image`, el modelo `qwen3:8b-agent` obedeció a través de LiteLLM y generó una llamada estructurada válida:
-  `analyze_local_image({"image_path": "...", "question": "..."})` con `finish_reason: "tool_calls"`.
-* Sin embargo, cuando la interfaz Vixl recibió este `tool_calls`, buscó en su registro interno y **no encontró ninguna función asociada** a `analyze_local_image`.
-* Al carecer de un manejador válido, el motor de ejecución agéntica de Vixl abortó el ciclo de forma silenciosa (registrado en la tabla `chat_messages` con `parts_json: []` y `finish: "stop"`), dejando la interfaz visual colgada o vacía sin emitir advertencia al usuario.
-
-### 5.3. Causa Raíz 3: Inviabilidad de Doble Modelo 8B en 8 GB de VRAM (Swapping y Timeouts)
-* Se ejecutó una prueba de inferencia directa enviando la imagen en Base64 al endpoint `/api/generate` de Ollama con el modelo `qwen3-vl:8b-instruct`.
-* **Resultado funcional:** El modelo respondió exitosamente con una descripción detallada y precisa de la geometría 3D y gradientes azules del logo.
-* **Métricas de Rendimiento:**
-  - Tiempo de inferencia: **54.90 segundos**.
-  - Consumo de memoria VRAM: **6,535 MiB** de los 8,188 MiB disponibles en la NVIDIA GeForce RTX 4060.
-* **El Cuello de Botella de Arquitectura:**
-  - `qwen3:8b-agent` ocupa ~5,600 MiB de VRAM.
-  - `qwen3-vl:8b-instruct` ocupa 6,535 MiB de VRAM.
-  - Cargar ambos modelos simultáneamente requeriría >12 GB de VRAM, superando la capacidad física de 8 GB.
-  - Como consecuencia, Ollama debe desalojar el agente a RAM de sistema, cargar el modelo de visión a GPU (15s), generar la respuesta (55s) y luego recargar el agente a GPU (15s). Este ciclo de swapping de ~85 segundos excede los límites de timeout estándar de Vixl y los clientes MCP (fijados habitualmente entre 30 y 60 segundos).
-
----
-
-## 6. Resolución de Integración: FastMCP Nativo y Mecanismo `call_mcp_tool` en Vixl
-
-Para sortear las limitaciones de `uvx` y registrar con éxito las herramientas en Vixl, se implementaron dos ajustes técnicos cruciales:
-
-### 6.1. Creación del Servidor FastMCP Nativo en Python
-Se implementó un script autocontenido en Python puro: `C:\Users\lenin\Documents\AIDevelopment\ollama\mcp-local-vision\server.py`:
-* **Runtime:** Entorno virtual dedicado con `fastmcp==2.12.2` y `httpx`.
-* **Configuración en Vixl (`Settings → MCP → local-vision`):**
-  - **Transport:** `stdio`
-  - **Command:** `C:\Users\lenin\Documents\AIDevelopment\ollama\qwen3-8b-8k\litellm-env\Scripts\python.exe`
-  - **Args:** `C:\Users\lenin\Documents\AIDevelopment\ollama\mcp-local-vision\server.py`
-  - **Variables de Entorno:** `VISION_MODEL=qwen3-vl:8b-instruct` y `VISION_OLLAMA_HOST=http://127.0.0.1:11434`.
-
-### 6.2. Invocación Canónica en Vixl mediante `call_mcp_tool`
-A diferencia de otros clientes MCP que aplanan las herramientas como funciones de primer nivel, **Vixl encapsula todos los servidores MCP externos bajo una única meta-herramienta nativa**: `call_mcp_tool`.
-* **Firma de Invocación:**
-  ```json
-  {
-    "serverId": "local-vision",
-    "toolName": "analyze_local_image",
-    "args": {
-      "file_path": "C:\\Users\\lenin\\Documents\\Images\\Logos\\Microsoft_Azure.svg.png",
-      "question": "Describe detalladamente el logo, incluyendo su forma, colores y cualquier texto visible."
-    }
-  }
-  ```
-* **Aprobación de Permisos en UI:** Toda herramienta MCP requiere autorización explícita del usuario en la interfaz visual de Vixl (`Allow once` o `Always Allow`).
-
----
-
-## 7. Validación End-to-End y Diagnóstico de Alucinaciones Semánticas
-
-Al ejecutar la invocación con `call_mcp_tool` y autorizar el permiso permanente ("Always Allow"), el flujo operó de principio a fin sin bloqueos ni errores de protocolo:
-1. Vixl solicitó confirmación y ejecutó `call_mcp_tool`.
-2. El servidor FastMCP en Python leyó el archivo local, codificó en Base64 e invocó Ollama (`qwen3-vl:8b-instruct`).
-3. El modelo de visión respondió en ~50 segundos.
-4. Vixl recibió la respuesta completa y la renderizó en la interfaz de chat.
-
-### El Hallazgo Crítico: Alucinación Semántica de 8B
-Aunque la detección visual de bajo nivel fue impecable (reconoció la letra "A", la forma 3D y los tonos azul marino y cian), el modelo concluyó erróneamente que era el logo de **Adobe**, asociando la "A" estilizada con software creativo en lugar de correlacionar el nombre del archivo (`Microsoft_Azure.svg.png`) y la paleta cromática de Azure. Solo rectificó tras ser confrontado por el usuario en el chat.
-
-Para un análisis detallado sobre el impacto de esta alucinación en entornos autónomos no supervisados, consultar el artículo complementario:
-👉 [Límites de Modelos VLM Locales (8B) y Riesgos en Harnesses Autónomos](../concepts/local-vlm-hallucinations-and-autonomous-harness-limits.md).
-
----
-
-## 8. Soluciones y Arquitectura Recomendada para Visión Local
-
-1. **Reemplazo de uvx por Python Nativo:** Crear un script FastMCP autocontenido ejecutado directamente por el entorno virtual de Python (`python.exe vision_server.py`) en lugar de depender de `uvx`.
-2. **Uso de un VLM Ultraligero (2B en lugar de 8B):**
-   - En lugar de `qwen3-vl:8b` (6.5 GB), utilizar modelos de visión compactos como **`moondream2`** (~1.8 GB VRAM) o **`minicpm-v`** (~2.5 GB VRAM).
-   - Un modelo de 2 GB permite que coexista en memoria o se cargue en menos de 3 segundos, reduciendo el tiempo total de inferencia a menos de 8 segundos y evitando cualquier riesgo de timeout.
-3. **Alternativa Multimodal Nativa:** Utilizar un único modelo unificado que sea multimodal y soporte tanto texto/herramientas como visión en un solo peso (ejemplo: `llama3.2-vision:11b` cuando haya más VRAM o quantizaciones reducidas).
-
----
-
-## 9. Buenas Prácticas y Lecciones Aprendidas
-
-1. **Ruta Real de Configuración de Vixl:** Vixl lee de forma primaria `C:\Users\lenin\.vix\` (sin 'l' final) para `providers.json`, mientras que las sesiones, LSPs y extensiones residen en `~/.vixl/`.
-2. **Mínimo de Contexto para Agentes:** Los modelos de 8K tokens no son viables para agentes con múltiples herramientas MCP. Se requiere un mínimo de **16,384 tokens** (`num_ctx 16384`) para dar espacio a los esquemas JSON de las funciones.
-3. **Gobierno del Razonamiento en Qwen3:** Los modelos de la familia Qwen3 requieren el parámetro `reasoning_effort: "none"` en peticiones de API o el comando de sistema `/no_think` en su Modelfile para operar como agentes de herramientas directas.
-4. **Utilidad de los Proxies de Protocolo:** LiteLLM permite corregir diferencias de especificación entre interfaces agénticas y motores locales sin alterar el código fuente de ninguna de las herramientas.
-5. **Verificación de Binarios en Windows:** Todo comando en `mcp.json` debe comprobarse previamente en la consola del sistema (`where.exe <comando>`) para garantizar que el runtime del host pueda invocarlo sin errores `ENOENT`.
-
-
-================================================================================
-# FILE: wiki/systems/nextjs-dashboard.md
-================================================================================
-
----
-type: system
-title: "Frontend Next.js en GitHub Pages"
-description: "Panel de control estático con autenticación en cliente para monitoreo de telemetría y estado de servidores"
-tags: [nextjs, react, tailwindcss, typescript, github-pages, ssg]
-created: 2026-11-22
-updated: 2026-11-22
----
-
-# Frontend Next.js en GitHub Pages (`dashboard`)
-
-## 1. Arquitectura de Exportación Estática
-
-La aplicación está construida sobre **Next.js 14+** con App Router y configurada con `output: 'export'`. Esto permite que el sitio se compile a un conjunto de ficheros HTML, JS y CSS listos para ser servidos por la infraestructura CDN de GitHub Pages sin costo.
-
-## 2. Componentes Clave
-
-1. **`AuthGuard.tsx`**: Componente de orden superior que intercepta la navegación. Comprueba la validez del token JWT almacenado en `sessionStorage`; si expira o no existe, redirige de inmediato a `/login`.
-2. **`ServerMetrics.tsx`**: Representación gráfica y métricas en tiempo real de porcentaje de CPU por hilo, memoria RAM ocupada, swap, temperatura y latencia de red.
-3. **`AiStatus.tsx`**: Monitor del motor de inferencia local. Indica el modelo activo, velocidad de procesamiento en tokens por segundo (tok/s) y latencia al primer token (TTFT).
-4. **`MiningStatus.tsx`**: Panel de telemetría de XMRig con hashrate instantáneo (H/s), hilos asignados, shares validados y estado del semáforo de gobernanza de recursos.
-5. **`lib/crypto.ts`**: Utilidad criptográfica cliente que calcula el resumen SHA-256 o PBKDF2 de la contraseña antes de su transmisión a la API.
-
-## 3. Parámetros de Configuración (`next.config.mjs`)
-- `basePath`: `'/xeon-nexus-sentinel'`
-- `trailingSlash`: `true`
-- `images`: `{ unoptimized: true }`
+# 3. Descargar la imagen oficial más reciente (v1.36.0+ recomendada por seguridad)
+sudo docker pull mysteriumnetwork/myst:latest
 
 
 ================================================================================
@@ -2687,141 +3929,153 @@ La aplicación está construida sobre **Next.js 14+** con App Router y configura
 # FILE: log.md (HISTORIAL Y BITÁCORA RECIENTE)
 ================================================================================
 
-# Bitácora de Decisiones de Arquitectura y Sesiones (log.md)
 
-Registro cronológico acumulativo (append-only) de decisiones de diseño, tareas ejecutadas y cambios estructurales en el ecosistema **Xeon-Nexus-Sentinel**.
+53. **Diagnóstico del refresco de sesión al iniciar Windows:**
+   - **Tarea real:** `\DQRO_NotebookLM_Heartbeat` ejecuta directamente `node.exe` con `dqro.mx/scripts/notebooklm-heartbeat.mjs`, mediante disparador `AtLogOn` y repetición cada seis horas. No es una tarea de PowerShell ni ejecuta el sincronizador Wiki de este repositorio. La tarea tiene `StartWhenAvailable`, límite de cinco minutos y permite batería.
+   - **Ejecución 2026-11-30:** `LastRunTime` fue 07:44:21 local; `LastTaskResult=0x00000002`. `heartbeat.log` en UTF-8 indica que Edge headless llegó a `accounts.google.com`, y el código del script sale con 2 precisamente al detectar esa redirección. La tarea terminó con error de reautenticación; cerrar la ventana no fue la causa.
+   - **Observabilidad:** El log persistente ya registró cada etapa; PowerShell lo mostró con caracteres dañados hasta leerlo con `-Encoding UTF8`. La ventana cerrada no elimina esa evidencia. Las entradas anteriores con `/trynow` no validaban la sesión: el script solo descarta el host de login de Google.
+   - **Estado y límite:** En una comprobación posterior, `state.json` no existía en la ruta esperada; se inspeccionó solo metadato/ruta, nunca contenido. No se puede atribuir cuándo o por qué desapareció. `server.log` mostró 5,855 errores `EPIPE` en aproximadamente 1,2 s de un proceso MCP ya terminado; relación con el timeout de `setup_auth` no demostrada.
 
----
+54. **Instrumentación de autenticación y diagnóstico MCP en el sincronizador Wiki:**
+   - **Opciones añadidas:** `--debug` escribe eventos JSONL persistentes con etapas, latencias, estado de salud, errores y `stderr` MCP sanitizado. `--setup-auth` llama al tool `setup_auth` sin subir ni eliminar fuentes; recompila la copia local del bundle como parte del flujo normal del script. Las lecturas MCP mantienen timeout de 10 s y `setup_auth`, `add_source` y `delete_source` tienen límite de 120 s para los flujos interactivos/de mutación y prevenir que una carga lenta parezca fallida mientras sigue procesándose.
+   - **Protección del log:** No registra argumentos MCP, preguntas ni contenido de fuentes; elimina parámetros de URL y redacta bearer tokens, cookies, JWT y patrones comunes de claves. El `stderr` se procesa por líneas y descarta líneas mayores de 8 KiB completas para evitar registros parciales. Ruta Windows: `%LOCALAPPDATA%\notebooklm-mcp\Data\logs\sync-wiki-to-notebook-debug.log`.
+   - **Resultado Windows 2026-11-30:** La primera inicialización MCP alcanzó el timeout de 10 s; una repetición inicializó en aproximadamente 1.6 s. `get_health` respondió en unos 30 ms con `authenticated: false`; la ejecución se detuvo antes de consultar fuentes, sin altas ni bajas. El MCP hijo se cerró con su árbol de procesos y una comprobación posterior no encontró un hijo nuevo.
+   - **Siguiente paso:** Ejecutar `--setup-auth --debug` bajo el usuario Windows correcto y terminar el acceso en el navegador; después ejecutar `--verify-only --debug`. La sesión aún no está autenticada de forma verificada. No sincronizar fuentes hasta obtener `authenticated: true`.
+55. **Reautenticación de NotebookLM y verificación previa a la sincronización:**
+   - **Resultado Windows 2026-11-30:** Tras completar el login interactivo, `--verify-only --debug` confirmó `authenticated: true`; `get_health` respondió en unos 30 ms y `list_sources` en 4.85 s.
+   - **Estado de fuentes:** El cuaderno tenía 158 fuentes totales y tres capturas Wiki coincidentes (`master-wiki-bundle.md` y dos `XEON-NEXUS-SENTINEL-LLM-WIKI-MASTER.md`). La verificación fue de solo lectura y no modificó fuentes.
+   - **Preparación:** Se amplió a 120 s el timeout de `add_source` y `delete_source` para evitar repetir el falso fallo previo por límite de 10 s. La sincronización reemplazará las capturas Wiki antiguas solo después de confirmar el alta de la nueva.
+   - **Sincronización confirmada:** `add_source` respondió éxito en 43.7 s; se eliminaron las tres capturas previas con respuestas exitosas. La verificación posterior confirmó `authenticated: true`, 156 fuentes totales y una sola fuente Wiki coincidente (`XEON-NEXUS-SENTINEL-LLM-WIKI-MASTER.md`). El bundle cargado tenía 239,322 caracteres y SHA-256 con prefijo `fe93236e9add`; la ejecución terminó con código 0.
+56. **Consulta de acceso remoto seguro para viaje:**
+   - **Consulta a Gemini Notebook:** Se preguntó cómo administrar desde fuera de casa la laptop Windows 11 y el HP ProLiant con AlmaLinux 9. El primer intento agotó el timeout de 10 s sin modificar fuentes; `ask_question` recibió un límite explícito de 120 s y el reintento respondió en aproximadamente 72.7 s. La actualización documental de timeout se sincronizó con `--if-changed`; la verificación posterior confirmó 156 fuentes y una fuente Wiki coincidente.
+   - **Recomendación resumida:** VPN overlay privada en el servidor y dispositivos de viaje, sin publicar puertos administrativos. Un gateway VPN siempre encendido debe enrutar de forma mínima a iLO; si la ruta depende de AlmaLinux, no habrá acceso a iLO cuando el sistema del servidor esté apagado. La laptop remota también debe estar encendida y fuera de suspensión.
+   - **Preflight:** Cambiar la batería CMOS agotada, confirmar arranque local sin PXE de la laptop, comprobar IP/capacidades/licencia de iLO y ensayar SSH/Cockpit/RDP/ruta iLO desde datos móviles y ante fallos de WAN.
+   - **Límites y seguridad:** CGNAT no está confirmado: la respuesta del Notebook contradice la mención de IP pública para EniNetworks en la Wiki. No se repiten ni agregan credenciales. La fuente Wiki existente contiene valores de autenticación en texto claro; no volver a sincronizar un bundle completo hasta sanitizar y rotar esos valores.
+57. **Análisis del dashboard para administración remota y prompts locales:**
+   - **Hallazgo:** `dashboard/` es una aplicación estática de GitHub Pages que consulta telemetría; el Cloud Relay no tiene API/cola de tareas y el daemon AlmaLinux solo envía métricas. No existe aún agente receptor para la laptop ni despacho de prompts.
+   - **Diseño recomendado:** Mantener la UI estática y añadir una API autenticada respaldada por cola persistente, más agentes limitados en Windows y AlmaLinux que soliciten tareas por HTTPS saliente y consulten el stack local. No exponer Ollama/LiteLLM ni puertos administrativos en Internet; usar VPN privada para la administración de red.
+   - **Gobernanza:** Prompts para inferencia no deben convertirse en ejecución arbitraria de shell/MCP. Acciones operativas requieren lista permitida, validación, confirmación humana, expiración, auditoría y credenciales separadas por usuario/dispositivo. Mostrar estado online/desactualizado por nodo; no confundir telemetría de ejemplo con datos vivos.
+   - **Bloqueos previos al control remoto:** Endurecer autenticación, eliminar valores de credenciales por defecto, rotar secretos, restringir CORS y asegurar almacenamiento durable. La laptop debe evitar suspensión y sus servicios locales deben iniciar automáticamente. El UPS debe cubrir también la conectividad doméstica y el servidor debe arrancar correctamente después de un corte.
+   - **Documentación y NotebookLM:** Se amplió `wiki/systems/dual-wan-and-repeater-network-topology.md`. No se sincronizó el bundle: otras fuentes de la Wiki contienen valores de autenticación y primero deben sanitizarse y rotarse.
+58. **Administración remota desde Android y evaluación del Cloud Relay:**
+   - **Contexto:** El dispositivo de viaje será un Android con Telcel 5G; Windows 11 y el HP ProLiant AlmaLinux 9 permanecen en casa. El análisis del código confirma que el dashboard es solo lectura, el Relay solo maneja auth/telemetría y el daemon en el Xeon no recibe trabajos.
+   - **Viabilidad:** Es posible ampliar FastAPI con colas duraderas y agentes de privilegio mínimo en ambos nodos, conectados de salida. Render Free y el buffer en RAM no son adecuados para despacho fiable. Un chequeo en vivo agotó 5 s; otro posterior devolvió HTTP 200 con cero muestras, comportamiento consistente con posible cold start, no prueba concluyente.
+   - **Recomendación de viaje:** VPN overlay para probar desde Android con Wi-Fi apagado (prueba física pendiente); SSH/Cockpit para el Xeon; TeamViewer o RustDesk solo como respaldo gráfico para Windows. El servidor Linux headless no necesita ni debería instalar un escritorio solo para remoto. El acceso a iLO con el servidor apagado exige un gateway separado.
+   - **Fuentes externas:** Consultadas las guías oficiales de Android y relés DERP de Tailscale, acceso desatendido/terminal remoto de TeamViewer, clientes Android/Linux y autoalojamiento de RustDesk, y límites actuales de Render Free.
+   - **Gemini Notebook:** La primera pregunta excedió 120 s; el reintento conciso respondió en aproximadamente 64 s y recomendó VPN overlay, SSH/Mosh/tmux/Cockpit y RustDesk para emergencias gráficas. Coincidió con la evaluación independiente sobre Render Free y la telemetría volátil. No cubrió Telcel ni TeamViewer; las alternativas adicionales de hosting mencionadas se dejan sin validar.
+   - **Seguridad y sincronización:** Se añadieron `--ask-only --ask="..."`, `--add-wiki-file=wiki/...` y `--replace-wiki-file=wiki/...` al sincronizador. Se publicó solo el artículo saneado y luego se reemplazó únicamente esa misma fuente con su versión final; `--verify-only` confirmó `authenticated: true`, 157 fuentes totales y dos fuentes Wiki coincidentes (maestra anterior + artículo). No se modificaron las demás fuentes. `--dry-run` regeneró localmente el bundle actualizado; no se subió el bundle maestro, ya que otras fuentes de la Wiki contienen valores de autenticación en texto claro y requieren saneamiento/rotación. Se verificó que `--verify-only` no modifica el bundle local.
+   - **Documentación:** Se creó `wiki/systems/remote-admin-android-cloud-relay.md` y se añadió al índice. El artículo no implementa ni habilita control remoto.
+59. **Scripts de preparación de acceso remoto para Windows 11 y AlmaLinux 9:**
+   - **Implementación:** Se añadieron `scripts/setup-remote-admin-windows.ps1` y `server/scripts/setup-remote-admin-almalinux.sh`. Ambos operan en modo de auditoría por defecto, no descargan software, producen logs resumidos y requieren parámetros explícitos para aplicar cambios.
+   - **Seguridad:** Windows requiere una IP de teléfono en el rango Tailscale y una cuenta local estándar; la regla de firewall limita TCP/22 a ese origen y deshabilita la regla amplia predeterminada de OpenSSH. AlmaLinux requiere una cuenta no-root, Tailscale/OpenSSH/firewalld activos y confirmación de alcance; retira la regla general de SSH de la zona elegida y añade una regla para la IP del teléfono. No se abren puertos del router ni se cambia `sshd_config`.
+   - **Validación:** Los scripts comprueban servicios, estado de Tailscale, configuración SSH y escucha local, y guardan resúmenes sin contraseñas ni claves privadas. La conexión real por Telcel y la ejecución en el HP físico requieren ejecutar los scripts en esos dispositivos y siguen pendientes.
+   - **Documentación:** Se creó `wiki/systems/remote-admin-setup-scripts.md` con prerequisitos, comandos, lectura de logs, límites y pruebas desde Android; se añadió al índice. La Wiki completa no se sincroniza a Gemini Notebook porque contiene material sensible en otras fuentes; se publicará únicamente este artículo saneado y de forma selectiva.
+   - **Auditoría local leída:** En Windows 11, CHECK-ONLY confirmó el sistema operativo; Tailscale y el servicio OpenSSH Server no están disponibles en esta sesión, y la consulta de la característica opcional requiere elevación. No se aplicaron cambios. La auditoría Linux se ejecutó en WSL Ubuntu 20.04, no en el HP, y reportó que este entorno no tiene Tailscale/firewalld/sshd activo; no debe interpretarse como estado del servidor físico.
+60. **Análisis de despacho de prompts desde el dashboard y revalidación de scripts:**
+   - **Validación:** Se repitió CHECK-ONLY en Windows 11 (PASS=1, WARN=4, FAIL=0) y `bash -n` más CHECK-ONLY en Ubuntu 20.04 WSL (PASS=0, WARN=7, FAIL=0). Windows no tenía Tailscale ni `sshd`; la ejecución Linux fue en WSL y no valida el HP físico. No se aplicaron cambios; ambos logs locales se leyeron.
+   - **Estado del diseño:** El dashboard estático solo autentica y lee telemetría; el Cloud Relay no tiene API de prompts/jobs y guarda muestras en RAM; el daemon AlmaLinux solo publica telemetría. Se recomienda MVP con Tailscale privado y un agente de inferencia separado por nodo, con allowlist de modelos y sin shell/MCP. La cola Cloud Relay se difiere hasta disponer de persistencia duradera e identidad por dispositivo.
+   - **Consultas de modelos:** Ollama listó modelos, pero qwen3:8b-8k agotó 10 s; gemma4:cloud devolvió HTTP 402. No se encontró herramienta de consulta para NVIDIA NIM ni Groq. La pregunta saneada a Gemini Notebook superó 30 s y se detuvo; no se obtuvo respuesta en esta ejecución.
+   - **Documentación:** Se creó `wiki/systems/remote-prompt-dispatch.md` y el contrato actual de APIs en `.github/modernize/assessment/engines/facts/api-service-contracts.md`; se actualizaron el índice y los artículos de acceso remoto. No se sincronizó el artículo con Gemini Notebook debido a la política de timeout y a que la mutación remota del sincronizador admite 120 s.
+61. **Análisis de latencias de Gemini Notebook y decisión de timeout:**
+   - **Evidencia debug 2026-11-30:** `ask_question` completó dos consultas en aproximadamente 72 y 63 segundos; otra solicitud alcanzó el timeout real de 120 segundos. Un intento inicial expiró con el límite general de 10 s, distinto del máximo específico actual de la pregunta. El intento documentado en el punto 60 se detuvo manualmente tras unos 30 segundos y no debe contarse como timeout.
+   - **Decisión:** conservar el timeout específico de `ask_question` en 120 s y los 10 s para lecturas MCP generales. No aumentar el límite global por una sola expiración; una nueva consulta concisa respondió en unos 63 s. Considerar solo un ajuste específico tras expiraciones reales repetidas, con debug y límite explícito.
+   - **Documentación:** Se aclaró la diferencia entre interrupción manual y timeout en `wiki/systems/remote-prompt-dispatch.md` y se registró la evidencia en `wiki/systems/gemini-notebook-authentication.md`.
+62. **Evaluación de NVIDIA NIM y Groq en GitHub Copilot mediante BYOK:**
+   - **Hallazgo:** Vixl configura alias en `providers.json` y los envía a LiteLLM; esa configuración no se importa al catálogo integrado de Copilot. VS Code ofrece BYOK para endpoints personalizados en el harness compatible, sujeto a configuración, soporte de tool calling y políticas de organización.
+   - **Estado local sin secretos:** VS Code 1.148.0; BYOK no está habilitado explícitamente; la lista de proveedores inspeccionada contiene solo Ollama en `localhost`. LiteLLM respondió a su endpoint de salud, mientras que `/v1/models` sin autorización devolvió HTTP 401. No se envió una petición de inferencia.
+   - **Límite de validación:** No se completó una conversación desde el selector de Copilot porque Computer Use no está disponible en esta sesión desatendida y no se configuró el endpoint BYOK ni se introdujo una clave [REDACTADA; rotar] No afirmar que los modelos ya funcionen en Copilot. Las herramientas de consulta MCP de NVIDIA NIM y Groq tampoco estuvieron disponibles en esta sesión.
+   - **Documentación:** Se creó `wiki/systems/github-copilot-byok-nvidia-groq.md` y se añadió al índice. No se sincronizó NotebookLM: el bundle completo contiene material sensible y la mutación remota `add_source` tiene límite de 120 s, incompatible con la política anti-bloqueo de 10 s aplicada en esta sesión. La prueba BYOK interactiva sigue pendiente.
+63. **Enrolamiento de Tailscale en Android y guía de setup para acceso remoto:**
+   - **Evidencia visual 2026-11-30:** Android 15 con Tailscale 1.104.7 aceptó el perfil VPN, completó la autenticación y muestra estado conectado. Exit node está en `None`; Allow LAN access está desactivado; Tailscale DNS está activo y Remote client logging aparece activado. Se omitieron correo, nodekey e IP privada del registro.
+   - **Límites:** Las capturas solo prueban que Android entró a la tailnet; no muestran Windows ni el HP como conectados y no demuestran SSH por Telcel. No se ejecutó ningún cambio de host.
+   - **Setup documentado:** Se añadieron pasos oficiales de instalación para Windows y AlmaLinux 9, enrolamiento Android, comandos con timeouts, CHECK-ONLY/APPLY, riesgo de bloqueo por retirar SSH amplio de firewalld y verificación desde datos móviles.
+   - **Seguridad:** Se indicó desactivar Remote client logging salvo diagnóstico, no usar Exit Node ni Allow LAN access por defecto y mantener fuera del repositorio las direcciones Tailscale.
+   - **Higiene de secretos:** Se retiró de `wiki/entities/hp-server-node.md` una credencial SSH histórica en texto claro y se reemplazó por el requisito de acceso no-root mediante clave pública.
+   - **Gemini Notebook:** No se sincronizó en esta tarea. El bundle maestro contiene fuentes que requieren una revisión de secretos y el servicio de mutación puede exceder el límite de espera de 10 segundos; no se subieron fuentes ni se afirma una actualización.
+   - **Saneamiento adicional:** Se reemplazaron las asignaciones de credenciales de `.env.example` por marcadores, se redactó una credencial histórica en `log.md` y se confirmó que `.env` no está rastreado por Git; el `.env` local no se modificó. Rota cualquier credencial que haya podido quedar expuesta anteriormente.
+64. **Primera auditoría CHECK-ONLY desde PowerShell en Windows 11:**
+   - Se confirmó que PowerShell pudo navegar al repositorio alojado en WSL mediante la ruta UNC y encontrar el script.
+   - El script reportó Windows 11 Pro y sesión elevada como PASS; `PASS=2`, `WARN=4`, `FAIL=0`, código de salida `0`.
+   - Los WARN corresponden a OpenSSH Server no instalado, Tailscale no detectado, servicio `sshd` inexistente y puerto local 22 sin escucha. Son prerequisitos pendientes, no una falla del script.
+   - CHECK-ONLY no cambió servicios ni firewall. Pendiente instalar OpenSSH Server y Tailscale, iniciar sesión en la misma tailnet y después ejecutar APPLY con cuenta estándar; no se probó acceso desde Telcel.
+65. **Diseño MCP HTTP privado sobre Tailscale:**
+   - Las capturas muestran Android y Windows 11 conectados a la tailnet; no muestran el HP/AlmaLinux ni un servicio MCP.
+   - Se documentó que Tailscale aporta conectividad privada, pero no transforma un MCP stdio en HTTP. VS Code Copilot admite MCP remoto HTTP; Tailscale Serve puede publicar un backend HTTP privado con HTTPS, mientras que Funnel sería exposición pública y se descarta.
+   - Se añadió la guía modular `wiki/systems/remote-mcp-over-tailscale.md` con límites de stdio, ejemplo de configuración Copilot nativa, mínimo privilegio y validación de solo lectura. No se conectó ni ejecutó ningún servidor MCP.
+   - La sincronización con Gemini Notebook queda pendiente: el sincronizador limita las mutaciones MCP a 120 segundos, lo que excede el máximo de 10 segundos establecido para operaciones de red. No se envió ninguna mutación.
+66. **Sincronización selectiva y verificación de fuentes de Gemini Notebook:**
+   - Se ajustó `scripts/sync-wiki-to-notebook.mjs`: las mutaciones de fuentes ahora tienen timeout de 10 segundos y `--verify-only` incluye todos los títulos `XEON-NEXUS-SENTINEL-*`, no solo las fuentes maestras y de acceso remoto.
+   - Se documentó el flujo selectivo, la ambigüedad de un timeout y los límites de la consulta local a Ollama en `wiki/systems/gemini-notebook-authentication.md`.
+   - La verificación previa encontró 159 fuentes totales y cuatro fuentes Xeon. La llamada de adición del artículo actualizado expiró a los 10 segundos; la verificación posterior encontró 160 fuentes y cinco fuentes Xeon, incluida `XEON-NEXUS-SENTINEL-gemini-notebook-authentication.md`. Se confirmó la presencia del registro, no se leyó su contenido remoto.
+   - La consulta local `qwen3:8b-8k` expiró a los 10 segundos y no estuvo disponible la herramienta MCP de Ollama. No se obtuvo respuesta del modelo.
+67. **Carga completa del bundle maestro a Gemini Notebook:**
+   - El bundle de 38 documentos (308187 caracteres) se generó desde `AGENTS.md`, `SPEC.md`, `index.md`, `wiki/`, `raw/` y las últimas 150 líneas de `log.md`; no incluye código fuente, `.env` ni la copia local `wiki/master-wiki-bundle.md`.
+   - La revisión previa detectó y redactó credenciales históricas en documentación y en la copia local del bundle. La nueva compilación no mostró firmas conocidas de credenciales, asignaciones activas, correos ni identificadores/IP Tailscale. Se conservaron las IP privadas LAN documentadas; la IP del teléfono no está en la Wiki.
+   - `add_source` expiró con el límite de 10 segundos. `--verify-only` encontró 161 fuentes totales y seis fuentes Xeon, incluyendo dos con el título `XEON-NEXUS-SENTINEL-LLM-WIKI-MASTER.md`. Se registró una fuente adicional, pero no se leyó el contenido remoto ni se eliminó la fuente anterior; no repetir ni borrar a ciegas.
+   - El bundle no incluye los archivos `server/pxe/ks.cfg`, `scripts/diagnose-server.py` ni `scripts/setup-pxe-environment.ps1`; siguen pendientes de revisión y rotación local, y no se incluyeron en `ff66c01`. Revisarlos antes de cualquier cambio que los incorpore.
+68. **Consola web para enviar prompts a Ollama por Tailscale:**
+   - Se completó la integración de `OllamaConsole` en el dashboard estático y el servicio independiente `ollama-agent/`, limitado a inferencia textual hacia Ollama en loopback. El flujo requiere bearer token por nodo, allowlist de modelos, CORS por origen exacto y Tailscale Serve; no acepta comandos, herramientas ni destinos arbitrarios.
+   - Se documentó el uso desde Android y el setup inicial de Windows en `wiki/systems/remote-prompt-dispatch.md`. El token se copia localmente al portapapeles y se mantiene solo en memoria de la página; la guía indica limpiar el portapapeles después de pegarlo.
+   - Validación: `npm run build` del dashboard pasó; las ocho pruebas del agente pasaron, incluyendo rechazo de campos de comando y de URLs Ollama no loopback. Se actualizó el contrato API para reflejar el agente implementado.
+   - La Wiki confirma capturas históricas del 2026-11-30 con Android y Windows en la misma tailnet, pero el estado actual no se comprobó en vivo. El agente, Tailscale Serve y la interacción desde Android siguen sin configurarse ni verificarse en hosts reales. La sincronización selectiva con Gemini Notebook se documentará según el resultado de esta ejecución.
 
-## [2026-11-22] Inicialización del Repositorio y Arquitectura Base
+69. **Revisión integral de Tailscale, administración remota y preparación de envío de prompts locales (2026-11-30 14:57):**
+   - **Verificación en vivo en Windows 11:** Tras la captura de conexión de Tailscale en Windows, se comprobó que el servicio `Tailscale` está `Running`, el CLI existe en `C:\Program Files\Tailscale\tailscale.exe` y la tailnet reporta `windows` (`Online=True`) junto con `android` (`Online=True`), omitiendo IPs privadas, correos y claves de nodo. El nodo HP ProLiant (AlmaLinux 9) todavía no está enrolado.
+   - **Estado de SSH y Agente de Prompts:** El servicio `sshd` en Windows sigue como `NotInstalled`. Ollama local está activo en `127.0.0.1:11434` (`qwen3:8b-agent`, `qwen3:8b-8k`, `qwen3-vl:8b-instruct`), mientras que el entorno `ollama-agent/.venv` y la publicación HTTPS con `tailscale serve` siguen pendientes de inicialización (`ServeConfigured=False`).
+   - **Documentación:** Se actualizaron `wiki/systems/remote-admin-setup-scripts.md` y `wiki/systems/remote-prompt-dispatch.md` con el estado verificado en vivo.
 
-- **Autor / Agente:** Antigravity IDE (Principal Systems Architect)
-- **Objetivo:** Inicialización integral del repositorio `merolhack/xeon-nexus-sentinel` bajo especificación OKF v0.2, Karpathy LLM Wiki, frontend Next.js en GitHub Pages, microservicio FastAPI Cloud Relay y daemon en AlmaLinux 9.
+70. **Ejecución de Pasos A, B y C: puesta en marcha de `ollama-agent`, ajuste `think: false` en Qwen3 y auditoría de Frontend (2026-11-30 15:55):**
+   - **Frontend (`dashboard/`):** Se verificó que `OllamaConsole.tsx`, `ollama.ts` y `page.tsx` están listos e integrados en el código local; se ejecutó `npm run build` en WSL regenerando `dashboard/out/` con éxito y se levantó `npm run dev` en `http://localhost:3000`. Queda pendiente únicamente `git commit` + `git push` a `main` para publicarlo en GitHub Pages (`merolhack.github.io`).
+   - **Paso A (`ollama-agent` en Windows 11):** Se detectó ausencia del lanzador `py` y se utilizó `python -m venv` (Python 3.12.4) en `%LOCALAPPDATA%\Xeon-Nexus-Sentinel\ollama-agent-venv`. Se añadió `think: false` automático para modelos `qwen3*` no-VL en `ollama-agent/app/main.py` para evitar que el razonamiento consuma los 256 tokens de `num_predict` (8/8 tests unitarios en `0.395 s`). Se generó token CSPRNG de 32 bytes protegido por ACL en `%LOCALAPPDATA%\Xeon-Nexus-Sentinel\ollama-agent.token` (copiado al portapapeles sin imprimirlo en consola) y se levantó `uvicorn` en `127.0.0.1:8765`.
+   - **Paso B (`tailscale serve`):** La ejecución de `tailscale.exe serve --bg --https=443 http://127.0.0.1:8765` devolvió `Serve is not enabled on your tailnet` con URL de habilitación en `login.tailscale.com/f/serve` (`node=[REDACTED]`), requiriendo activación única en la consola de administración de Tailscale.
+   - **Paso C (Validación End-to-End):** Se verificaron `GET /api/models` (HTTP 200, `qwen3:8b-8k` y `qwen3:8b-agent`, CORS validado para `https://merolhack.github.io` y `http://localhost:3000`) y `POST /api/chat` con streaming SSE UTF-8 real contra `qwen3:8b-8k`.
 
-### Decisiones Técnicas Clave:
-1. **Memoria Agéntica OKF v0.2:** Se estructura la base de conocimiento en tres capas (`raw/`, `wiki/`, `index.md`, `log.md`, `AGENTS.md`) para proporcionar contexto persistente y evitar pérdida de estado.
-2. **Despliegue Estático con Autenticación Cliente:** Al operar sobre GitHub Pages (`output: 'export'`), la autenticación se delega a Web Crypto API (SHA-256) con validación mediante token JWT generado en el Cloud Relay.
-3. **Aislamiento de Recursos IA vs Criptominería:** Para procesadores Xeon con memoria compartida, se establece la regla de oro de RandomX (2 MB caché L3 por hilo) y un semáforo de gobernanza en segundo plano que pausa la minería durante inferencias locales.
-4. **Conexión de Gemini Notebook:** Se configuró el ID de cuaderno `1bd607be-628c-4228-a1f5-5b4f5dd59093` con sincronización bidireccional mediante `scripts/sync-wiki-to-notebook.mjs` y el servidor MCP `notebooklm-mcp`.
-5. **Codebase Memory Graph:** Registro inicial e indexación en el servidor MCP `codebase-memory` (465 nodos, 669 aristas).
-6. **Confirmación Gemini Notebook:** El usuario confirmó la recepción y visualización de la fuente `XEON-NEXUS-SENTINEL-LLM-WIKI-MASTER.md` en el cuaderno oficial `1bd607be-628c-4228-a1f5-5b4f5dd59093`.
-7. **Resolución CI/CD Next.js:** Compilación y exportación estática validada localmente al 100%, generando `dashboard/package-lock.json` para el pipeline de GitHub Actions hacia GitHub Pages.
-8. **DevSecOps y Cero Secretos (GitGuardian):** Análisis e integración de protección contra fuga de credenciales. Creación de `scripts/scan-secrets.sh`, `.githooks/pre-commit` y documentación en `wiki/concepts/secrets-management-and-gitguardian.md`. Confirmación de sincronización en Gemini Notebook recibida.
-9. **Evaluación PaaS Gratuito y Ajuste UI Login:** Análisis comparativo de Koyeb, Zeabur y Render. Selección de Render como solución 100% gratuita (750 horas mensuales sin tarjeta requerida y suspensión automática a los 15 min). Incorporación de selector de URL del Cloud Relay en `/login/` para resolver bloqueos por Mixed Content y creación de `render.yaml` Blueprint. Confirmación de sincronización en Gemini Notebook recibida.
-10. **Endurecimiento de Credenciales y Remoción de Huellas:** Cambio de usuario maestro a `administrador`. Cálculo del hash SHA-256 (`ea51164dd668d869a14e71ec9a54f1ea60df5f71e7db86fa3a7fdd79c74e9e2a`), eliminación total de credenciales o pistas en el frontend, generación y rotación de `JWT_SECRET_KEY` y `SERVER_INGEST_TOKEN` en Cloud Relay y Daemon.
-11. **Despliegue Exitoso en Render y Gestión .env:** Despliegue en Render verificado en vivo (`https://xeon-nexus-cloud-relay.onrender.com`). Creación de `.env` protegido por `.gitignore` y `.env.example` con plantilla pública. Ajuste de URL por defecto en frontend a HTTPS de Render y ruta raíz `@app.get("/")` en FastAPI. Confirmación de sincronización en Gemini Notebook recibida.
-12. **Auditoría y Resolución de Incidentes GitGuardian:** Detección y saneamiento de incidentes #40868161, #40868162 y #40869194. Remoción de literales de alta entropía en `cloud-relay/app/auth.py`, `server/daemon/config.yaml`, `render.yaml` y `.env.example`. Configuración de `GITGUARDIAN_API_KEY` en `.env` y en GitHub Secrets. Script de resolución vía REST API ejecutado exitosamente. Confirmación de sincronización en Gemini Notebook recibida.
-13. **Mantenimiento de Almacenamiento y Herramienta Rclone:** Limpieza preventiva a nivel de usuario en Windows 11 recuperando 19.91 GB de espacio libre (C: de 8.94 GB a 28.85 GB) y 33 GB en WSL (/dev/sdd de 85 GB a 52 GB usados). Creación de scripts `clean-space.ps1` e instalación exitosa de `rclone v1.76.0` en `C:\Users\lenin\rclone` incorporado al PATH del usuario sin requerir elevación de administrador.
-14. **Verificación de Google Drive (5 TiB) y Script de Respaldo:** Autenticación OAuth de `rclone` completada exitosamente para el remoto `gdrive:`. Verificación de cuota con `rclone about gdrive:` confirmando 5 TiB totales y 4.899 TiB disponibles. Creación de `scripts/gdrive-backup.ps1` con soporte para `Copy`, `Move` (liberación de espacio tras verificación), `Sync`, filtro por antigüedad (`-MinAgeDays`) y simulación preventiva (`-DryRun`). Documentación registrada en `wiki/concepts/storage-optimization-and-gdrive-backup.md`.
-15. **Auditoría de Inactivos y Respaldo Atómico a gdrive:Backup:** Consulta a `ollama-local` y `notebooklm-mcp` para filtrado temporal seguro previo a 2026. Creación del directorio remoto `gdrive:Backup`. Auditoría local detectando 152,161 archivos inactivos (27.17 GB) concentrados en Documents (Photos 8.88 GB, Freelances 10.57 GB, Personal 1.83 GB) y Music (1.03 GB). Ejecución exitosa de `rclone move` con filtro `--min-age 2026-01-01` en `C:\Users\lenin\Music`: 16 archivos (1.029 GiB) transferidos y verificados con SHA-1 en la nube, y eliminados de forma segura del almacenamiento local preservando archivos modificados en 2026.
-16. **Restauración de Música y Filtro Dual de Inactividad (Escritura + Acceso):** Restauración completa de `gdrive:Backup/Music` hacia `C:\Users\lenin\Music` (16 pistas, 1.029 GiB restablecidas localmente). Análisis de telemetría NTFS en Windows 11 (`DisableLastAccess = 2` habilitado): se constató que de 152,146 archivos con escritura anterior a 2026, 40,842 archivos (23.77 GB) fueron efectivamente abiertos o utilizados en 2026 y deben ser protegidos. Se actualizó `scripts/gdrive-backup.ps1` con el switch `-CheckLastAccess`, evaluando `LastWriteTime < corte` AND `LastAccessTime < corte` vía `--files-from-slash`, aislando los 111,304 archivos verdaderamente inactivos (2.37 GB). Depuración de 7 fuentes duplicadas en Gemini Notebook dejando únicamente la versión maestra.
-17. **Post-Mortem y Política Anti-Bloqueo de Timeouts:** Análisis del incidente de bloqueo de 39 minutos originado por una llamada de sondeo `curl` sin timeout enviada a segundo plano esperando notificación pasiva. Se formuló el Mandato 6 en `AGENTS.md` y se documentó `wiki/concepts/execution-timeouts-and-anti-hang-patterns.md`, estableciendo la prohibición terminante de ejecutar comandos de red sin `--max-time 10` o `-TimeoutSec 5`, y prohibiendo delegar verificaciones ligeras a tareas de fondo sin guardia de tiempo.
-18. **Pipeline Headless PXE Netboot para AlmaLinux 9:** Descarga completada con timeouts estrictos del kernel (`vmlinuz`, 14.62 MB) e initrd (`initrd.img`, 218.16 MB) desde el repositorio oficial de AlmaLinux 9 BaseOS. Creación del script autónomo `scripts/headless_pxe_server.py` en Python puro (TFTP UDP 69, HTTP TCP 8000, DHCP/ProxyDHCP UDP 67/4011). Implementación de discriminación inteligente por Opción 175 para prevenir bucles infinitos de iPXE y configuración de Kickstart (`ks.cfg`) 100% desatendido en modo texto con OpenSSH habilitado de fábrica y contraseña de root para acceso inmediato tras la instalación sin requerir periféricos físicos ni medios ópticos/USB. Creación del lanzador `iniciar-servidor-pxe.bat` y documentación en `wiki/systems/headless-pxe-netboot.md`.
-19. **Resolución de Arranque: Detección de Windows Server 2008 R2 y Estrategia Híbrida CD-R iPXE:** Mediante la energización USB del adaptador activo VGA a HDMI conectado a la TV se obtuvo señal de video, revelando que el servidor tiene Windows Server 2008 R2 Enterprise instalado en un arreglo Smart Array P410 y que el BIOS prioriza el disco local sobre PXE. Ante la ausencia de teclado físico en el servidor y la imposibilidad de grabar el ISO de AlmaLinux de 1.55 GB en un CD-R (límite 700 MB), se adoptó la estrategia de arranque híbrido: descarga de `ipxe.iso` (9 MB) en `C:\Users\lenin\pxeboot\ipxe.iso` para su grabación en CD-R mediante la grabadora externa USB Philips (unidad E:). Al arrancar, el BIOS lee el CD primero e iPXE enlaza inmediatamente con el servidor PXE/HTTP en la laptop por el puerto Gigabit inferior para instalar AlmaLinux 9 desatendido vía Kickstart.
-20. **Registro Integral de Pruebas Físicas con el Servidor y Sincronización con Gemini Notebook:** Consolidación de los resultados de campo en la base de conocimiento: diagnóstico de salida de video analógico-digital Matrox G200 con conversor activo VGA a HDMI energizado por USB (5V); verificación de puertos Ethernet Gigabit HP NC107i (puerto 1/Mgmt para enlace directo con laptop 192.168.137.1); pruebas de sondeo y escaneo de red con timeouts anti-bloqueo (`scan-ics-range.ps1`, `detect-ilo.ps1`, `monitor-hp-ip.ps1`); automatización y finalización exitosa de la grabación de `ipxe.iso` (9 MB) en CD-R virgen de 700 MB mediante `scripts/burn-iso.ps1` e `isoburn.exe` con unidad PHILIPS CDRW/DVD SCB5265 (Unidad E:). Actualización de `wiki/entities/hp-server-node.md`, `wiki/systems/headless-pxe-netboot.md`, exclusión de autorreferencia en `scripts/sync-wiki-to-notebook.mjs` y sincronización del compendio maestro `XEON-NEXUS-SENTINEL-LLM-WIKI-MASTER.md` en Gemini Notebook (`1bd607be-628c-4228-a1f5-5b4f5dd59093`).
-21. **Diagnóstico Acústico de Beeps, Identificación de Discos SAS y Estrategia Cero-Teclado:** Pruebas de arranque físico y diagnóstico del comportamiento de la controladora HP Smart Array P410. Al retirar las charolas de discos, la controladora emitió 2 beeps cortos de advertencia (`1785-Slot X Drive Array - Drive(s) Not Detected, Press F1 to continue`) deteniendo el POST. Al reinsertar los dos discos SAS Hot-Plug de 450 GB 15K RPM (HP Spare 517352-001) y reiniciar, el servidor emitió 1 beep corto (POST exitoso) y continuó hacia Windows Server 2008 R2 ("Aplicando la configuración del equipo"), confirmando el 100% de salud física de la placa base, dual Xeon, memoria ECC y arreglo de almacenamiento. Detección de pérdida de sincronismo en el conversor VGA-HDMI durante la transición gráfica a modo texto. Puesta en marcha exitosa del servidor autónomo `headless_pxe_server.py` en la laptop (puertos 67, 4011, 69, 8000). Formulación de la estrategia operativa estricta sin teclado físico: interacción gráfica mediante ratón USB conectado al puerto frontal y Teclado en Pantalla (`osk.exe`) vía menú de Accesibilidad, y plan de borrado de MBR (`diskpart clean`) para forzar al BIOS a realizar fallback desatendido hacia el CD-R de iPXE o PXE Netboot para la instalación automática de AlmaLinux 9.
-22. **Setup Interactivo de BIOS, Aislamiento de Memoria RAM (8 GB), Bloqueo de Windows y Ajuste de Servidor PXE:** Intervención en el firmware del HP ProLiant ML150 G6 mediante teclado USB pulsando `F10` (AMI BIOS v02.61, ROMID 021). Validación de 8192 MB (8 GB) limpios en ranuras primarias blancas `DIMM2A` y `DIMM4B` con módulos Micron/IBM DDR3 ECC Registered, y detección de CPU Intel Xeon E5504 @ 2.00GHz y MAC `44:1E:A1:6E:D2:E4`. Identificación de Windows Server 2008 R2 Enterprise bloqueado bajo el dominio `gppan.senado.gob.mx\administrador`. Modificación del orden de arranque en el BIOS: `1st Boot Device [CD/DVD]`, `2nd Boot Device [Network:MBA v11.0.]` y `3rd Boot Device [Disabled]`, erradicando definitivamente el secuestro de Windows. Verificación de tráfico PXE en tiempo real (solicitudes `DHCP DISCOVER` de la MAC `44:1E:A1:6E:D2:E4` recibidas por la laptop en puerto 67). Diagnóstico de enrutamiento broadcast en Windows 11 (`255.255.255.255` desviado hacia Wi-Fi) y refactorización de `headless_pxe_server.py` con Subnet Directed Broadcast (`192.168.137.255:68`) y remoción de la Opción 60 en puerto 67 para compatibilidad directa con Broadcom MBA v11.0. Detección de estado Halt / Boot Failure del servidor al no contar con medios ópticos/USB listos, apagando el DAC de vídeo Matrox G200e ("Sin señal"). Sincronización modular de la LLM Wiki y consulta especializada a Gemini Notebook para siguientes pasos sin depender de memoria USB.
-23. **Arranque de Kernel Linux, Framebuffer Matrox G200e, Resolución de Error SSL y Despliegue de BaseOS:** Inicio exitoso de AlmaLinux 9 vía iPXE Netboot desatendido sin teclado ni USB. Detección completa del subsistema de almacenamiento SCSI Smart Array P410 como `/dev/sda` (discos SAS 450 GB 15K RPM), unidad óptica `hp DVDROM DH40N` y enlace Gigabit a 1000 Mbps Full Duplex (`tg3` en `enp4s0`). Inicialización del framebuffer nativo `mgag200` en consola 128×48 caracteres recuperando señal de vídeo estable en la TV LG. Detección y resolución del fallo de validación de certificados SSL (`curl: 60 certificate is not yet valid`) provocado por el reloj del BIOS en 2011 (`01/18/2011`), subsanado mediante redirección de repositorios a HTTP plano (`http://repo.almalinux.org/...`) y switches `inst.noverifyssl` y `--noverifyssl`. Transferencia exitosa de más de 1.4 GB de paquetes RPM base mediante ICS e inicio del particionado automatizado Kickstart. Consulta especializada a Gemini Notebook respecto a esquema óptimo de particionado y sistema de archivos (XFS vs ext4) para cargas de servidor, IA local y minería.
-24. **Conclusión de Instalación de AlmaLinux 9, Reinicio de Servidor e Investigación Arquitectónica de Strata:** Finalización de la instalación automatizada Kickstart transfiriendo más de 2.48 GB de paquetes RPM a través del enlace Gigabit y reinicio autónomo del servidor HP ProLiant ML150 G6. Detección de re-intentos de red PXE debido a la configuración de BIOS previa (`Hard Drive Disabled`). Formulación del procedimiento interactivo de BIOS para fijar `1st Boot Device [Hard Drive]` con Smart Array P410. Investigación exhaustiva en Gemini Notebook a partir de nuevas fuentes sobre el motor de inferencia Strata (`Niko1221/Strata`, `Strata-GLM`): análisis de jerarquía de memoria en 3 niveles (VRAM GPU, Arena de RAM anclada y Page Cache en NVMe para tabla n-gram), aceleración MTP y evaluación comparativa frente a Ollama / `llama.cpp`. Identificación de barreras de hardware en el nodo Xeon E5504 (carencia de AVX/AVX2, 8 GB de RAM vs 32–64 GB exigidos por Strata para MoE 125B y discos mecánicos SAS vs NVMe), confirmando a `llama.cpp` SSE4.2 como la solución óptima actual para modelos compactos de 1B a 3B y definiendo la hoja de ruta de ampliación a 48 GB de RAM y GPU PCIe para adopción futura de Strata.
-25. **Gobernanza de Memoria RAM DDR3 ECC (RDIMM vs UDIMM), Aislamiento de Hardware y Diagnóstico de Arranque BIOS/Smart Array:** Análisis exhaustivo de los módulos de memoria del servidor tras la intervención del usuario. Esclarecimiento del inventario real: 2 módulos adquiridos Micron 4 GB `PC3-10600R` (`MT36JBZS51272PY`, Registered ECC RDIMM de grado servidor genuino) frente a 3 módulos preexistentes heredados del chasis (2× Nanya 4GB + 1× Samsung 2GB `PC3-10600E` UDIMM Unbuffered ECC). Demostración técnica de la incompatibilidad absoluta impuesta por el código de referencia de memoria (MRC) de Intel y la BIOS AMI del HP ProLiant ML150 G6, que prohíbe terminantemente la coexistencia de RDIMM y UDIMM en la misma placa base o entre diferentes sockets en configuraciones de doble procesador. Validación de la compra en MercadoLibre como la elección correcta y formulación de la directiva de expansión futura (adquisición exclusiva de módulos RDIMM `PC3-10600R` para alcanzar 24 GB o 48 GB). Diagnóstico del síntoma "Sin señal" y bloqueo aparente de arranque: detección de la pausa obligatoria de la BIOS por cambio de capacidad de RAM (`Memory size changed, Press F1`), desincronización de frecuencia del conversor VGA-HDMI con el chip gráfico Matrox G200e y formulación de los ajustes de firmware críticos (`Quick Boot [Disabled]` para permitir la inicialización de discos SAS 15K RPM y `Select Boot Volume` en la Option ROM F8 de la Smart Array P410). Creación del documento modular `wiki/concepts/server-memory-and-bios-governance.md` y actualización integral de `wiki/entities/hp-server-node.md` e `index.md`.
-26. **Automatización de Arranque iPXE (sanboot 0x80), Telemetría de Capa de Enlace (100M/1G) y Resguardo de Herramientas de Despliegue:** Diagnóstico de la pérdida de configuración de NVRAM en cada reinicio provocado por el agotamiento total de la batería CR2032 (0V), donde la microcaída transitoria de voltaje durante el warm reset del Southbridge ICH10R corrompe la CMOS y fuerza a la placa a cargar los valores por defecto de 2011. Identificación en firmware AMI del prompt efímero de 1 segundo `Press <ESC> to boot....1` sobre la enumeración de dispositivos PCI (`PCIE Slot- 4 RAID.IRQ10`, `PCIE Bridge Ethernet.IRQ5`). Formulación e implementación de la Estrategia 1 de rescate autónomo: reconfiguración de `boot.ipxe` con un menú selectivo y cuenta regresiva de 3 segundos que ejecuta por defecto `sanboot --no-describe --drive 0x80` para ceder el control directo al MBR de la controladora Smart Array P410 sin depender de la memoria de la placa. Descubrimiento y formulación de la telemetría de capa de enlace (L2/PHY): la transición de velocidad de enlace en la laptop de 100 Mbps (modo BIOS/Standby) a 1 Gbps (driver Linux `tg3`) como indicador inequívoco del estado del kernel sin depender del vídeo. Resguardo redundante: creación de `boot.ipxe.installer-backup`, incorporación de toda la suite en `server/pxe/` y commit formal en Git (`39d8342`). Creación de `wiki/concepts/headless-boot-diagnostics-and-telemetry.md`, actualización de `wiki/systems/headless-pxe-netboot.md` e `index.md`.
-27. **Despliegue Vía B (inst.stage2 Oficial), Diagnóstico de Ramdisk Masivo en Legacy BIOS y Purga de Parámetros VGA:** Análisis forense del reinicio del servidor tras la transferencia Gigabit de 243 MB (`vmlinuz` 15 MB e `initrd.img` 228 MB). Identificación de la causa raíz de la excepción de CPU (*Triple Fault*): colapso de la BIOS AMI de 2011 al intentar mapear en modo real un ramdisk que supera 700 MB descomprimidos en memoria, combinado con el uso del parámetro obsoleto `vga=normal` incompatible con el kernel 5.14+ de RHEL 9. Implementación y validación de la **Vía B (100% Red Oficial)**: adopción de la arquitectura estándar de AlmaLinux 9 en dos fases mediante `inst.stage2=http://repo.almalinux.org/almalinux/9/BaseOS/x86_64/os`, purga estricta de parámetros de vídeo de 16 bits fijando `nomodeset inst.text console=tty0 console=ttyS0,115200n8` para mitigar la pérdida de sincronismo del conversor VGA-HDMI, y configuración de `ks.cfg` con `selinux --permissive` y `chronyd` para inmunizar el despliegue frente a la fecha desfasada de 2011. Establecimiento de la directiva operativa ágil de confirmación inmediata de reinicio por parte del usuario.
-28. **Conclusión Exitosa de Instalación Kickstart de AlmaLinux 9, Transferencia de 1.4 GB y Configuración de Arranque SAS Local:** Ejecución completa y autónoma de la instalación desatendida mediante Vía B. A las 13:46:06 Anaconda solicitó y procesó `ks.cfg`, particionó el arreglo RAID de la Smart Array P410 (`/dev/sda`), y descargó e instaló más de 1.4 GB de paquetes RPM base a velocidades de entre 23 y 31 MB/s a través de la conexión compartida ICS de la laptop a 1 Gbps. El script `%post` habilitó el acceso root por SSH (`PermitRootLogin yes`) y el servicio horario `chronyd`. Reconfiguración preventiva de `boot.ipxe` con la directiva predeterminada `local_sas` (`sanboot --no-describe --drive 0x80`), garantizando que tras el reinicio automático del instalador el servidor arranque de forma directa desde el almacenamiento local SAS. Integración de variables y credenciales operativas del servidor (`192.168.137.50`, usuario `root`, clave `nexusadmin2026!`, puertos 22 y 9090) en `.env` y `.env.example`.
+71. **Reanudación tras reinicio de servidor y validación dual de modelos + frontend local (2026-11-30 16:47):**
+   - **Paso A:** Se reinició `ollama-agent` en `127.0.0.1:8765` tras el reinicio de servidor que detuvo las tareas en segundo plano, recargando el token protegido en `%LOCALAPPDATA%\Xeon-Nexus-Sentinel\ollama-agent.token` (copiado al portapapeles).
+   - **Paso B:** Se reintentó `tailscale serve --bg --https=443 http://127.0.0.1:8765` con timeout de 5 s; la tailnet sigue requiriendo activación única de Serve/HTTPS (`Serve is not enabled on your tailnet`).
+   - **Paso C y Frontend:** Se validó streaming SSE completo (`[done=True]`) tanto en `qwen3:8b-8k` como en `qwen3:8b-agent`. Se levantó `next dev` en `http://localhost:3000`, confirmando el chunk de `OllamaConsole` y `/login/` (HTTP 200). Se constató que los archivos de `OllamaConsole` y `ollama-agent/` siguen sin commit/push en Git, por lo que aún no están publicados en GitHub Pages.
 
-29. **Primer Acceso SSH Exitoso y Verificación Integral del Servidor AlmaLinux 9 en SAS Local:** Culminación exitosa del despliegue headless. A las 15:52:33, tras la transición física del enlace de 100 Mbps a 1 Gbps, el daemon de OpenSSH en el servidor físico HP ProLiant ML150 G6 abrió el puerto 22 en la IP 192.168.137.50. Se estableció la primera sesión administrativa remota validando el sistema operativo AlmaLinux release 9.9 (Chartreuse Bobcat) con kernel Linux 5.14.0-741.27.1.el9_9.x86_64. La auditoría en vivo confirmó la inicialización completa del hardware:
-   - **Procesador:** Intel Xeon E5504 @ 2.00 GHz (4 núcleos físicos, 1 socket poblado, 4 MB L3 cache, SSE4.2, NUMA Node 0).
-   - **Memoria RAM:** 7.5 GiB utilizables en DDR3 Registered ECC Micron (PC3-10600R), consumo base en reposo de solo 509 MiB (7.0 GiB libres) y Swap de 7.9 GiB.
-   - **Almacenamiento SAS:** Arreglo RAID Smart Array P410 (sda de 419.2 GB) particionado en XFS con /boot en /dev/sda1 (1 GB), / en /dev/sda3 (70 GB, solo 2.1 GB usados), /home en /dev/sda5 (340.3 GB) y swap en /dev/sda2 (7.9 GB).
-   - **Red e Internet:** Interfaz Gigabit enp4s0 conectada a 192.168.137.50/24, con acceso a Internet verificado exitosamente mediante resolución HTTP/2 hacia repositorios oficiales vía edge CDN en Querétaro.
-   - **Sincronización Horaria (NTP):** Reloj sincronizado con chronyd en zona America/Mexico_City (CST, -0600), superando de forma automática el desfase de fábrica de la BIOS de 2011.
-   - **Diagnóstico Forense de Pantalla BIOS:** La captura Auto-detecting USB Mass Storage Devices .. 00 USB mass storage devices found and configured corresponde al último hito de texto emitido por la BIOS AMI O21 antes de transferir la ejecución a la Option ROM de la controladora Smart Array P410 y proceder con el arranque de AlmaLinux 9 desde SAS.
+72. **Commit, push y despliegue en vivo del frontend `OllamaConsole` en GitHub Pages (2026-11-30 16:56):**
+   - **Validación pre-commit:** Limpieza de `Zone.Identifier`, `npx tsc --noEmit`, `npm run build` en WSL y `scripts/scan-secrets.sh staged` superados con 0 secretos expuestos.
+   - **Commit y Push:** Commit `28136c5` (`feat(dashboard): add OllamaConsole component for private Tailscale prompt dispatch`) con `dashboard/src/app/page.tsx`, `dashboard/src/components/OllamaConsole.tsx` y `dashboard/src/lib/ollama.ts`, enviado a `origin/main`.
+   - **Despliegue GitHub Pages:** Workflow `Deploy Next.js Dashboard to GitHub Pages` (run `46531737881`) ejecutado; se verificó en vivo el nuevo chunk `page-478a3d36d2720357.js` en `https://merolhack.github.io/xeon-nexus-sentinel/` incluyendo `OllamaConsole`.
 
-30. **Hoja de Ruta de Expansión de Hardware, Despliegue de LLMs SSE4.2 y Orquestación DePIN/Cripto:** Análisis técnico integral y formulación de especificaciones para la actualización del servidor HP ProLiant ML150 G6:
-   - **Periféricos y Modo Headless:** Confirmación de que el teclado USB físico es innecesario en producción, recomendando mantener puertos USB libres en el arranque para evitar retrasos de sondeo en la rutina `Auto-detecting USB Mass Storage Devices` de la BIOS AMI O21.
-   - **Expansión de CPU y Disipador:** Identificación de opciones de actualización para el segundo socket LGA 1366: paridad económica mediante un segundo Xeon E5504 (8 núcleos totales) o reemplazo de alto rendimiento con Xeon X5670/X5675 (Westmere-EP 32nm, 12 núcleos / 24 hilos y 24 MB L3 caché total). Disipador pasivo obligatorio para socket 2: HP Spare `513944-001` (Option Kit `487109-B21`) con anclaje cautivo LGA 1366.
-   - **Gobernanza de Memoria RAM:** Confirmación de tipo exclusivo DDR3 ECC Registered (RDIMM, sufijo `R`, `PC3-10600R` / `PC3-8500R`, `2Rx4` o `2Rx8`), regla de triple canal (múltiplos de 3 o 6 ranuras) y prohibición de mezclar con UDIMM (`PC3-10600E`) o LRDIMM.
-   - **Viabilidad de GPU:** Diagnóstico de limitantes físicas y eléctricas (fuente Delta 460W sin cables PCIe auxiliares, límite de 75W del slot PCIe 2.0 x16, deflector azul y BIOS Legacy). Selección de tarjetas recomendadas de 75W: NVIDIA Quadro P2000 (5 GB, single-slot), Quadro P1000 (4 GB), GTX 1650 (4 GB sin conector PCIe) y GT 1030 (30W).
-   - **Despliegue de LLMs en CPU SSE4.2:** Determinación de que la CPU carece de AVX/AVX2, requiriendo compilación de `llama.cpp` con `-DLLAMA_AVX=OFF -DLLAMA_AVX2=OFF -DLLAMA_FMA=OFF -DLLAMA_F16C=OFF`. Identificación de modelos óptimos en GGUF Q4_K_M para los 7.0 GiB libres en RAM (Llama-3.2-1B/3B, Qwen2.5-1.5B/3B con `--mlock`).
-   - **DeNet Storage y Orquestación Cripto:** Asignación de 150–250 GB en `/home` (XFS sobre arreglo SAS RAID) para nodo Datakeeper de DeNet Storage. Rol del servidor como orquestador 24/7 sin minería de CPU (Grass Network, proxy/caché RPC blockchain, bots de trading/arbitraje y central de métricas Prometheus/Grafana).
-   - **Documentación:** Creación de `wiki/concepts/hardware-upgrades-and-crypto-orchestration.md` y actualización de `wiki/entities/hp-server-node.md` e `index.md`.
+73. **Activación de Tailscale Serve HTTPS, respaldo en `.env` y verificación end-to-end por MagicDNS (2026-11-30 17:06):**
+   - **Variables de entorno:** Se registró `OLLAMA_AGENT_TOKEN`, `OLLAMA_ALLOWED_MODELS` y `DASHBOARD_ORIGINS` en `.env` (ignorado por Git, validado con `git status --short .env` vacío) y se añadieron marcadores públicos sin secretos en `.env.example`.
+   - **Tailscale Serve HTTPS (`tailnet only`):** Tras habilitar **HTTPS Certificates** junto a **MagicDNS** en la consola de Tailscale, `tailscale serve --bg --https=443 http://127.0.0.1:8765` quedó configurado y activo en segundo plano.
+   - **Validación HTTPS real:** Se comprobó el proxy privado de Tailscale Serve con `GET /api/models` (HTTP `200`, TLS `0.147 s`, `Access-Control-Allow-Origin: https://merolhack.github.io`) y `POST /api/chat` con streaming SSE completo (`[done=True]`) contra `qwen3:8b-8k`.
 
-31. **Auditoría de Laptop Windows 11 (i9-13900HX, RTX 4060, 32GB DDR5) y Arquitectura Híbrida con Servidor HP:**
-   - **Auditoría de Hardware de Estación Local:** Análisis profundo del nodo de trabajo `laptop-node` (THUNDEROBOT ZERO) bajo Windows 11 Pro:
-     * CPU: 13th Gen Intel Core i9-13900HX (24 núcleos / 32 hilos, 36 MB L3 cache, AVX2, VNNI).
-     * RAM: 32 GB DDR5-5600 MT/s en Dual-Channel (2x 16 GB Samsung `M425R2GA3BB0-CWMOD`).
-     * GPU Dedicada: NVIDIA GeForce RTX 4060 Laptop GPU (8 GB GDDR6 Ada Lovelace, Compute Capability 8.9, Tensor Cores 4ª Gen, ~7.95 GB VRAM libres).
-     * GPU Integrada: Intel UHD Graphics Raptor Lake (1 GB).
-     * Almacenamiento: SSD NVMe M.2 de 1 TB (23.2 GB libres en C:).
-     * Red: Realtek Gigabit Ethernet a 1 Gbps directo hacia el servidor HP (`192.168.137.1` <-> `192.168.137.50`) y Wi-Fi 6 AX201.
-   - **Formulación de Arquitectura Híbrida IA:** División de responsabilidades computacionales aprovechando el enlace de 1 Gbps (<0.3 ms de latencia):
-     * Laptop (RTX 4060): Inferencia interactiva de alta velocidad (50–90 tok/s en modelos 7B/8B como Llama-3.1 y Qwen2.5) y generación de embeddings vectoriales.
-     * Servidor HP (Xeon E5504 + 8GB ECC + SAS RAID): Hospedaje 24/7 de bases de datos vectoriales (RAG persistente), agentes en segundo plano y descarga de capas mediante `llama.cpp` RPC Server (`--rpc 192.168.137.50:50052`) para modelos que superen los 8 GB de la GPU.
-   - **Sinergia Cripto y DePIN:** El servidor asume el rol de worker 24/7 asignando 200–250 GB de su arreglo SAS para DeNet Storage (protegiendo el NVMe de la laptop de 23 GB libres), colocalizando nodos DePIN (Grass) y bots de trading desatendidos, mientras la laptop actúa como centro de control seguro e interfaz de billeteras.
-   - **Documentación:** Creación de `wiki/entities/thunderobot-laptop-node.md`, `wiki/concepts/hybrid-ai-and-crypto-synergy.md` y actualización de `index.md`.
+74. **Diagnóstico de acceso móvil Android (DERP + permiso Local Network Access) y ampliación de timeouts (2026-11-30 21:09):**
+   - **Diagnóstico de logs y estado:** Se verificó `ollama-agent` activo en `127.0.0.1:8765`, Tailscale Serve operativo (`tailnet only`) y Android conectado en red móvil 4G vía relé DERP (`dfw`, `CurAddr=False`). El log registró tráfico proveniente de la tailnet (incluido un `GET / 404` desde una IP del rango Tailscale). En Chrome Android, el diálogo de permiso *"wants to access other devices on your local network"* interrumpió la petición inicial haciendo expirar el límite previo de `5 s`.
+   - **Corrección:** Se amplió `CONNECT_TIMEOUT_MS` a `20000` (20 s) e `IDLE_TIMEOUT_MS` a `30000` (30 s) en `dashboard/src/lib/ollama.ts`, así como `read=30.0` en `OLLAMA_TIMEOUT` de `ollama-agent/app/main.py` (8/8 tests OK en `0.481 s`; `tsc --noEmit` y `npm run build` OK). Se reinició `ollama-agent` y se publicó `dashboard/src/lib/ollama.ts` en el commit `2cc26ae` (`main`).
 
-32. **Topología de Red Autónoma 24/7, Repetidor AC1200, IP Aliasing y Estrategia Multi-ISP (Megacable / EniNetworks):**
-   - **Desacoplamiento de la Estación Móvil:** Análisis de requerimientos para independizar el servidor HP ProLiant ML150 G6 de la laptop, permitiendo que el servidor opere 24/7 de forma autónoma y la laptop se desplace con libertad por la casa.
-   - **Topología con Repetidor WiFi AC1200:** Esquema de puente inalámbrico en la banda de 5 GHz conectado al módem de Megacable. Asignación del Puerto LAN 1 a `enp4s0` (producción de AlmaLinux 9) y Puerto LAN 2 al controlador `iLO 100i` (administración fuera de banda y control de energía).
-   - **Estrategia Multi-IP (IP Aliasing con `nmcli`):** Configuración en `enp4s0` para soportar simultáneamente la IP asignada por el módem (con gateway a Internet) y una IP estática secundaria de laboratorio (`192.168.137.50/24`, sin gateway), preservando compatibilidad inmediata para reconectar el cable directo a 1 Gbps para inferencia distribuida.
-   - **Aprovechamiento Multi-ISP Dual 24/7:**
-     * Megacable (Fibra Óptica FTTH): Asignado a tráfico masivo, nodo DeNet Storage, inferencia remota y APIs por su alto ancho de banda y latencia inferior a 10 ms.
-     * EniNetworks (Antena WISP en Techo): Asignado a monetización DePIN mediante nodo Grass Network (aprovechando una segunda dirección IP pública residencial independiente), línea de respaldo por failover y bots de arbitraje blockchain.
-   - **Documentación:** Creación de `wiki/systems/dual-wan-and-repeater-network-topology.md` y actualización de `wiki/entities/hp-server-node.md` e `index.md`.
+75. **Perfiles guardados, orquestador multi-proveedor (Ollama/Groq/NVIDIA) y selector de proyectos WSL `/home/merolhack/fl` (2026-11-30 21:44):**
+   - **Backend (`ollama-agent/app/`):** Se añadieron `providers.py` (enrutamiento directo a Ollama local, Groq LPU y NVIDIA NIM con `NVIDIA_API_KEY` y `GROQ_API_KEY` desde `.env`, modo `auto:orchestrate`, Gatekeeper de privacidad hacia Ollama local, `chat_template_kwargs: {"enable_thinking": false}` en `nvidia/nemotron*` y fallback automático) y `projects.py` (`GET /api/projects`, `GET /api/projects/{project}/files`, lectura acotada de hasta 5 archivos / 24 KB bajo `/home/merolhack/fl` bloqueando `.env`, `wp-config.php`, claves y traversal `..`).
+   - **Pruebas:** 12/12 pruebas unitarias en `ollama-agent/tests/test_api.py` pasaron en `0.264 s`.
+   - **Frontend (`dashboard/`):** Se actualizaron `dashboard/src/lib/ollama.ts` y `dashboard/src/components/OllamaConsole.tsx` con perfiles guardados en `localStorage` y autoconexión al abrir, selector agrupado de modelos/orquestación con badge de modelo efectivo en tiempo real, selector de proyectos WSL y selector de archivos en modo lectura / `Proponer Diff`. Desplegado en `main` (`90c73f7`, workflow `46570459470` `completed/success`, chunk `page-eb6e38e3588b7715.js`).
+   - **Validación en vivo por Tailscale Serve HTTPS:** Confirmados `GET /api/models`, `GET /api/projects` (17 proyectos incluyendo `dqro.mx`), `GET /api/projects/dqro.mx/files`, `auto:orchestrate` (`groq:openai/gpt-oss-120b`) y análisis de `dqro.mx/AGENTS.md` en modo `propose_diff` (`nvidia:nvidia/nemotron-3.5-lightning-30b-a3b`).
 
-33. **Ingesta de Arquitectura del Stack de Agente Autónomo Local (Vixl, LiteLLM, Ollama y MCP):**
-   - **Objetivo y Componentes:** Documentación técnica integral de la solución para operar un agente de código autónomo 100% libre en la laptop sin depender de Claude Code, GitHub Copilot ni Antigravity IDE:
-     * Interfaz: Vixl IDE (`vixl.exe`, `~/.vix/` y `~/.vixl/`) con soporte nativo de LSPs para 30+ lenguajes y host MCP.
-     * Proxy Traductor: LiteLLM Proxy en entorno virtual dedicado (`litellm-env` en puerto 4000) ejecutando `config.yaml` con `reasoning_effort: "none"`, `drop_params: true` y `master_key`.
-     * Motor de Inferencia: Ollama (`127.0.0.1:11434`) con modelo `qwen3:8b-agent` ampliado a 16K de contexto (`num_ctx 16384`) y comando de sistema `/no_think`.
-     * Herramientas MCP: Integración de `filesystem` (acceso a documentos), `memory` (grafo de conocimiento), `web-search` (DuckDuckGo sin API key) y `local-vision` (VLM multimodal con `qwen3-vl:8b-instruct`).
-   - **Resolución de Problemas Críticos:**
-     * Protocolo de respuestas: Corrección de `wire_api: "chat"` en `C:\Users\lenin\.vix\providers.json` para evitar el error `unknown input item type: "item_reference"`.
-     * Bucle de razonamiento: Neutralización del modo thinking de Qwen3 mediante inyección de `reasoning_effort: "none"` en LiteLLM.
-     * Diagnóstico de espera en Vixl: Identificación de discrepancia en `finish_reason` ("stop" vs "tool_calls") y saturación del 76% de la ventana de contexto por esquemas MCP.
-   - **Documentación:** Creación de `wiki/systems/local-autonomous-agent-stack-vixl-litellm.md` y actualización de `wiki/entities/thunderobot-laptop-node.md` e `index.md`.
+76. **Validación móvil de `dqro.mx` en Android e ingesta modular del diseño Fase 2 + Docker (2026-11-30 22:03):**
+   - **Validación en Android (4G/Telcel):** Confirmado en vivo el selector de proyectos WSL (`dqro.mx (main)`), contexto de `AGENTS.md` y respuesta estructurada en tiempo real mediante `nvidia:nvidia/nemotron-3.5-lightning-30b-a3b`.
+   - **Diagnóstico de Docker Desktop y pruebas (`dqro.mx`):** Se comprobó `Docker Desktop.exe` instalado con `com.docker.service` detenido (`Stopped`), ausencia de `docker`/`php` en WSL mientras el daemon está apagado, `32.18 GB` libres en `C:\` y dependencia de `dqro-wordpress` en `scripts/test-local.sh` frente a riesgos de timeout SSE (45 s) y scripts sensibles (`deploy:ionos`, `docker:prune`).
+   - **Documentación modular:** Creado `wiki/systems/remote-workspace-jobs-and-docker-testing.md`, actualizados `wiki/systems/remote-prompt-dispatch.md` (hoja de ruta Fase 2) e `index.md`.
 
-34. **Auditoría Forense de Vixl SQLite y Diagnóstico Empírico de analyze_local_image:**
-   - **Pruebas de Tool Calling en Vivo:** Se verificó el comportamiento de LiteLLM (qwen3-agent-no-think) respondiendo con finish_reason: 'tool_calls' perfecto ante solicitudes de herramientas (web_search y analyze_local_image).
-   - **Inspección Forense de Base de Datos de Vixl (vixl.sqlite):** Se auditaron las tablas chats y chat_messages (chats 2d5422a2 y 6a0f00bb). Se constató que ante el prompt de visión, Vixl cerró el turno con parts_json: [] y finish: 'stop' sin registrar ningún tool call ni mensaje de error.
-   - **Identificación de Causas Raíz:**
-     1. Ausencia del ejecutable uvx: En mcp.json, el servidor local-vision dependía de command: 'uvx', pero uvx.exe no existe en Windows 11 (ENOENT). El servidor nunca inició ni registró analyze_local_image en el catálogo de Vixl.
-     2. Descarte silencioso por Vixl: Al recibir una petición para una herramienta inexistente en su registro, Vixl aborta la ejecución sin arrojar error al usuario.
-     3. Cuello de botella físico de VRAM (8 GB RTX 4060): La ejecución directa en Ollama (qwen3-vl:8b-instruct) con la imagen de Azure tomó 54.90 segundos y consumió 6,535 MiB de VRAM. La concurrencia de qwen3:8b-agent (5.6 GB) y qwen3-vl (6.5 GB) suma >12 GB, forzando un ciclo de swapping de ~85s que dispara los timeouts de Vixl.
-   - **Actualización Documental:** Actualización de wiki/systems/local-autonomous-agent-stack-vixl-litellm.md con las soluciones recomendadas (servidor FastMCP nativo en Python y adopción de VLMs ultraligeros de 2B como moondream2 o minicpm-v).
+77. **Ejecución de P0 — Higiene de secretos en MCPs externos, hooks `+x`, optimización `ollama-local` y telemetría JSONL (2026-12-01):**
+   - **Hooks y respaldos:** Activado `npm run setup:hooks` (`core.hooksPath=.githooks`, `.githooks/pre-commit` `-rwxr-xr-x`); respaldados los 4 archivos externos en `%LOCALAPPDATA%\Xeon-Nexus-Sentinel\backups\p0-20261201\`; propagada `NVIDIA_API_KEY` a variables de usuario en Windows.
+   - **MCPs externos y LiteLLM:** Creado `mcp_telemetry.py` y saneados `ollama_mcp_server.py` (healthcheck `:11434`, `OLLAMA_CLOUD_ENABLED=0` por defecto evitando `402`, `think: false` en `qwen3*`), `nvidia_mcp_server.py` (`enable_thinking: false` en Nemotron, timeout `60 s` en `kimi`), `groq_mcp_server.py` (manejo explícito `429/529` sin bucles) y `qwen3-8b-8k/config.yaml` (`os.environ/...`); `0` literales de secretos restantes.
+   - **Telemetría en `ollama-agent`:** Añadido `ollama-agent/app/telemetry.py` e integrado en `ollama-agent/app/main.py` registrando categoría, proveedor, modelo, tokens estimados, latencia, reintentos y alerta al `<= 20%` en `agent-telemetry.jsonl`. Validado con `13/13` pruebas unitarias (`0.590 s`), `scan-secrets.sh repo` (`0` exposiciones) y prueba en vivo por HTTPS.
 
-35. **Validación End-to-End de `call_mcp_tool` en Vixl, Diagnóstico de Alucinación de Adobe/Azure y Límites de Harnesses Autónomos 8B:**
-   - **Despliegue de Servidor FastMCP Nativo:** Se implementó `server.py` en `C:\Users\lenin\Documents\AIDevelopment\ollama\mcp-local-vision\server.py` utilizando FastMCP 2.12.2 sobre el entorno virtual de Python, eliminando la dependencia del binario inexistente `uvx.exe`.
-   - **Mecanismo de Despacho de Herramientas en Vixl:** Se descubrió y validó empíricamente que Vixl no inyecta herramientas MCP como funciones globales, sino que las enruta a través de la función nativa `call_mcp_tool(serverId, toolName, args)`.
-   - **Ejecución y Flujo de Permisos ("Always Allow"):** Al estructurar la solicitud mediante `call_mcp_tool`, Vixl presentó la tarjeta de aprobación interactiva. El usuario seleccionó "Always Allow", permitiendo la ejecución exitosa del flujo completo (Vixl → LiteLLM → Ollama `qwen3:8b-agent` → FastMCP Python → Ollama `qwen3-vl:8b-instruct`).
-   - **Diagnóstico de Alucinación Semántica:** El modelo extrajo con precisión quirúrgica los tensores visuales (letra "A", relieve 3D, azul marino y azul cielo), pero alucinó categóricamente que correspondía al logotipo de "Adobe", requiriendo la intervención humana en el chat para rectificar que pertenecía a Microsoft Azure.
-   - **Conclusión de Arquitectura (La Paradoja de la Verificación):** Si un modelo local 8B requiere auditoría humana constante para validar si sus deducciones son verdaderas o alucinaciones, el harness pierde su propósito autónomo y sobrecarga cognitivamente al desarrollador. Se formuló la directiva de reservar los modelos locales 8B para tareas deterministas con tests unitarios, delegando visión compleja y arquitectura a modelos de frontera (Gemini/Claude).
-   - **Documentación Modular:** Creación de `wiki/concepts/local-vlm-hallucinations-and-autonomous-harness-limits.md`, actualización de `wiki/systems/local-autonomous-agent-stack-vixl-litellm.md`, `index.md` y bitácora `log.md`.
+78. **Ejecución de P1 — Modularización de `create_app`, enrutamiento por categoría, contexto mínimo por stack, fallback único `429/529` y CORS Cloud Relay (2026-12-02):**
+   - **`ollama-agent/app/providers.py` y `main.py`:** Añadidos `task_category` y `stack` (`python`/`nodejs`/`wordpress`/`otro`) en `ChatRequest`, inyección automática del bloque de contexto mínimo en `_build_messages`, límite estricto de 1 salto de fallback ante HTTP `429/529`, captura de `quota_remaining_pct` desde cabeceras de rate-limit y extracción de helpers reduciendo la complejidad de `create_app`.
+   - **`cloud-relay/app/main.py`:** Restringido `allow_origins` a `ALLOWED_ORIGINS` (eliminando `*`).
+   - **Validación:** `17/17` pruebas unitarias en `ollama-agent` (`0.635 s`), `py_compile` en `cloud-relay/app/main.py`, `scan-secrets.sh repo` (`0` exposiciones) y verificación en vivo de `GET /api/models` (`HTTP=200`).
 
-36. **Integración de Inferencia Híbrida Cloud vía NVIDIA NIM, LiteLLM Proxy y Vixl IDE:**
-   - **Adición de Proveedor NVIDIA NIM:** Se configuró la clave de API gratuita en `.env` (`NVIDIA_API_KEY`) y su plantilla en `.env.example`, preservando la política estricta de Cero Secretos en el repositorio Git.
-   - **Autenticación y Catálogo Verificado:** Mediante el endpoint `https://integrate.api.nvidia.com/v1/models`, se verificó la disponibilidad de modelos de frontera: `moonshotai/kimi-k3.1-pro` (1M tokens de contexto, VLM, tools y thinking), `nvidia/nemotron-3.5-super-vl-120b-a12b` (120B multimodal) y `nvidia/nemotron-3.5-lightning-30b-a3b`.
-   - **Actualización de LiteLLM (`config.yaml`):** Se mapearon los modelos de NVIDIA NIM junto a `qwen3-agent-no-think` (Ollama local), permitiendo a LiteLLM servir en el puerto `4000` como hub universal de inferencia.
-   - **Configuración de Vixl IDE (`providers.json`):** Se actualizaron `~/.vix/providers.json` y `~/.vixl/providers.json` para exponer los modelos cloud y locales directamente en la interfaz de chat.
-   - **Desacoplamiento MCP:** Los modelos en la nube razonan y emiten `call_mcp_tool`, ejecutando operaciones locales en Windows 11 / WSL2 sin consumir VRAM en la GPU de la laptop.
-   - **Documentación Modular:** Creación de `wiki/systems/hybrid-cloud-inference-nvidia-nim.md`, actualización de `index.md` y bitácora `log.md`.
+79. **Ejecución de P2 — Extracción granular `#L<inicio>-L<fin>`, concepto de gobernanza de tokens y estructura `guides/` + `synthesis/` (2026-12-02):**
+   - **Extracción granular (`ollama-agent/app/projects.py`):** Soporte para rangos de líneas (`archivo#L<inicio>-L<fin>`) manteniendo validación estricta de rutas y bloqueo de secretos; cubierto por `test_project_context_line_range_reduces_payload`.
+   - **LLM Wiki modular:** Creados `wiki/concepts/token-orchestration-and-budget.md`, `wiki/guides/README.md` y `wiki/synthesis/README.md`, enlazados desde `index.md`.
 
-37. **Despliegue del Servidor MCP `nvidia-nim` en Antigravity IDE:**
-   - **Implementación FastMCP en Python:** Creación de `C:\Users\lenin\Documents\AIDevelopment\ollama\nvidia_mcp_server.py` exponiendo `consultar_modelo_nvidia` (Nemotron Lightning 30B / Kimi K3.1 Pro con 1M contexto) y `analizar_imagen_nvidia` (Nemotron Super VL 120B multimodal).
-   - **Registro en `mcp_config.json`:** Se dio de alta el servidor `nvidia-nim` en `C:\Users\lenin\.gemini\config\mcp_config.json` y se generaron los esquemas JSON de herramientas en `C:\Users\lenin\.gemini\antigravity\mcp\nvidia-nim\`.
-   - **Validación en Vivo:** Pruebas de inferencia directa confirmando respuestas exitosas en ~2-4 segundos con extracción de `content` y manejo de `reasoning_content`.
-   - **Gobernanza Agéntica:** Incorporación del Mandato 7 en `AGENTS.md` para delegar visión pesada y ventanas masivas a `nvidia-nim`, preservando `ollama-local` para tareas offline deterministas. Sincronización completa con Gemini Notebook.
-
-38. **Mandato Estricto de Gobernanza Dual (Ollama Local vs NVIDIA NIM) y Auto-Indexación en Codebase Memory:**
-   - **Evaluación Empírica Comparada:** Se ejecutó la misma consulta técnica en ambos servidores MCP (`consultar_modelo_local` vs `consultar_modelo_nvidia`). Se demostró que `nvidia-nim` responde más del doble de rápido (14s vs 31s), con 0 MB de VRAM local y con un criterio analítico riguroso que evita alucinaciones sobre capas y cuotas gratuitas en la nube.
-   - **Codificación en AGENTS.md (Mandatos 1 y 4):**
-     * `ollama-local`: Salvaguarda obligatoria para entornos offline y procesamiento de secretos, credenciales o claves privadas que nunca deben salir de la máquina local.
-     * `nvidia-nim`: Canal prioritario para visión multimodal de 120B, razonamiento complejo, código y consultas técnicas en la nube.
-     * `codebase-memory`: Verificación obligatoria de estado; si el proyecto no está indexado, se DEBE ejecutar inmediatamente `index_repository`.
-   - **Ingesta Modular en LLM Wiki:** Creación de `wiki/concepts/dual-mcp-governance-ollama-and-nvidia.md`, actualización de `index.md` y bitácora `log.md`.
-
-39. **Integración de Inferencia Ultra-Rápida con Groq Cloud LPU y Servidor MCP `groq-cloud`:**
-   - **Gestión Segura de Credenciales:** Registro de `GROQ_API_KEY` en `.env` y referencia pública en `.env.example`. Actualización inmediata del documento de credenciales en Gemini Notebook.
-   - **Validación de Inferencia de Alta Velocidad:** Prueba exitosa contra `https://api.groq.com/openai/v1/chat/completions` con `openai/gpt-oss-120b` (371 tokens procesados en 0.601 segundos, ~485 tokens/segundo).
-   - **Servidor FastMCP `groq_mcp_server.py`:** Implementación y registro de `groq-cloud` en `mcp_config.json` con la herramienta `consultar_modelo_groq` (`gpt-oss-120b`, `gpt-oss-20b` y `qwen/qwen3.8-27b`).
-   - **Proxy Unificado en LiteLLM y Vixl:** Incorporación de `groq-gpt-oss-120b` en `config.yaml` y `providers.json`, permitiendo invocar modelos LPU de 120B en Vixl a través de `http://localhost:4000/v1`.
+80. **Resolución de `MCP timeout (10000ms) en initialize` en `scripts/sync-wiki-to-notebook.mjs` (2026-12-02):**
+   - **Causa raíz:** `McpStdioClient.start()` lanzaba `npx.cmd -y -p @arlinamid/notebooklm-mcp@latest` con `shell: true` desde una ruta UNC de WSL, forzando consulta al registro npm en cada ejecución y superando el límite de `10 s` de `initialize`.
+   - **Solución:** Añadido `resolveNotebookLmEntrypoint()` en `McpStdioClient` para localizar `NOTEBOOKLM_MCP_ENTRY` o el binario cacheado en `npm-cache/_npx/.../@arlinamid/notebooklm-mcp/dist/index.js` y lanzarlo directamente con `process.execPath` (`shell: false`, `cwd: os.tmpdir()`).
+   - **Validación:** `node.exe --check` OK; `--verify-only --debug` completó `initialize` en `4,340 ms` y `get_health` en `6 ms`, detectando `authenticated: false` (`Saved state is 46.0h old`, >24h), por lo que queda pendiente reautenticación interactiva con `--setup-auth`.
 

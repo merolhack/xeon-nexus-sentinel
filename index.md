@@ -32,7 +32,8 @@ Bienvenido a la memoria central de **Xeon-Nexus-Sentinel**. Este índice es la r
 * [cloud-relay-api.md](file:///wiki/systems/cloud-relay-api.md) — Microservicio FastAPI para ingestión de telemetría y emisión de tokens de acceso en nubes gratuitas.
 * [remote-admin-android-cloud-relay.md](file:///wiki/systems/remote-admin-android-cloud-relay.md) — Viabilidad del Cloud Relay como plano de control y acceso seguro desde Android con VPN, SSH/Cockpit y escritorio remoto.
 * [remote-admin-setup-scripts.md](file:///wiki/systems/remote-admin-setup-scripts.md) — Enrolamiento Tailscale de Android y setup de Tailscale/OpenSSH restringido para Windows 11 y AlmaLinux 9, con auditorías y pruebas desde Telcel.
-* [remote-prompt-dispatch.md](file:///wiki/systems/remote-prompt-dispatch.md) — Diseño seguro para enviar prompts de inferencia desde el dashboard a Ollama en nodos privados.
+* [remote-prompt-dispatch.md](file:///wiki/systems/remote-prompt-dispatch.md) — Diseño e implementación del envío autenticado de prompts, orquestación híbrida (Ollama/Groq/NVIDIA) y lectura controlada de proyectos WSL por Tailscale.
+* [remote-workspace-jobs-and-docker-testing.md](file:///wiki/systems/remote-workspace-jobs-and-docker-testing.md) — Análisis de ejecución remota en Fase 2, estado de Docker Desktop en Windows 11/WSL2 y diseño de Jobs asíncronos con allowlist para pruebas.
 * [remote-mcp-over-tailscale.md](file:///wiki/systems/remote-mcp-over-tailscale.md) — Diferencia entre MCP stdio y HTTP remoto, publicación privada con Tailscale Serve y configuración para VS Code Copilot.
 * [nextjs-dashboard.md](file:///wiki/systems/nextjs-dashboard.md) — Frontend estático exportado para GitHub Pages con panel interactivo y gráficos en tiempo real.
 * [headless-pxe-netboot.md](file:///wiki/systems/headless-pxe-netboot.md) — Servidor PXE/TFTP/HTTP autónomo y pipeline de despliegue desatendido para servidores sin monitor ni teclado.
@@ -54,6 +55,11 @@ Bienvenido a la memoria central de **Xeon-Nexus-Sentinel**. Este índice es la r
 * [local-vlm-hallucinations-and-autonomous-harness-limits.md](file:///wiki/concepts/local-vlm-hallucinations-and-autonomous-harness-limits.md) — Límites de modelos VLM locales (8B), riesgos en harnesses autónomos y la paradoja de la verificación humana.
 * [dual-mcp-governance-ollama-and-nvidia.md](file:///wiki/concepts/dual-mcp-governance-ollama-and-nvidia.md) — Gobernanza dual de inferencia secundaria (Ollama Local vs NVIDIA NIM) y mandato de auto-indexación en Codebase Memory.
 * [vixl-agent-no-response-troubleshooting.md](file:///wiki/concepts/vixl-agent-no-response-troubleshooting.md) — Diagnóstico de turnos agénticos sin respuesta, tool calls ausentes y fallos de sandbox en Vixl.
+* [token-orchestration-and-budget.md](file:///wiki/concepts/token-orchestration-and-budget.md) — Matriz de asignación por categoría, bloques de contexto por stack, telemetría JSONL (alerta 20%) y extracción granular `#L<inicio>-L<fin>`.
+
+### 2.1. Guías y Síntesis (`wiki/guides/`, `wiki/synthesis/`)
+* [wiki/guides/README.md](file:///wiki/guides/README.md) — Índice de guías operativas paso a paso.
+* [wiki/synthesis/README.md](file:///wiki/synthesis/README.md) — Índice de síntesis transversales del ecosistema.
 
 ### 3. Entidades de Hardware e Infraestructura (`wiki/entities/`)
 * [hp-server-node.md](file:///wiki/entities/hp-server-node.md) — Servidor empresarial HP ProLiant ML150 G6 en modo headless con AlmaLinux 9 Minimal.

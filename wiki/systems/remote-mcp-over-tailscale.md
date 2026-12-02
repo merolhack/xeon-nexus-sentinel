@@ -56,7 +56,7 @@ La configuración **Copilot Global** es personal al host donde se ejecuta el har
 
 ## Qué significa para Android
 
-La app Tailscale del Android permite que el teléfono llegue a servicios privados permitidos por la tailnet; no convierte el teléfono en un cliente MCP ni inicia llamadas de herramientas desde Copilot. Para enviar instrucciones desde Android se necesita una aplicación cliente que hable con el endpoint HTTP, o una interfaz/cola de trabajos con autorización explícita. No expongas MCP como una API de prompts arbitrarios ni agregues ejecución de shell al flujo.
+La app Tailscale del Android permite que el teléfono llegue a servicios privados permitidos por la tailnet; no convierte el teléfono en un cliente MCP ni inicia llamadas de herramientas desde Copilot. El dashboard del proyecto ahora incorpora una consola de prompts para el agente local de Ollama por Tailscale Serve. Esa ruta es inferencia de texto, no MCP y no ejecuta shell. El agente debe configurarse en el nodo que ejecuta Ollama antes de que la consola funcione; la implementación en el repositorio aún no demuestra conectividad desde el teléfono.
 
 Si el MCP solo es necesario para una sesión de desarrollo en VS Code, es más simple mantener el servidor stdio en el mismo entorno donde corre el harness. Reserva el endpoint HTTP por Tailscale para el caso real de acceso entre hosts.
 

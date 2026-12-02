@@ -1,0 +1,42 @@
+---
+type: concept
+title: "Orquestación Eficiente de Tokens, Cuotas y Contexto Mínimo"
+description: "Matriz de asignación por categoría, bloques de contexto por stack, fallback único ante 429/529, telemetría JSONL con alerta al 20% y extracción granular"
+tags: [orchestration, tokens, budget, telemetry, codebase-memory, mcp]
+created: 2026-12-02
+updated: 2026-12-02
+---
+
+# Orquestación Eficiente de Tokens, Cuotas y Contexto Mínimo
+
+## 1. Matriz de Asignación por Categoría
+
+| Categoría | Proveedor / Modelo Primario | Fallback Único (`429/529`) | Regla de Control |
+| :--- | :--- | :--- | :--- |
+| `arquitectura` | `nvidia:moonshotai/kimi-k3.1-pro` | `nvidia:lightning` → `groq:gpt-oss-120b` → coordinador | Máx. 1 planificación + 1 revisión final |
+| `edicion_codigo` | `nvidia:nvidia/nemotron-3.5-lightning-30b-a3b` | `groq:gpt-oss-120b` → `ollama-local` | Tope de 6 ciclos edición/test |
+| `boilerplate` | `groq:openai/gpt-oss-120b` | `groq:qwen` → `ollama-local` | 1 artefacto = 1 llamada |
+| `secretos_offline` | `ollama-local` (`qwen3:8b-8k` / `qwen3:8b-agent`) | Ninguno (healthcheck `:11434`) | Nunca enviar a nube |
+| `vision` | `nvidia:nvidia/nemotron-3.5-super-vl-120b-a12b` | `nvidia:lightning` → coordinador | 0 MB VRAM local |
+| `auditoria` | `codebase-memory` + `groq-cloud` | `ollama-local` | Verificar en grafo antes de leer |
+| `documentacion_wiki` | Ejecutor económico (`groq` / `lightning`) | `ollama-local` | Revisión final por coordinador |
+
+---
+
+## 2. Bloques de Contexto Mínimo por Stack
+
+Implementado en `ollama-agent/app/providers.py` (`build_minimal_context_block(stack)`):
+
+- **Común:** Sin secretos hardcodeados; sin LaTeX; salida directa sin preámbulo ni bloque de pensamiento; 1 artefacto por llamada; diff mínimo; tests antes de refactor.
+- **`nodejs`:** Node.js v20+; respeta ESM o CommonJS detectado; sin dependencias npm nuevas; timeout 8s; fetch nativo + AbortController.
+- **`python`:** Python 3.11+; type hints; respeta poetry/pip detectado; pytest/unittest para tests; sin dependencias nuevas; timeouts explícitos; sin prints de depuración.
+- **`wordpress`:** PHP 8+; estándares WordPress; no editar core; usar hooks/filtros; nonces y sanitización/escape obligatorios; WP-CLI para operaciones; no SQL directo sin `prepare()`.
+- **`otro`:** Declara convenciones detectadas antes de generar código; si faltan, pide confirmación.
+
+---
+
+## 3. Telemetría JSONL, Cuotas y Extracción Granular
+
+- **Registro unificado:** Tanto `ollama-agent/app/telemetry.py` como `mcp_telemetry.py` registran en `%LOCALAPPDATA%\Xeon-Nexus-Sentinel\logs\agent-telemetry.jsonl`: `timestamp`, `category`, `provider`, `model`, `calls`, `est_in_tokens`, `est_out_tokens`, `retries`, `truncated`, `duration_ms`, `status`, `quota_remaining_pct` y `quota_alert`.
+- **Alerta al 20%:** Si `quota_remaining_pct <= 20.0`, se activa `quota_alert: true` y los MCP externos anteponen un aviso explícito.
+- **Extracción granular (`ollama-agent/app/projects.py`):** Los archivos adjuntos admiten sufijo `#L<inicio>-L<fin>` (ej. `app/main.py#L10-L45`), permitiendo consultar primero `codebase-memory` (`search_graph`, `get_code_snippet`) y enviar únicamente el rango necesario sin desperdiciar tokens en archivos completos.

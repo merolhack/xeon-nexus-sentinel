@@ -36,8 +36,9 @@ const NOTEBOOK_ID = 'xeon-nexus-sentinel';
 const MASTER_SOURCE_TITLE = 'XEON-NEXUS-SENTINEL-LLM-WIKI-MASTER.md';
 const REMOTE_ADMIN_SOURCE_TITLE = 'XEON-NEXUS-SENTINEL-remote-admin-android-cloud-relay.md';
 const MCP_REQUEST_TIMEOUT_MS = 10_000;
+const MCP_LIST_SOURCES_TIMEOUT_MS = 30_000;
 const MCP_SETUP_AUTH_TIMEOUT_MS = 120_000;
-const MCP_SOURCE_MUTATION_TIMEOUT_MS = 10_000;
+const MCP_SOURCE_MUTATION_TIMEOUT_MS = 120_000;
 const MCP_QUESTION_TIMEOUT_MS = 120_000;
 
 const args = process.argv.slice(2);
@@ -246,14 +247,71 @@ class McpStdioClient {
     this.droppingStderrLine = false;
   }
 
+  resolveNotebookLmEntrypoint() {
+  const override = (process.env.NOTEBOOKLM_MCP_ENTRY || '').trim();
+  if (override && fs.existsSync(override)) {
+    return override;
+  }
+
+  const npxCacheRoot =
+    process.platform === 'win32'
+      ? path.join(
+          process.env.LOCALAPPDATA || path.join(os.homedir(), 'AppData', 'Local'),
+          'npm-cache',
+          '_npx'
+        )
+      : path.join(os.homedir(), '.npm', '_npx');
+
+  try {
+    if (!fs.existsSync(npxCacheRoot)) return null;
+    let bestPath = null;
+    let bestMtime = -1;
+    for (const dirName of fs.readdirSync(npxCacheRoot)) {
+      const candidate = path.join(
+        npxCacheRoot,
+        dirName,
+        'node_modules',
+        '@arlinamid',
+        'notebooklm-mcp',
+        'dist',
+        'index.js'
+      );
+      try {
+        if (!fs.existsSync(candidate)) continue;
+        const mtime = fs.statSync(candidate).mtimeMs;
+        if (mtime > bestMtime) {
+          bestMtime = mtime;
+          bestPath = candidate;
+        }
+      } catch {
+        // Ignorar entradas ilegibles en caché
+      }
+    }
+    return bestPath;
+  } catch {
+    return null;
+  }
+}
+
   async start() {
     const isWin = process.platform === 'win32';
-    const cmd = isWin ? 'npx.cmd' : 'npx';
-    debugLog('mcp.spawn.start', { command: cmd, package: '@arlinamid/notebooklm-mcp@latest' });
-    this.proc = spawn(cmd, ['-y', '-p', '@arlinamid/notebooklm-mcp@latest', 'notebooklm-mcp'], {
-      stdio: ['pipe', 'pipe', 'pipe'],
-      shell: isWin,
-    });
+    const cachedEntry = this.resolveNotebookLmEntrypoint();
+    if (cachedEntry) {
+      debugLog('mcp.spawn.start', { command: process.execPath, mode: 'direct-cached-entry' });
+      this.proc = spawn(process.execPath, [cachedEntry], {
+        stdio: ['pipe', 'pipe', 'pipe'],
+        shell: false,
+        cwd: os.tmpdir(),
+      });
+    } else {
+      const cmd = isWin ? 'npx.cmd' : 'npx';
+      debugLog('mcp.spawn.start', { command: cmd, package: '@arlinamid/notebooklm-mcp' });
+      this.proc = spawn(cmd, ['-y', '-p', '@arlinamid/notebooklm-mcp', 'notebooklm-mcp'], {
+        stdio: ['pipe', 'pipe', 'pipe'],
+        shell: isWin,
+        cwd: os.tmpdir(),
+      });
+    }
 
     this.proc.on('error', (error) => {
       debugLog('mcp.spawn.error', { errorName: error.name, message: error.message });
@@ -318,7 +376,9 @@ class McpStdioClient {
           timeoutMs,
           elapsedMs: Date.now() - startedAt,
         });
-        reject(new Error(`MCP timeout (${timeoutMs}ms) en ${method}`));
+        const label =
+          method === 'tools/call' && params?.name ? `${method} (${params.name})` : method;
+        reject(new Error(`MCP timeout (${timeoutMs}ms) en ${label}`));
       }, timeoutMs);
       this.pending.set(id, {
         resolve: (val) => {
@@ -548,7 +608,11 @@ async function main() {
       }
 
       if (verifyOnly) {
-        const sourcesRes = await client.callTool('list_sources', { notebook_id: NOTEBOOK_ID });
+        const sourcesRes = await client.callTool(
+          'list_sources',
+          { notebook_id: NOTEBOOK_ID },
+          MCP_LIST_SOURCES_TIMEOUT_MS
+        );
         const sources = sourcesRes?.data?.sources || [];
         const wikiSources = sources.filter(
           (source) =>
@@ -567,7 +631,11 @@ async function main() {
           console.log(`- ${source.title}`);
         }
       } else if (wikiFileActionOnly) {
-        const sourcesRes = await client.callTool('list_sources', { notebook_id: NOTEBOOK_ID });
+        const sourcesRes = await client.callTool(
+          'list_sources',
+          { notebook_id: NOTEBOOK_ID },
+          MCP_LIST_SOURCES_TIMEOUT_MS
+        );
         sessionId = sourcesRes?.data?.session_id || sessionId;
         const sources = sourcesRes?.data?.sources || [];
         const sourceTitle = `XEON-NEXUS-SENTINEL-${path.basename(wikiSourceFile.fullPath)}`;
@@ -626,7 +694,11 @@ async function main() {
       } else if (!askOnly && (!ifChangedOnly || hasGitWikiChanges(bundle.sha256))) {
         console.log('🔍 Verificando fuentes existentes en Gemini Notebook...');
         debugLog('sources.list.start');
-        const sourcesRes = await client.callTool('list_sources', { notebook_id: NOTEBOOK_ID });
+        const sourcesRes = await client.callTool(
+          'list_sources',
+          { notebook_id: NOTEBOOK_ID },
+          MCP_LIST_SOURCES_TIMEOUT_MS
+        );
         sessionId = sourcesRes?.data?.session_id || sessionId;
         const sources = sourcesRes?.data?.sources || [];
         const oldWikiSources = sources.filter(
