@@ -32,7 +32,7 @@ jobs:
           cache-dependency-path: 'ollama-agent/requirements.txt'
 
       - name: Install ollama-agent dependencies
-        run: python -m pip install --no-cache-dir -r ollama-agent/requirements.txt
+        run: python -m pip install -r ollama-agent/requirements.txt
 
       - name: Run ollama-agent unit tests
         working-directory: ollama-agent
