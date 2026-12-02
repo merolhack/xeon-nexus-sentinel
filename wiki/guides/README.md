@@ -12,4 +12,5 @@ updated: 2026-12-02
 Este directorio agrupa guías prácticas paso a paso separadas de la teoría (`wiki/concepts/`) y de la arquitectura de servicios (`wiki/systems/`).
 
 - Para configuración remota de Windows 11 y AlmaLinux 9, véase [remote-admin-setup-scripts.md](../systems/remote-admin-setup-scripts.md).
+- Para enrolamiento Tailscale del HP ProLiant (AlmaLinux 9), véase [tailscale-proliant-enrollment.md](tailscale-proliant-enrollment.md).
 - Para despacho de prompts y perfiles en Android, véase [remote-prompt-dispatch.md](../systems/remote-prompt-dispatch.md).

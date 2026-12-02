@@ -59,6 +59,7 @@ Bienvenido a la memoria central de **Xeon-Nexus-Sentinel**. Este índice es la r
 
 ### 2.1. Guías y Síntesis (`wiki/guides/`, `wiki/synthesis/`)
 * [wiki/guides/README.md](file:///wiki/guides/README.md) — Índice de guías operativas paso a paso.
+* [tailscale-proliant-enrollment.md](file:///wiki/guides/tailscale-proliant-enrollment.md) — Guía reproducible y rollback para enrolar el HP ProLiant ML150 G6 en Tailscale.
 * [wiki/synthesis/README.md](file:///wiki/synthesis/README.md) — Índice de síntesis transversales del ecosistema.
 * [weekly-telemetry-audit-2026-w49.md](file:///wiki/synthesis/weekly-telemetry-audit-2026-w49.md) — Auditoría semanal de telemetría JSONL (2026 W49): consumo por proveedor, latencias y tasa de fallback.
 
@@ -70,6 +71,7 @@ Bienvenido a la memoria central de **Xeon-Nexus-Sentinel**. Este índice es la r
 * [hp-ml150-g6-specs.md](file:///raw/hardware/hp-ml150-g6-specs.md) — Manual de especificaciones y capacidades del servidor HP ProLiant ML150 G6.
 * [intel-xeon-lga1366.md](file:///raw/hardware/intel-xeon-lga1366.md) — Características de arquitectura Nehalem/Westmere (SSE4.2, NUMA triple canal).
 * [free-tier-limits.md](file:///raw/cloud/free-tier-limits.md) — Cuotas y límites operativos de Koyeb, Zeabur, Render y GitHub Pages.
+* [mystnodes-deployment.md](file:///wiki/raw/mystnodes-deployment.md) — Guía de despliegue de nodos MystNodes en Windows 11 y AlmaLinux 9.
 
 ---
 

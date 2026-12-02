@@ -158,6 +158,12 @@ Esto exige una base de datos o cola durable, credenciales de agente por nodo, au
 
 Se envió únicamente una pregunta de arquitectura genérica, sin código del repositorio, nombres de host, credenciales ni tokens.
 
+## Evolución P3.2–P3.4 (2026-12-02)
+
+- **Controles de ahorro en Dashboard (`OllamaConsole.tsx`, `ollama.ts`):** Selectores de `task_category` (8 categorías incluyendo `navegacion`), `stack` (`python | nodejs | wordpress | otro`), validador de rango `#L<inicio>-L<fin>` (`1 <= inicio <= fin <= 5000`) por archivo adjunto y badge de cuota (`<= 20%` destacado) alimentado por `GET /api/telemetry/summary`.
+- **Validación automatizada (`CI Ollama Agent`):** `.github/workflows/ollama-agent-ci.yml` ejecuta `python -m unittest discover -s tests -v` (`20/20` OK) y `bash scripts/scan-secrets.sh repo` (`0` hallazgos) en cada cambio sobre `ollama-agent/**`, con compatibilidad `cache: 'pip'` verificada tras el fix `5894765`.
+
+
 | Fuente | Resultado verificable |
 |---|---|
 | Ollama local | `/api/tags` respondió y mostró modelos instalados. La petición de arquitectura a `qwen3:8b-8k` agotó el límite de 10 s sin respuesta. `gemma4:cloud` devolvió HTTP 402 Payment Required. No se obtuvo recomendación de esos modelos. |

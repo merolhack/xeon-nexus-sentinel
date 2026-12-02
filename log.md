@@ -372,3 +372,8 @@ Registro cronológico acumulativo (append-only) de decisiones de diseño, tareas
    - **P3.2 (Backend + Dashboard):** Añadida categoría `navegacion` en `ChatRequest.task_category` (`ollama-agent/app/main.py`) y en `plan_execution_candidates` (`ollama-agent/app/providers.py`, 1 línea para que `auto:orchestrate` la enrute sin romper el límite de 1 salto ante `429/529`), campos `stack` y `has_line_range` en `ollama-agent/app/telemetry.py`, endpoint `GET /api/telemetry/summary` (`20/20` tests OK), y selectores `task_category`, `stack`, rango `#L<inicio>-L<fin>` y badge de cuota (`<= 20%`) en `dashboard/src/lib/ollama.ts` y `dashboard/src/components/OllamaConsole.tsx` (`npm run build` OK).
    - **P3.3 (Auditoría semanal):** Creado `scripts/audit-telemetry.py` (stdlib puro, solo lectura) y generado `wiki/synthesis/weekly-telemetry-audit-2026-w49.md` (`51` llamadas, `11.76%` fallback, `0` truncamientos).
    - **P3.4 (CI):** Creado `.github/workflows/ollama-agent-ci.yml` con filtro `paths`, cache `pip`, `unittest discover` y `scan-secrets.sh repo`.
+
+83. **Fix de CI (`5894765`), cierre de daemons locales e ingesta modular en LLM Wiki (2026-12-02):**
+   - **CI (`CI Ollama Agent`):** Corregido `Post Set up Python 3.12` eliminando `--no-cache-dir` en `pip install` para compatibilidad con `cache: 'pip'` (run `46920360510` en `success`).
+   - **Ingesta modular:** Actualizados `wiki/concepts/token-orchestration-and-budget.md`, `wiki/systems/remote-prompt-dispatch.md`, `wiki/guides/tailscale-proliant-enrollment.md`, `wiki/guides/README.md`, `wiki/synthesis/README.md`, `index.md` y compilado `wiki/master-wiki-bundle.md`.
+   - **Operación:** Detenidos ambos daemons locales en segundo plano (`ollama serve` y `ollama-agent`).

@@ -18,6 +18,7 @@ updated: 2026-12-02
 | `boilerplate` | `groq:openai/gpt-oss-120b` | `groq:qwen` → `ollama-local` | 1 artefacto = 1 llamada |
 | `secretos_offline` | `ollama-local` (`qwen3:8b-8k` / `qwen3:8b-agent`) | Ninguno (healthcheck `:11434`) | Nunca enviar a nube |
 | `vision` | `nvidia:nvidia/nemotron-3.5-super-vl-120b-a12b` | `nvidia:lightning` → coordinador | 0 MB VRAM local |
+| `navegacion` | `nvidia:nvidia/nemotron-3.5-lightning-30b-a3b` | `groq:openai/gpt-oss-120b` → `ollama-local` | Enrutado económico (P3.2) |
 | `auditoria` | `codebase-memory` + `groq-cloud` | `ollama-local` | Verificar en grafo antes de leer |
 | `documentacion_wiki` | Ejecutor económico (`groq` / `lightning`) | `ollama-local` | Revisión final por coordinador |
 
@@ -37,6 +38,7 @@ Implementado en `ollama-agent/app/providers.py` (`build_minimal_context_block(st
 
 ## 3. Telemetría JSONL, Cuotas y Extracción Granular
 
-- **Registro unificado:** Tanto `ollama-agent/app/telemetry.py` como `mcp_telemetry.py` registran en `%LOCALAPPDATA%\Xeon-Nexus-Sentinel\logs\agent-telemetry.jsonl`: `timestamp`, `category`, `provider`, `model`, `calls`, `est_in_tokens`, `est_out_tokens`, `retries`, `truncated`, `duration_ms`, `status`, `quota_remaining_pct` y `quota_alert`.
-- **Alerta al 20%:** Si `quota_remaining_pct <= 20.0`, se activa `quota_alert: true` y los MCP externos anteponen un aviso explícito.
+- **Registro unificado:** Tanto `ollama-agent/app/telemetry.py` como `mcp_telemetry.py` registran en `%LOCALAPPDATA%\Xeon-Nexus-Sentinel\logs\agent-telemetry.jsonl`: `timestamp`, `category`, `provider`, `model`, `calls`, `est_in_tokens`, `est_out_tokens`, `retries`, `truncated`, `duration_ms`, `status`, `quota_remaining_pct`, `quota_alert`, `stack` y `has_line_range`.
+- **Resumen y alerta al 20%:** Si `quota_remaining_pct <= 20.0`, se activa `quota_alert: true`. El endpoint autenticado `GET /api/telemetry/summary` expone el resumen de los últimos 7 días (`by_provider`, `by_category`, `quota_alert_active`) para el Dashboard.
+- **Auditoría semanal y CI:** `scripts/audit-telemetry.py` (Python stdlib, solo lectura) genera el informe semanal en `wiki/synthesis/`. La suite de `ollama-agent` (`20/20`) y `scripts/scan-secrets.sh repo` se validan automáticamente en `.github/workflows/ollama-agent-ci.yml`.
 - **Extracción granular (`ollama-agent/app/projects.py`):** Los archivos adjuntos admiten sufijo `#L<inicio>-L<fin>` (ej. `app/main.py#L10-L45`), permitiendo consultar primero `codebase-memory` (`search_graph`, `get_code_snippet`) y enviar únicamente el rango necesario sin desperdiciar tokens en archivos completos.
