@@ -555,6 +555,95 @@ class OllamaAgentApiTests(unittest.IsolatedAsyncioTestCase):
             self.assertEqual(response.status_code, 200)
             self.assertIn('"type": "done"', response.text)
 
+    async def test_task_category_navegacion_and_telemetry_dimensions(self):
+        with tempfile.TemporaryDirectory() as tmpdir:
+            root = Path(tmpdir)
+            proj = root / "web"
+            proj.mkdir(parents=True)
+            (proj / "page.ts").write_text("line1\nline2\nline3\n", encoding="utf-8")
+            log_path = root / "telemetry.jsonl"
+
+            cloud_settings = AgentSettings(
+                token=self.settings.token,
+                allowed_models=frozenset({"qwen3:8b-8k"}),
+                dashboard_origins=self.settings.dashboard_origins,
+                nvidia_api_key="test-nvidia-key",
+                nvidia_allowed_models=("nvidia/nemotron-3.5-lightning-30b-a3b",),
+                projects_root=root,
+            )
+
+            def handler(request):
+                return httpx.Response(
+                    200,
+                    content=(
+                        b'data: {"choices":[{"delta":{"content":"Nav OK"}}]}\n\n'
+                        b"data: [DONE]\n\n"
+                    ),
+                )
+
+            with patch.dict(os.environ, {"AGENT_TELEMETRY_LOG": str(log_path)}):
+                app = create_app(settings=cloud_settings, transport=httpx.MockTransport(handler))
+                async with httpx.AsyncClient(transport=httpx.ASGITransport(app=app), base_url="http://testserver") as client:
+                    response = await client.post(
+                        "/api/chat",
+                        headers={"Authorization": "Bearer " + cloud_settings.token},
+                        json={
+                            "model": "auto:orchestrate",
+                            "prompt": "Revisa selector",
+                            "project": "web",
+                            "files": ["page.ts#L1-L2"],
+                            "task_category": "navegacion",
+                            "stack": "nodejs",
+                        },
+                    )
+
+            self.assertEqual(response.status_code, 200)
+            record = json.loads(log_path.read_text(encoding="utf-8").strip().splitlines()[-1])
+            self.assertEqual(record["category"], "navegacion")
+            self.assertEqual(record["stack"], "nodejs")
+            self.assertTrue(record["has_line_range"])
+
+    async def test_telemetry_summary_endpoint_exposes_quota_alert(self):
+        from app.telemetry import record_telemetry
+
+        with tempfile.TemporaryDirectory() as tmpdir:
+            log_path = Path(tmpdir) / "telemetry.jsonl"
+            with patch.dict(os.environ, {"AGENT_TELEMETRY_LOG": str(log_path)}):
+                record_telemetry(
+                    category="boilerplate",
+                    provider="groq",
+                    model="groq:openai/gpt-oss-120b",
+                    est_in_tokens=12,
+                    est_out_tokens=20,
+                    duration_ms=120,
+                    status="ok",
+                    quota_remaining_pct=15.0,
+                    stack="python",
+                    has_line_range=True,
+                )
+                saved = json.loads(log_path.read_text(encoding="utf-8").strip().splitlines()[-1])
+                self.assertTrue(saved["quota_alert"])
+                self.assertEqual(saved["stack"], "python")
+                self.assertTrue(saved["has_line_range"])
+
+                app = create_app(settings=self.settings)
+                async with httpx.AsyncClient(transport=httpx.ASGITransport(app=app), base_url="http://testserver") as client:
+                    unauth = await client.get("/api/telemetry/summary")
+                    self.assertEqual(unauth.status_code, 401)
+                    resp = await client.get(
+                        "/api/telemetry/summary",
+                        headers={"Authorization": "Bearer " + self.settings.token},
+                    )
+            self.assertEqual(resp.status_code, 200)
+            payload = resp.json()
+            self.assertTrue(payload["quota_alert_active"])
+            self.assertTrue(payload["quota_alert"])
+            self.assertEqual(payload["lowest_quota_remaining_pct"], 15.0)
+            self.assertEqual(payload["quota_remaining_pct"], 15.0)
+            self.assertEqual(payload["quota_alerts"], 1)
+            self.assertIn("groq", payload["by_provider"])
+            self.assertIn("boilerplate", payload["by_category"])
+
 
 if __name__ == "__main__":
     unittest.main()

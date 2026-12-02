@@ -35,7 +35,7 @@ from app.providers import (
     stream_ollama_chat,
     stream_openai_compatible_chat,
 )
-from app.telemetry import elapsed_ms, estimate_tokens, record_telemetry
+from app.telemetry import elapsed_ms, estimate_tokens, record_telemetry, summarize_telemetry
 
 MAX_PROMPT_LENGTH = 4000
 MAX_OUTPUT_TOKENS = 256
@@ -164,6 +164,7 @@ class ChatRequest(BaseModel):
             "boilerplate",
             "secretos_offline",
             "vision",
+            "navegacion",
             "auditoria",
             "documentacion_wiki",
         ]
@@ -349,6 +350,7 @@ async def _stream_chat_candidates(
     out_chars = 0
     meta_out: Dict[str, object] = {}
 
+    has_line_range = any("#L" in f for f in (request.files or []))
     for index, route in enumerate(candidates):
         attempts += 1
         retries = index
@@ -395,6 +397,8 @@ async def _stream_chat_candidates(
                 calls=attempts,
                 retries=retries,
                 quota_remaining_pct=quota_pct if isinstance(quota_pct, float) else None,
+                stack=request.stack,
+                has_line_range=has_line_range,
             )
             yield _event("done")
             return
@@ -426,6 +430,8 @@ async def _stream_chat_candidates(
                 status="fail",
                 calls=attempts,
                 retries=retries,
+                stack=request.stack,
+                has_line_range=has_line_range,
             )
             yield _event("error", detail=last_error)
             return
@@ -440,6 +446,8 @@ async def _stream_chat_candidates(
         status="fail",
         calls=attempts,
         retries=retries,
+        stack=request.stack,
+        has_line_range=has_line_range,
     )
     if len(candidates) == 1 and candidates[0].provider == "ollama":
         if "límite de espera" in last_error:
@@ -527,6 +535,10 @@ def create_app(
         except FileNotFoundError as error:
             raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=str(error)) from error
         return {"project": project_name, "files": files}
+
+    @app.get("/api/telemetry/summary")
+    async def get_telemetry_summary(_: bool = Depends(require_agent_token)) -> dict:
+        return summarize_telemetry(days=7)
 
     @app.post("/api/chat")
     async def chat(

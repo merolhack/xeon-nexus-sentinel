@@ -170,7 +170,7 @@ def plan_execution_candidates(
                 )
             if "openai/gpt-oss-120b" in groq_models:
                 candidates.append(ProviderRoute("groq:openai/gpt-oss-120b", "groq", "openai/gpt-oss-120b"))
-        elif task_category in ("edicion_codigo", "documentacion_wiki"):
+        elif task_category in ("edicion_codigo", "documentacion_wiki", "navegacion"):
             if "nvidia/nemotron-3.5-lightning-30b-a3b" in nvidia_models:
                 candidates.append(
                     ProviderRoute(
