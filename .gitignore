@@ -36,3 +36,6 @@ yarn-error.log*
 
 # Base de datos local de conocimiento
 .codebase-memory/
+
+# Artefactos locales de TypeScript
+dashboard/tsconfig.tsbuildinfo
