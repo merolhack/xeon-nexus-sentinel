@@ -32,6 +32,33 @@ export interface OllamaNodeProfile {
 
 export type OllamaChatMode = "chat" | "propose_diff";
 
+export type OllamaTaskCategory =
+  | "arquitectura"
+  | "edicion_codigo"
+  | "boilerplate"
+  | "secretos_offline"
+  | "vision"
+  | "navegacion"
+  | "auditoria"
+  | "documentacion_wiki";
+
+export type OllamaStackProfile = "python" | "nodejs" | "wordpress" | "otro";
+
+export interface OllamaTelemetrySummary {
+  days: number;
+  total_calls: number;
+  ok_calls: number;
+  fail_calls: number;
+  est_in_tokens: number;
+  est_out_tokens: number;
+  retries: number;
+  truncated: number;
+  quota_alerts: number;
+  lowest_quota_remaining_pct: number | null;
+  quota_alert_active: boolean;
+  latest_quota_by_provider: Record<string, number>;
+}
+
 export interface OllamaMetaInfo {
   provider: string;
   model: string;
@@ -49,6 +76,8 @@ export interface StreamOllamaOptions {
   project?: string;
   files?: string[];
   mode?: OllamaChatMode;
+  taskCategory?: OllamaTaskCategory;
+  stack?: OllamaStackProfile;
   onMeta?: (meta: OllamaMetaInfo) => void;
 }
 
@@ -331,6 +360,62 @@ export async function fetchWslProjectFiles(
   return payload.files.filter((item): item is string => typeof item === "string");
 }
 
+export function validateLineRange(raw: string): string {
+  const trimmed = raw.trim();
+  if (!trimmed) {
+    return "";
+  }
+  const match = /^(?:#?L)?(\d+)-L?(\d+)$/i.exec(trimmed);
+  if (!match) {
+    throw new Error("Rango inválido. Usa el formato #L10-L45 (o déjalo vacío).");
+  }
+  const start = Number.parseInt(match[1], 10);
+  const end = Number.parseInt(match[2], 10);
+  if (start < 1 || end < start || end > 5000) {
+    throw new Error("El rango de líneas debe cumplir 1 <= inicio <= fin <= 5000.");
+  }
+  return `#L${start}-L${end}`;
+}
+
+export async function fetchTelemetrySummary(
+  endpoint: string,
+  token: string,
+): Promise<OllamaTelemetrySummary | null> {
+  try {
+    const payload = await fetchAgentJson(endpoint, token, "/api/telemetry/summary");
+    if (!isRecord(payload) || typeof payload.total_calls !== "number") {
+      return null;
+    }
+    const latestQuota: Record<string, number> = {};
+    if (isRecord(payload.latest_quota_by_provider)) {
+      for (const [k, v] of Object.entries(payload.latest_quota_by_provider)) {
+        if (typeof v === "number") {
+          latestQuota[k] = v;
+        }
+      }
+    }
+    return {
+      days: typeof payload.days === "number" ? payload.days : 7,
+      total_calls: payload.total_calls,
+      ok_calls: typeof payload.ok_calls === "number" ? payload.ok_calls : 0,
+      fail_calls: typeof payload.fail_calls === "number" ? payload.fail_calls : 0,
+      est_in_tokens: typeof payload.est_in_tokens === "number" ? payload.est_in_tokens : 0,
+      est_out_tokens: typeof payload.est_out_tokens === "number" ? payload.est_out_tokens : 0,
+      retries: typeof payload.retries === "number" ? payload.retries : 0,
+      truncated: typeof payload.truncated === "number" ? payload.truncated : 0,
+      quota_alerts: typeof payload.quota_alerts === "number" ? payload.quota_alerts : 0,
+      lowest_quota_remaining_pct:
+        typeof payload.lowest_quota_remaining_pct === "number"
+          ? payload.lowest_quota_remaining_pct
+          : null,
+      quota_alert_active: Boolean(payload.quota_alert_active),
+      latest_quota_by_provider: latestQuota,
+    };
+  } catch {
+    return null;
+  }
+}
+
 function parseEventFrame(frame: string): OllamaStreamEvent | null {
   const dataLine = frame
     .split(/\r?\n/)
@@ -421,6 +506,12 @@ export async function streamOllamaPrompt(
     prompt,
     mode: options?.mode || "chat",
   };
+  if (options?.taskCategory) {
+    requestBody.task_category = options.taskCategory;
+  }
+  if (options?.stack) {
+    requestBody.stack = options.stack;
+  }
   if (options?.project) {
     requestBody.project = options.project;
     if (options.files && options.files.length > 0) {

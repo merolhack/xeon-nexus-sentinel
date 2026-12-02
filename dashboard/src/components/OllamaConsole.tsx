@@ -19,6 +19,7 @@ import {
 import {
   deleteOllamaProfile,
   fetchOllamaCatalog,
+  fetchTelemetrySummary,
   fetchWslProjectFiles,
   fetchWslProjects,
   getActiveOllamaProfileId,
@@ -28,9 +29,13 @@ import {
   OllamaMetaInfo,
   OllamaNodeProfile,
   OllamaOrchestrationInfo,
+  OllamaStackProfile,
+  OllamaTaskCategory,
+  OllamaTelemetrySummary,
   setActiveOllamaProfileId,
   streamOllamaPrompt,
   upsertOllamaProfile,
+  validateLineRange,
   WslProject,
 } from "../lib/ollama";
 
@@ -56,8 +61,12 @@ export default function OllamaConsole() {
   const [projectFiles, setProjectFiles] = useState<string[]>([]);
   const [selectedFiles, setSelectedFiles] = useState<string[]>([]);
   const [fileQuery, setFileQuery] = useState("");
+  const [fileLineRanges, setFileLineRanges] = useState<Record<string, string>>({});
   const [loadingFiles, setLoadingFiles] = useState(false);
   const [chatMode, setChatMode] = useState<OllamaChatMode>("chat");
+  const [taskCategory, setTaskCategory] = useState<OllamaTaskCategory | "">("");
+  const [stackProfile, setStackProfile] = useState<OllamaStackProfile | "">("");
+  const [telemetrySummary, setTelemetrySummary] = useState<OllamaTelemetrySummary | null>(null);
 
   const [prompt, setPrompt] = useState("");
   const [response, setResponse] = useState("");
@@ -79,12 +88,13 @@ export default function OllamaConsole() {
       try {
         const baseUrl = normalizeOllamaAgentUrl(rawEndpoint);
         setEndpoint(baseUrl);
-        const [catalog, wslProjects] = await Promise.all([
+        const [catalog, wslProjects, summary] = await Promise.all([
           fetchOllamaCatalog(baseUrl, rawToken),
           fetchWslProjects(baseUrl, rawToken).catch(() => ({
             root_configured: false,
             projects: [],
           })),
+          fetchTelemetrySummary(baseUrl, rawToken),
         ]);
 
         setModels(catalog.models);
@@ -92,6 +102,7 @@ export default function OllamaConsole() {
         setModel(catalog.models[0] || "");
         setProjectsRootReady(wslProjects.root_configured);
         setProjects(wslProjects.projects);
+        setTelemetrySummary(summary);
         setConnected(true);
         setShowCredentials(false);
 
@@ -240,6 +251,14 @@ export default function OllamaConsole() {
     setSending(true);
 
     try {
+      const filesWithRanges =
+        selectedFiles.length > 0
+          ? selectedFiles.map((filePath) => {
+              const range = validateLineRange(fileLineRanges[filePath] || "");
+              return range ? `${filePath}${range}` : filePath;
+            })
+          : undefined;
+
       await streamOllamaPrompt(
         endpoint,
         agentToken,
@@ -250,11 +269,17 @@ export default function OllamaConsole() {
         },
         {
           project: selectedProject || undefined,
-          files: selectedFiles.length > 0 ? selectedFiles : undefined,
+          files: filesWithRanges,
           mode: chatMode,
+          taskCategory: taskCategory || undefined,
+          stack: stackProfile || undefined,
           onMeta: (meta) => setResponseMeta(meta),
         },
       );
+      const updatedSummary = await fetchTelemetrySummary(endpoint, agentToken);
+      if (updatedSummary) {
+        setTelemetrySummary(updatedSummary);
+      }
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : "La inferencia no se completó.");
     } finally {
@@ -301,6 +326,19 @@ export default function OllamaConsole() {
           >
             {connected ? "AGENTE CONECTADO" : "SIN VERIFICAR"}
           </span>
+          {telemetrySummary && telemetrySummary.lowest_quota_remaining_pct !== null && (
+            <span
+              className={`text-xs px-2.5 py-1 rounded font-mono border ${
+                telemetrySummary.quota_alert_active
+                  ? "bg-amber-950/80 border-amber-600 text-amber-300"
+                  : "bg-darkbg border-bordercolor text-gray-300"
+              }`}
+              title="Cuota mínima restante reportada en los últimos 7 días"
+            >
+              CUOTA {telemetrySummary.lowest_quota_remaining_pct.toFixed(0)}%
+              {telemetrySummary.quota_alert_active ? " (<=20%)" : ""}
+            </span>
+          )}
         </div>
       </div>
 
@@ -497,6 +535,49 @@ export default function OllamaConsole() {
         </label>
       </div>
 
+      {/* Controles de ahorro: categoría de tarea y perfil de stack */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-4">
+        <label className="block text-xs text-gray-300">
+          Categoría de tarea (enrutamiento)
+          <select
+            value={taskCategory}
+            onChange={(event) =>
+              setTaskCategory(event.target.value as OllamaTaskCategory | "")
+            }
+            disabled={!connected || sending}
+            className="mt-1 w-full bg-darkbg border border-bordercolor rounded-lg px-3 py-2 text-sm text-white disabled:opacity-50"
+          >
+            <option value="">Automática según contexto</option>
+            <option value="edicion_codigo">edicion_codigo</option>
+            <option value="boilerplate">boilerplate</option>
+            <option value="arquitectura">arquitectura</option>
+            <option value="auditoria">auditoria</option>
+            <option value="documentacion_wiki">documentacion_wiki</option>
+            <option value="navegacion">navegacion</option>
+            <option value="vision">vision</option>
+            <option value="secretos_offline">secretos_offline (solo local)</option>
+          </select>
+        </label>
+
+        <label className="block text-xs text-gray-300">
+          Perfil de stack (contexto mínimo)
+          <select
+            value={stackProfile}
+            onChange={(event) =>
+              setStackProfile(event.target.value as OllamaStackProfile | "")
+            }
+            disabled={!connected || sending}
+            className="mt-1 w-full bg-darkbg border border-bordercolor rounded-lg px-3 py-2 text-sm text-white disabled:opacity-50"
+          >
+            <option value="">Sin perfil específico</option>
+            <option value="python">python</option>
+            <option value="nodejs">nodejs</option>
+            <option value="wordpress">wordpress</option>
+            <option value="otro">otro</option>
+          </select>
+        </label>
+      </div>
+
       {/* Contexto de archivos del proyecto seleccionado (solo lectura) */}
       {selectedProject && (
         <div className="mb-4 p-3 rounded-lg bg-darkbg/60 border border-bordercolor">
@@ -572,6 +653,32 @@ export default function OllamaConsole() {
                   </label>
                 );
               })}
+            </div>
+          )}
+
+          {selectedFiles.length > 0 && (
+            <div className="mt-2 pt-2 border-t border-bordercolor/60 space-y-1.5">
+              <p className="text-[11px] text-gray-400">
+                Rango opcional por archivo (ej. <code className="text-neoncyan">#L10-L45</code>) para ahorrar tokens:
+              </p>
+              {selectedFiles.map((filePath) => (
+                <div key={filePath} className="flex items-center gap-2 text-xs">
+                  <span className="font-mono text-gray-300 truncate flex-1">{filePath}</span>
+                  <input
+                    type="text"
+                    value={fileLineRanges[filePath] || ""}
+                    onChange={(event) =>
+                      setFileLineRanges((prev) => ({
+                        ...prev,
+                        [filePath]: event.target.value,
+                      }))
+                    }
+                    placeholder="#L1-L80"
+                    aria-label={`Rango de líneas para ${filePath}`}
+                    className="w-28 bg-darkbg border border-bordercolor rounded px-2 py-1 text-xs font-mono text-white focus:outline-none focus:border-accent"
+                  />
+                </div>
+              ))}
             </div>
           )}
         </div>
