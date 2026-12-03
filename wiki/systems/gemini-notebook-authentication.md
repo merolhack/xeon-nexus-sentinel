@@ -119,6 +119,13 @@ El bundle generado contiene 38 documentos y 308187 caracteres: `AGENTS.md`, `SPE
 
 La llamada de carga completa agotó el límite de 10 segundos. La consulta posterior encontró 161 fuentes en total y seis fuentes Xeon, con dos fuentes tituladas `XEON-NEXUS-SENTINEL-LLM-WIKI-MASTER.md`. El aumento del conteo confirma que se registró otra fuente, pero no se leyó su contenido remoto y la fuente anterior no se eliminó. No repetir la carga ni borrar una versión hasta poder distinguirlas con una lectura segura.
 
+---
+
+## Regla Operativa para Autenticación Interactiva (2026-12-03)
+
+- **PROHIBIDO** que un agente de IA ejecute `node.exe scripts/sync-wiki-to-notebook.mjs --setup-auth` mediante `run_command` (terminal en segundo plano): al correr fuera de la sesión interactiva de escritorio, la ventana gráfica de Chromium no se muestra al usuario y el comando queda colgado indefinidamente.
+- **OBLIGATORIO:** cuando `notebooklm-mcp` reporte `authenticated: false`, el agente DEBE invocar directamente la herramienta MCP **`notebooklm-mcp:setup_auth`** (vía `call_mcp_tool`), esperar a que el usuario complete el inicio de sesión en la ventana del navegador que se abre en su escritorio, y posteriormente ejecutar `node.exe scripts/sync-wiki-to-notebook.mjs --if-changed`.
+
 La documentación del bundle no contiene los archivos de aprovisionamiento que aún requieren una revisión local de credenciales. No compartir esos archivos ni afirmar que el repositorio completo está libre de secretos basándose únicamente en el escaneo del bundle.
 
 ## Referencias

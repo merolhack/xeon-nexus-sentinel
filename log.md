@@ -382,3 +382,7 @@ Registro cronológico acumulativo (append-only) de decisiones de diseño, tareas
    - **Ollama Cloud:** Verificado retiro de capa gratuita (`402 Payment Required` en `gemma4:cloud`, `410 Gone` en `glm-4.7:cloud`, `minimax-m2.1:cloud`, `minimax-m2:cloud`). Eliminados los 4 modelos `:cloud`, comentados `gemma4:cloud` y `cuota_semanal_disponible()` en `ollama_mcp_server.py`, y actualizados `GEMINI.md` y `AGENTS.md`.
    - **LiteLLM + Aider CLI:** Creado `start-litellm.ps1` con manejo de `UnsafeMasterKeyError` en desarrollo local. Actualizado `qwen3-agent-no-think` en `config.yaml` a `ollama_chat/qwen3:8b-8k` con `think: false`, resolviendo el bucle infinito de `THINKING` y el spillover `20%/80% CPU/GPU` (`CUDA OOM`). Validado en Aider CLI `0.86.2` (`651` tokens enviados, `14` recibidos, `100% GPU`).
    - **LLM Wiki:** Ingestada sección 15 y lecciones aprendidas en `wiki/systems/local-autonomous-agent-stack-vixl-litellm.md`, actualizado `index.md`.
+
+85. **Regla Operativa para Autenticación Interactiva de NotebookLM (`setup_auth` vía MCP) (2026-12-03):**
+   - **Incidente:** Lanzar `node.exe scripts/sync-wiki-to-notebook.mjs --setup-auth` desde `run_command` no muestra la ventana gráfica de Chromium al usuario y deja el proceso colgado.
+   - **Corrección:** Documentado en `AGENTS.md` (Mandato 5) y `wiki/systems/gemini-notebook-authentication.md` que ante `authenticated: false` se debe invocar directamente la herramienta MCP `notebooklm-mcp:setup_auth` y luego sincronizar con `--if-changed`.
