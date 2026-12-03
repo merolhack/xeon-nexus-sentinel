@@ -286,3 +286,37 @@ No se pudo leer el buffer visual de la terminal de LiteLLM porque esta sesión d
 La evidencia, la matriz para distinguir fallos de proveedor/sandbox y la secuencia de diagnóstico están modularizadas en [Diagnóstico de turnos agénticos sin respuesta en Vixl](../concepts/vixl-agent-no-response-troubleshooting.md).
 
 La autenticación de la sincronización con Gemini Notebook depende del contexto Windows/WSL que inicia el MCP; ver [Autenticación y sincronización de Gemini Notebook](./gemini-notebook-authentication.md).
+
+---
+
+## 15. Integración de Aider CLI en el Stack Local y Lecciones Aprendidas (2026-12-03)
+
+Se integró **Aider CLI** (`aider 0.86.2` en WSL2) al stack local de inferencia (`Aider CLI / Vixl → LiteLLM Proxy :4000 → Ollama :11434`), con acceso opcional a los modelos en la nube configurados en LiteLLM (`groq-gpt-oss-120b`, `kimi-k3-pro-nvidia`, `nemotron-super-vl-nvidia`, `nemotron-lightning-nvidia`).
+
+### Configuración validada en WSL2 para Aider CLI
+```bash
+export OPENAI_API_BASE="http://localhost:4000/v1"
+export OPENAI_API_KEY="sk-litellm-local-1234"
+aider --model openai/qwen3-agent-no-think --timeout 300
+```
+
+### Ajuste en `config.yaml` y script de arranque (`start-litellm.ps1`)
+En `C:\Users\lenin\Documents\AIDevelopment\ollama\qwen3-8b-8k\config.yaml`, el alias `qwen3-agent-no-think` se actualizó para usar el proveedor nativo `ollama_chat/` y el modelo `qwen3:8b-8k`:
+
+```yaml
+  - model_name: qwen3-agent-no-think
+    litellm_params:
+      # Usa el proveedor nativo ollama_chat/ con qwen3:8b-8k (100% GPU) y think: false
+      model: ollama_chat/qwen3:8b-8k
+      api_base: http://127.0.0.1:11434
+      think: false
+```
+
+Además, se creó `C:\Users\lenin\Documents\AIDevelopment\ollama\qwen3-8b-8k\start-litellm.ps1` para iniciar y validar LiteLLM en el puerto `4000` (cargando `.env` si existe, activando `LITELLM_DANGEROUSLY_PERMIT_WEAK_OR_UNSET_MASTER_KEY=true` cuando falta `LITELLM_MASTER_KEY`, y verificando `/health/liveliness` y `/v1/models`).
+
+### 15.1. Lecciones Aprendidas
+1. **Retiro de capa gratuita en Ollama Cloud:** `gemma4:cloud` devolvió `HTTP 402 Payment Required` y `glm-4.7:cloud`, `minimax-m2.1:cloud` y `minimax-m2:cloud` devolvieron `HTTP 410 Gone`. Se eliminaron los 4 modelos `:cloud` de Ollama local, se comentó `gemma4:cloud` y la llamada a `cuota_semanal_disponible()` en `ollama_mcp_server.py` (sin borrar código), y se actualizaron `GEMINI.md` y `AGENTS.md`.
+2. **Arranque de Ollama desde rutas UNC de WSL:** `ollama app.exe` puede quedar colgado en la bandeja del sistema sin levantar `:11434` o fallar con `Unable to init instance` si se lanza desde `\\wsl.localhost\...`. Solución: iniciar `ollama.exe serve` con `-WorkingDirectory "C:\Users\lenin"`.
+3. **`UnsafeMasterKeyError` en LiteLLM:** Las versiones actuales de LiteLLM rechazan arrancar si `LITELLM_MASTER_KEY` no está definida. Para desarrollo local sin romper la configuración de clientes como Vixl/Aider, se debe definir `LITELLM_DANGEROUSLY_PERMIT_WEAK_OR_UNSET_MASTER_KEY=true` (automatizado en `start-litellm.ps1`).
+4. **CUDA OOM y spillover a CPU en GPU de 8 GB:** `qwen3:8b-agent` con `num_ctx = 16384` consume `7.8 GB` y provoca `CUDA error: out of memory` o derrame `20%/80% CPU/GPU` en la RTX 4060 (8 GB). Cambiar a `qwen3:8b-8k` (`num_ctx = 8192`, `6.2 GB`) mantiene el modelo **`100% GPU`** dejando `~1.9 GB` de VRAM libre.
+5. **Bucle infinito de `THINKING` en Qwen3:** Usar `openai/qwen3:8b-agent` con `extra_body: { think: false }` y `drop_params: true` no desactivaba el pensamiento en `/v1/chat/completions`, provocando bucles infinitos. Usar el proveedor nativo `ollama_chat/qwen3:8b-8k` con `think: false` directo en `litellm_params` desactiva el pensamiento de forma efectiva (validado en Aider CLI: `651` tokens enviados, `14` recibidos, `0` bucles).

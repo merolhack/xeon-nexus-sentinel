@@ -377,3 +377,8 @@ Registro cronológico acumulativo (append-only) de decisiones de diseño, tareas
    - **CI (`CI Ollama Agent`):** Corregido `Post Set up Python 3.12` eliminando `--no-cache-dir` en `pip install` para compatibilidad con `cache: 'pip'` (run `46920360510` en `success`).
    - **Ingesta modular:** Actualizados `wiki/concepts/token-orchestration-and-budget.md`, `wiki/systems/remote-prompt-dispatch.md`, `wiki/guides/tailscale-proliant-enrollment.md`, `wiki/guides/README.md`, `wiki/synthesis/README.md`, `index.md` y compilado `wiki/master-wiki-bundle.md`.
    - **Operación:** Detenidos ambos daemons locales en segundo plano (`ollama serve` y `ollama-agent`).
+
+84. **Integración de Aider CLI al Stack Local, Retiro de Ollama Cloud y Optimización `100% GPU` (2026-12-03):**
+   - **Ollama Cloud:** Verificado retiro de capa gratuita (`402 Payment Required` en `gemma4:cloud`, `410 Gone` en `glm-4.7:cloud`, `minimax-m2.1:cloud`, `minimax-m2:cloud`). Eliminados los 4 modelos `:cloud`, comentados `gemma4:cloud` y `cuota_semanal_disponible()` en `ollama_mcp_server.py`, y actualizados `GEMINI.md` y `AGENTS.md`.
+   - **LiteLLM + Aider CLI:** Creado `start-litellm.ps1` con manejo de `UnsafeMasterKeyError` en desarrollo local. Actualizado `qwen3-agent-no-think` en `config.yaml` a `ollama_chat/qwen3:8b-8k` con `think: false`, resolviendo el bucle infinito de `THINKING` y el spillover `20%/80% CPU/GPU` (`CUDA OOM`). Validado en Aider CLI `0.86.2` (`651` tokens enviados, `14` recibidos, `100% GPU`).
+   - **LLM Wiki:** Ingestada sección 15 y lecciones aprendidas en `wiki/systems/local-autonomous-agent-stack-vixl-litellm.md`, actualizado `index.md`.
