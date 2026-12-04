@@ -386,3 +386,8 @@ Registro cronológico acumulativo (append-only) de decisiones de diseño, tareas
 85. **Regla Operativa para Autenticación Interactiva de NotebookLM (`setup_auth` vía MCP) (2026-12-03):**
    - **Incidente:** Lanzar `node.exe scripts/sync-wiki-to-notebook.mjs --setup-auth` desde `run_command` no muestra la ventana gráfica de Chromium al usuario y deja el proceso colgado.
    - **Corrección:** Documentado en `AGENTS.md` (Mandato 5) y `wiki/systems/gemini-notebook-authentication.md` que ante `authenticated: false` se debe invocar directamente la herramienta MCP `notebooklm-mcp:setup_auth` y luego sincronizar con `--if-changed`.
+
+86. **Observabilidad de LiteLLM con OpenTelemetry y Jaeger (2026-12-03):**
+   - **Dependencias:** Instalados `opentelemetry-api`, `opentelemetry-sdk` y `opentelemetry-exporter-otlp` en `litellm-env` tras detectar `ModuleNotFoundError: No module named 'opentelemetry.sdk'` al reiniciar LiteLLM con `callbacks: ["otel"]`.
+   - **Validación:** Reiniciado LiteLLM en `:4000` (`HTTP 200`), ejecutada prueba de chat (`qwen3-agent-no-think`, `83` tokens totales) y verificada la UI de Jaeger en `:16686`. Añadidas `OTEL_EXPORTER`, `OTEL_ENDPOINT` y `OTEL_SERVICE_NAME="litellm-proxy"` en `start-litellm.ps1`, confirmando en `/api/services` y `/api/traces` la traza `b1e5e93535fc0c151bc19aca94e9e68d` (`raw_gen_ai_request`).
+   - **LLM Wiki:** Creado `wiki/systems/litellm-opentelemetry-jaeger-observability.md` y enlazado en `index.md`.
