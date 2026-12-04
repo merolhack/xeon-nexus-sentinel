@@ -391,3 +391,12 @@ Registro cronológico acumulativo (append-only) de decisiones de diseño, tareas
    - **Dependencias:** Instalados `opentelemetry-api`, `opentelemetry-sdk` y `opentelemetry-exporter-otlp` en `litellm-env` tras detectar `ModuleNotFoundError: No module named 'opentelemetry.sdk'` al reiniciar LiteLLM con `callbacks: ["otel"]`.
    - **Validación:** Reiniciado LiteLLM en `:4000` (`HTTP 200`), ejecutada prueba de chat (`qwen3-agent-no-think`, `83` tokens totales) y verificada la UI de Jaeger en `:16686`. Añadidas `OTEL_EXPORTER`, `OTEL_ENDPOINT` y `OTEL_SERVICE_NAME="litellm-proxy"` en `start-litellm.ps1`, confirmando en `/api/services` y `/api/traces` la traza `b1e5e93535fc0c151bc19aca94e9e68d` (`raw_gen_ai_request`).
    - **LLM Wiki:** Creado `wiki/systems/litellm-opentelemetry-jaeger-observability.md` y enlazado en `index.md`.
+
+87. **Integración del Servidor MCP `litellm` en Antigravity IDE (2026-12-03):**
+   - **Diagnóstico IPv4/IPv6:** `litellm-mcp-server@latest` fallaba con `fetch failed` usando `http://localhost:4000` (resolución IPv6 `::1` de Node.js en Windows frente a Uvicorn en `0.0.0.0:4000`). Corregido a `http://127.0.0.1:4000` en `mcp_config.json`.
+   - **Validación:** Tras refrescar *Manage MCP servers* (`litellm 11/11`), `litellm:list_models` devolvió los `5` modelos activos. Documentado en `wiki/systems/litellm-opentelemetry-jaeger-observability.md` (sección 6).
+
+88. **Actualización de Modelos Ollama, Alineación `qwen3:8b-8k` (LiteLLM ↔ MCP) y Limpieza Operativa (2026-12-04):**
+   - **Modelos y Modelfiles:** Ejecutado `ollama pull qwen3-vl:8b-instruct`; creado `Modelfile.8k` y actualizado `Modelfile` para derivar ambos (`qwen3:8b-8k` y `qwen3:8b-agent`) directamente `FROM qwen3:8b` sin dependencia en cadena; creado `update-models.ps1` y recreados ambos derivados.
+   - **Alineación óptima:** Unificado `ollama_mcp_server.py` (`LOCAL_MODEL = "qwen3:8b-8k"`) con `config.yaml` de LiteLLM (`100% GPU`, `6.2 GB` VRAM en RTX 4060 `8 GB`, evitando *thrashing* en VRAM y spillover a CPU) y actualizado `AGENTS.md` (Mandato 1). Validado `py_compile` en `ollama_mcp_server.py`.
+   - **Limpieza y arquitectura:** Eliminada carpeta literal anómala `%USERPROFILE%\.cache\codebase-memory-mcp\_config.db` en `qwen3-8b-8k\`. Documentada en `wiki/systems/local-autonomous-agent-stack-vixl-litellm.md` (sección 16) la decisión de mantener el runtime Ollama/LiteLLM/MCP en Windows nativo desacoplado de `xeon-nexus-sentinel` (WSL2).

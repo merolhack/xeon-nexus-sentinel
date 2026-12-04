@@ -1,9 +1,9 @@
 # XEON-NEXUS-SENTINEL-LLM-WIKI-MASTER.md — Compendio Maestro de Conocimiento Xeon-Nexus-Sentinel
 - **Notebook URL:** https://notebook.google.com/notebook/1bd607be-628c-4228-a1f5-5b4f5dd59093
 - **Arquitectura:** Google OKF v0.2 + Karpathy 3-Layer LLM Wiki (`raw/`, `wiki/`, `SPEC.md`)
-- **Archivos Compilados:** 43
-- **SHA-256:** `c81e58cc2e6e81106716d29db6e6ccf7089b9585034fd0e1235eabc35173f726`
-- **Fecha de Compilación:** 2026-12-02T13:49:07.143Z
+- **Archivos Compilados:** 46
+- **SHA-256:** `2760306243b1c5f358db591d539d96445bbc21cf7e0730ce54ca52d851efc72a`
+- **Fecha de Compilación:** 2026-12-04T22:09:45.571Z
 
 
 ================================================================================
@@ -23,7 +23,7 @@ Este documento establece las **reglas estrictas y de cumplimiento obligatorio** 
 >
 > 1. **Gobernanza Dual de Inferencia Secundaria (`ollama-local` vs `nvidia-nim`):**
 >    - El agente DEBE utilizar siempre ambos servidores MCP dependiendo estrictamente del caso de uso:
->      * **`ollama-local` (`consultar_modelo_local`):** Es la salvaguarda obligatoria para cuando se esté **offline (sin conexión a internet)** o cuando se procesen **secretos, credenciales, tokens y claves privadas** que nunca deben salir de la máquina local. Consulta primero `gemma4:cloud` si hay cuota y cae automáticamente al modelo local `qwen3:8b-8k`. Queda estrictamente prohibido intentar invocar comandos interactivos en consola (`ollama run`) que bloqueen la terminal.
+>      * **`ollama-local` (`consultar_modelo_local`):** Es la salvaguarda obligatoria para cuando se esté **offline (sin conexión a internet)** o cuando se procesen **secretos, credenciales, tokens y claves privadas** que nunca deben salir de la máquina local. Utiliza directamente el modelo local `qwen3:8b-8k` (`100% GPU`, `6.2 GB` VRAM, alineado con LiteLLM; `gemma4:cloud` ya no se usa porque Ollama Cloud eliminó la capa gratuita). Queda estrictamente prohibido intentar invocar comandos interactivos en consola (`ollama run`) que bloqueen la terminal.
 >      * **`nvidia-nim` (`consultar_modelo_nvidia` y `analizar_imagen_nvidia`):** Se DEBE utilizar de forma prioritaria para tareas complejas, visión multimodal, razonamiento y consultas técnicas en la nube. Ofrece respuestas más del doble de rápidas (~2s a 4s), sin consumir memoria de la tarjeta gráfica (0 MB VRAM local) y con un criterio técnico superior que evita alucinaciones sobre precios, cuotas y compatibilidades en la nube. Incluye `moonshotai/kimi-k3.1-pro` (1M tokens de contexto masivo y arquitectura) y `nvidia/nemotron-3.5-super-vl-120b` (visión 120B de alta fidelidad).
 >
 > 2. **Siempre leer y actualizar la LLM Wiki como memoria del proyecto:**
@@ -44,6 +44,7 @@ Este documento establece las **reglas estrictas y de cumplimiento obligatorio** 
 >    - El cuaderno oficial de Gemini Notebook para este proyecto es:
 >      `https://notebook.google.com/notebook/1bd607be-628c-4228-a1f5-5b4f5dd59093` (ID de biblioteca: `xeon-nexus-sentinel`).
 >    - Tras cualquier modificación en la wiki, arquitectura o código clave, el agente DEBE sincronizar el compendio maestro con Gemini Notebook ejecutando `npm run wiki:sync-notebook` o utilizando las herramientas MCP de `notebooklm-mcp` (`add_source`).
+>    - Si `notebooklm-mcp` reporta `authenticated: false`, el agente DEBE invocar directamente la herramienta MCP `notebooklm-mcp:setup_auth` (prohibido ejecutar `--setup-auth` vía `run_command`, ya que no muestra la ventana gráfica al usuario).
 >    - El agente DEBE solicitar confirmación explícita al usuario para verificar la actualización en el cuaderno y presentar el resumen de los cambios sincronizados.
 >
 > 6. **Prevención de Bloqueos por Timeout (Anti-Hang y Timeouts Estrictos):**
@@ -208,7 +209,8 @@ Bienvenido a la memoria central de **Xeon-Nexus-Sentinel**. Este índice es la r
 * [remote-mcp-over-tailscale.md](file:///wiki/systems/remote-mcp-over-tailscale.md) — Diferencia entre MCP stdio y HTTP remoto, publicación privada con Tailscale Serve y configuración para VS Code Copilot.
 * [nextjs-dashboard.md](file:///wiki/systems/nextjs-dashboard.md) — Frontend estático exportado para GitHub Pages con panel interactivo y gráficos en tiempo real.
 * [headless-pxe-netboot.md](file:///wiki/systems/headless-pxe-netboot.md) — Servidor PXE/TFTP/HTTP autónomo y pipeline de despliegue desatendido para servidores sin monitor ni teclado.
-* [local-autonomous-agent-stack-vixl-litellm.md](file:///wiki/systems/local-autonomous-agent-stack-vixl-litellm.md) — Stack de agente autónomo local con Vixl IDE, LiteLLM Proxy, Ollama y servidores MCP.
+* [local-autonomous-agent-stack-vixl-litellm.md](file:///wiki/systems/local-autonomous-agent-stack-vixl-litellm.md) — Stack de agente autónomo local con Vixl IDE, Aider CLI, LiteLLM Proxy, Ollama y servidores MCP.
+* [litellm-opentelemetry-jaeger-observability.md](file:///wiki/systems/litellm-opentelemetry-jaeger-observability.md) — Trazado distribuido de LiteLLM con OpenTelemetry (`otlp_http` `:4318`) y Jaeger All-in-One (`:16686`).
 * [hybrid-cloud-inference-nvidia-nim.md](file:///wiki/systems/hybrid-cloud-inference-nvidia-nim.md) — Topología de inferencia híbrida con NVIDIA NIM, Moonshot Kimi K3 Pro (1M contexto) y LiteLLM Proxy.
 * [github-copilot-byok-nvidia-groq.md](file:///wiki/systems/github-copilot-byok-nvidia-groq.md) — Diferencia entre el catálogo de Copilot y BYOK de VS Code para enrutar modelos NVIDIA NIM/Groq por LiteLLM; incluye resultados de validación local.
 * [gemini-notebook-authentication.md](file:///wiki/systems/gemini-notebook-authentication.md) — Autenticación del MCP de NotebookLM y diferencias entre ejecutar la sincronización en Windows y WSL.
@@ -230,7 +232,9 @@ Bienvenido a la memoria central de **Xeon-Nexus-Sentinel**. Este índice es la r
 
 ### 2.1. Guías y Síntesis (`wiki/guides/`, `wiki/synthesis/`)
 * [wiki/guides/README.md](file:///wiki/guides/README.md) — Índice de guías operativas paso a paso.
+* [tailscale-proliant-enrollment.md](file:///wiki/guides/tailscale-proliant-enrollment.md) — Guía reproducible y rollback para enrolar el HP ProLiant ML150 G6 en Tailscale.
 * [wiki/synthesis/README.md](file:///wiki/synthesis/README.md) — Índice de síntesis transversales del ecosistema.
+* [weekly-telemetry-audit-2026-w49.md](file:///wiki/synthesis/weekly-telemetry-audit-2026-w49.md) — Auditoría semanal de telemetría JSONL (2026 W49): consumo por proveedor, latencias y tasa de fallback.
 
 ### 3. Entidades de Hardware e Infraestructura (`wiki/entities/`)
 * [hp-server-node.md](file:///wiki/entities/hp-server-node.md) — Servidor empresarial HP ProLiant ML150 G6 en modo headless con AlmaLinux 9 Minimal.
@@ -240,6 +244,7 @@ Bienvenido a la memoria central de **Xeon-Nexus-Sentinel**. Este índice es la r
 * [hp-ml150-g6-specs.md](file:///raw/hardware/hp-ml150-g6-specs.md) — Manual de especificaciones y capacidades del servidor HP ProLiant ML150 G6.
 * [intel-xeon-lga1366.md](file:///raw/hardware/intel-xeon-lga1366.md) — Características de arquitectura Nehalem/Westmere (SSE4.2, NUMA triple canal).
 * [free-tier-limits.md](file:///raw/cloud/free-tier-limits.md) — Cuotas y límites operativos de Koyeb, Zeabur, Render y GitHub Pages.
+* [mystnodes-deployment.md](file:///wiki/raw/mystnodes-deployment.md) — Guía de despliegue de nodos MystNodes en Windows 11 y AlmaLinux 9.
 
 ---
 
@@ -264,7 +269,7 @@ title: "Nodo Físico: Servidor HP ProLiant ML150 G6"
 description: "Servidor empresarial torre de doble zócalo Xeon operando en modo headless con AlmaLinux 9 Minimal"
 tags: [servidor, hp-proliant, almalinux, headless, ilo, xeon, smart-array, ipxe]
 created: 2026-11-22
-updated: 2026-11-30
+updated: 2026-12-02
 ---
 
 # Nodo Físico: Servidor HP ProLiant ML150 G6 (`hp-server-node`)
@@ -349,6 +354,21 @@ Tras el reinicio del servidor y la cesión de control al almacenamiento SAS loca
   * La hora del RTC y del reloj del sistema ha quedado corregida automáticamente, neutralizando el desfase de fábrica de 2011.
 * **Hoja de Ruta de Expansión y Cargas de Trabajo:** Véase [hardware-upgrades-and-crypto-orchestration.md](../concepts/hardware-upgrades-and-crypto-orchestration.md) para detalles sobre actualización a doble socket Xeon 5600, disipador HP `513944-001`, memorias RDIMM, viabilidad de GPU 75W, compilación de `llama.cpp` (SSE4.2) y orquestación DeNet Storage / Cripto.
 * **Topología de Red y Autonomía 24/7:** Véase [dual-wan-and-repeater-network-topology.md](../systems/dual-wan-and-repeater-network-topology.md) para detalles del desacoplamiento de la laptop mediante repetidor AC1200, IP aliasing y estrategia multi-proveedor (Megacable Fibra + EniNetworks WISP).
+
+## 6. Estado de enrolamiento (2026-12-02) — BLOQUEADO
+
+- **Estado:** `BLOCKED_PENDING_HARDWARE` (P3.1 pospuesto por servidor apagado).
+- **Evidencia de verificación (Windows/WSL):**
+  - `tailscale status`: solo `freelance-work` (Windows) y `moto-g17-power` (Android, offline).
+  - Pruebas SSH (`timeout 2s`): `192.168.137.50:22` → `SSH UNREACHABLE`; `xeon-sentinel.local:22` → `SSH UNREACHABLE`.
+  - Interfaces Windows: `Ethernet` (`192.168.137.1/24`) `Disconnected (0 bps)`; `Ethernet 2` `Up (1 Gbps)` con APIPA `169.254.210.84/16`; `Wi-Fi` (`192.168.1.8/24`) sin MAC `44-1e-a1-6e-d2-e4` en ARP.
+  - Sin host SSH configurado en `~/.ssh/config` (ni en Windows ni en WSL).
+- **Checklist de reactivación:**
+  - ProLiant encendido y con enlace L2 verificable.
+  - IP LAN actual y subred.
+  - Usuario SSH y método de autenticación.
+  - Decisión sobre `Ethernet 2` (DHCP vs estática).
+  - Autorización explícita para revisar `firewalld` (solo revisar).
 
 
 ================================================================================
@@ -739,6 +759,12 @@ Esto exige una base de datos o cola durable, credenciales de agente por nodo, au
 
 Se envió únicamente una pregunta de arquitectura genérica, sin código del repositorio, nombres de host, credenciales ni tokens.
 
+## Evolución P3.2–P3.4 (2026-12-02)
+
+- **Controles de ahorro en Dashboard (`OllamaConsole.tsx`, `ollama.ts`):** Selectores de `task_category` (8 categorías incluyendo `navegacion`), `stack` (`python | nodejs | wordpress | otro`), validador de rango `#L<inicio>-L<fin>` (`1 <= inicio <= fin <= 5000`) por archivo adjunto y badge de cuota (`<= 20%` destacado) alimentado por `GET /api/telemetry/summary`.
+- **Validación automatizada (`CI Ollama Agent`):** `.github/workflows/ollama-agent-ci.yml` ejecuta `python -m unittest discover -s tests -v` (`20/20` OK) y `bash scripts/scan-secrets.sh repo` (`0` hallazgos) en cada cambio sobre `ollama-agent/**`, con compatibilidad `cache: 'pip'` verificada tras el fix `5894765`.
+
+
 | Fuente | Resultado verificable |
 |---|---|
 | Ollama local | `/api/tags` respondió y mostró modelos instalados. La petición de arquitectura a `qwen3:8b-8k` agotó el límite de 10 s sin respuesta. `gemma4:cloud` devolvió HTTP 402 Payment Required. No se obtuvo recomendación de esos modelos. |
@@ -760,6 +786,132 @@ No se enviaron prompts de usuario destinados a ejecutarse en los nodos. La pregu
 
 
 ================================================================================
+# FILE: wiki/systems/litellm-opentelemetry-jaeger-observability.md
+================================================================================
+
+---
+title: Observabilidad de LiteLLM con OpenTelemetry y Jaeger
+type: system
+status: active
+updated: 2026-12-03
+tags:
+  - litellm
+  - opentelemetry
+  - jaeger
+  - observability
+  - ollama
+---
+
+# Observabilidad de LiteLLM con OpenTelemetry y Jaeger
+
+Documentación modular de la integración de trazado distribuido para el proxy **LiteLLM** mediante **OpenTelemetry (OTLP HTTP)** y **Jaeger All-in-One** en el nodo local.
+
+---
+
+## 1. Arquitectura de Trazado
+
+```text
+Cliente (Aider CLI / Vixl / curl)
+        │  HTTP POST /v1/chat/completions (:4000)
+        ▼
+LiteLLM Proxy (callback: "otel")
+        │  OTLP HTTP POST /v1/traces (:4318)
+        ▼
+Jaeger All-in-One (Collector + Query UI :16686)
+```
+
+- **Proxy LiteLLM:** `http://127.0.0.1:4000`
+- **Collector OTLP HTTP:** `http://localhost:4318/v1/traces`
+- **Jaeger UI:** `http://localhost:16686`
+
+---
+
+## 2. Dependencias en `litellm-env`
+
+Al habilitar `callbacks: ["otel"]` en LiteLLM, el entorno virtual `C:\Users\lenin\Documents\AIDevelopment\ollama\qwen3-8b-8k\litellm-env` requiere los paquetes de OpenTelemetry (sin ellos LiteLLM falla al arrancar con `ModuleNotFoundError: No module named 'opentelemetry.sdk'`):
+
+```powershell
+& "C:\Users\lenin\Documents\AIDevelopment\ollama\qwen3-8b-8k\litellm-env\Scripts\pip.exe" install opentelemetry-api opentelemetry-sdk opentelemetry-exporter-otlp
+```
+
+---
+
+## 3. Configuración en `config.yaml`
+
+En `C:\Users\lenin\Documents\AIDevelopment\ollama\qwen3-8b-8k\config.yaml`:
+
+```yaml
+litellm_settings:
+  drop_params: true
+  callbacks: ["otel"]
+  fallbacks:
+    - groq-gpt-oss-120b: ["qwen3-agent-no-think"]
+
+otel:
+  exporter: otlp_http
+  endpoint: http://localhost:4318/v1/traces
+```
+
+---
+
+## 4. Verificación Funcional (2026-12-03)
+
+Prueba ejecutada desde WSL2 contra LiteLLM (`qwen3-agent-no-think` → `ollama_chat/qwen3:8b-8k`):
+
+```bash
+curl -X POST http://localhost:4000/v1/chat/completions \
+  -H "Authorization: Bearer <TOKEN_LOCAL>" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "model": "qwen3-agent-no-think",
+    "messages": [{"role": "user", "content": "Hola, esto es una prueba de Jaeger"}]
+  }'
+```
+
+- **Resultado:** `HTTP 200 OK` (`prompt_tokens: 25`, `completion_tokens: 58`, `total_tokens: 83`).
+- **Jaeger UI (`http://localhost:16686`):** accesible y mostrando trazas activas.
+
+---
+
+## 5. Variables de Entorno en `start-litellm.ps1` y Validación de Trazas `litellm-proxy`
+
+En la verificación inicial de Jaeger UI solo aparecía `Service (1): jaeger-all-in-one` (trazas internas de la propia UI). Para que LiteLLM exporte sus spans con nombre de servicio propio, se añadieron en `C:\Users\lenin\Documents\AIDevelopment\ollama\qwen3-8b-8k\start-litellm.ps1`:
+
+```powershell
+$env:OTEL_EXPORTER = "otlp_http"
+$env:OTEL_ENDPOINT = "http://127.0.0.1:4318/v1/traces"
+$env:OTEL_SERVICE_NAME = "litellm-proxy"
+```
+
+### Validación confirmada en Jaeger (`2026-12-03`)
+Tras reiniciar LiteLLM con estas variables y enviar una petición de prueba (`"Responde solo OK"`, `22` tokens totales):
+- **`GET http://127.0.0.1:16686/api/services`:** devolvió `["jaeger-all-in-one", "litellm-proxy"]`.
+- **`GET http://127.0.0.1:16686/api/traces?service=litellm-proxy&limit=5`:** confirmó la traza `b1e5e93535fc0c151bc19aca94e9e68d` (`operationName: raw_gen_ai_request`, tags `llm.ollama_chat.*`).
+
+Comandos rápidos de verificación en PowerShell:
+```powershell
+(Invoke-WebRequest -Uri "http://127.0.0.1:16686/api/services" -UseBasicParsing -TimeoutSec 5).Content
+(Invoke-WebRequest -Uri "http://127.0.0.1:16686/api/traces?service=litellm-proxy&limit=5" -UseBasicParsing -TimeoutSec 5).Content
+```
+
+---
+
+## 6. Servidor MCP `litellm` en Antigravity IDE (2026-12-03)
+
+Se integró `litellm-mcp-server@latest` en `C:\Users\lenin\.gemini\antigravity\mcp_config.json` exponiendo `11` herramientas (`chat_completion`, `completion`, `list_models`, `health_check`, `create_embedding`, `model_info`, `create_image`, `create_speech`, `rerank`, `key_generate`, `key_info`).
+
+### Lección aprendida: `http://127.0.0.1:4000` vs `http://localhost:4000`
+- Con `LITELLM_BASE_URL: "http://localhost:4000"`, Node.js en Windows resuelve `localhost` a IPv6 (`::1`) y falla con `Error: Failed to connect to LiteLLM: fetch failed`, porque Uvicorn escucha en IPv4 (`0.0.0.0:4000`).
+- **Solución:** fijar `"LITELLM_BASE_URL": "http://127.0.0.1:4000"` y recargar los servidores en *Manage MCP servers* (`Refresh`).
+- **Validación:** tras recargar (`litellm 11/11`), `litellm:list_models` devolvió correctamente los `5` modelos activos (`qwen3-agent-no-think`, `kimi-k3-pro-nvidia`, `nemotron-super-vl-nvidia`, `nemotron-lightning-nvidia`, `groq-gpt-oss-120b`).
+
+### Rol frente a `ollama-local`, `nvidia-nim` y `groq-cloud`
+- **`litellm` MCP:** usar cuando se requiere trazabilidad automática en Jaeger (`litellm-proxy`), fallbacks automáticos (`groq-gpt-oss-120b → qwen3-agent-no-think`) o gateway unificado (`list_models`, `health_check`, `create_embedding`, `rerank`).
+- **`ollama-local`:** mantener para tareas **offline o con secretos/credenciales** (no depende del proxy `:4000`).
+- **`nvidia-nim`:** mantener para **visión multimodal** (`analizar_imagen_nvidia`).
+
+
+================================================================================
 # FILE: wiki/systems/local-autonomous-agent-stack-vixl-litellm.md
 ================================================================================
 
@@ -769,7 +921,7 @@ title: "Stack de Agente Autónomo Local: Vixl, LiteLLM, Ollama y Servidores MCP"
 description: "Documentación técnica del stack agéntico local sin suscripciones: interfaz Vixl, proxy LiteLLM para bypass de thinking en Qwen3, servidor Ollama y herramientas MCP"
 tags: [vixl, litellm, ollama, qwen3-8b, mcp, autonomous-agent, local-ai, tool-calling]
 created: 2026-11-27
-updated: 2026-11-28
+updated: 2026-12-04
 ---
 
 # Stack de Agente Autónomo Local: Vixl, LiteLLM, Ollama y Servidores MCP
@@ -1051,6 +1203,60 @@ No se pudo leer el buffer visual de la terminal de LiteLLM porque esta sesión d
 La evidencia, la matriz para distinguir fallos de proveedor/sandbox y la secuencia de diagnóstico están modularizadas en [Diagnóstico de turnos agénticos sin respuesta en Vixl](../concepts/vixl-agent-no-response-troubleshooting.md).
 
 La autenticación de la sincronización con Gemini Notebook depende del contexto Windows/WSL que inicia el MCP; ver [Autenticación y sincronización de Gemini Notebook](./gemini-notebook-authentication.md).
+
+---
+
+## 15. Integración de Aider CLI en el Stack Local y Lecciones Aprendidas (2026-12-03)
+
+Se integró **Aider CLI** (`aider 0.86.2` en WSL2) al stack local de inferencia (`Aider CLI / Vixl → LiteLLM Proxy :4000 → Ollama :11434`), con acceso opcional a los modelos en la nube configurados en LiteLLM (`groq-gpt-oss-120b`, `kimi-k3-pro-nvidia`, `nemotron-super-vl-nvidia`, `nemotron-lightning-nvidia`).
+
+### Configuración validada en WSL2 para Aider CLI
+```bash
+export OPENAI_API_BASE="http://localhost:4000/v1"
+export OPENAI_API_KEY="sk-litellm-local-1234"
+aider --model openai/qwen3-agent-no-think --timeout 300
+```
+
+### Ajuste en `config.yaml` y script de arranque (`start-litellm.ps1`)
+En `C:\Users\lenin\Documents\AIDevelopment\ollama\qwen3-8b-8k\config.yaml`, el alias `qwen3-agent-no-think` se actualizó para usar el proveedor nativo `ollama_chat/` y el modelo `qwen3:8b-8k`:
+
+```yaml
+  - model_name: qwen3-agent-no-think
+    litellm_params:
+      # Usa el proveedor nativo ollama_chat/ con qwen3:8b-8k (100% GPU) y think: false
+      model: ollama_chat/qwen3:8b-8k
+      api_base: http://127.0.0.1:11434
+      think: false
+```
+
+Además, se creó `C:\Users\lenin\Documents\AIDevelopment\ollama\qwen3-8b-8k\start-litellm.ps1` para iniciar y validar LiteLLM en el puerto `4000` (cargando `.env` si existe, activando `LITELLM_DANGEROUSLY_PERMIT_WEAK_OR_UNSET_MASTER_KEY=true` cuando falta `LITELLM_MASTER_KEY`, y verificando `/health/liveliness` y `/v1/models`).
+
+### 15.1. Lecciones Aprendidas
+1. **Retiro de capa gratuita en Ollama Cloud:** `gemma4:cloud` devolvió `HTTP 402 Payment Required` y `glm-4.7:cloud`, `minimax-m2.1:cloud` y `minimax-m2:cloud` devolvieron `HTTP 410 Gone`. Se eliminaron los 4 modelos `:cloud` de Ollama local, se comentó `gemma4:cloud` y la llamada a `cuota_semanal_disponible()` en `ollama_mcp_server.py` (sin borrar código), y se actualizaron `GEMINI.md` y `AGENTS.md`.
+2. **Arranque de Ollama desde rutas UNC de WSL:** `ollama app.exe` puede quedar colgado en la bandeja del sistema sin levantar `:11434` o fallar con `Unable to init instance` si se lanza desde `\\wsl.localhost\...`. Solución: iniciar `ollama.exe serve` con `-WorkingDirectory "C:\Users\lenin"`.
+3. **`UnsafeMasterKeyError` en LiteLLM:** Las versiones actuales de LiteLLM rechazan arrancar si `LITELLM_MASTER_KEY` no está definida. Para desarrollo local sin romper la configuración de clientes como Vixl/Aider, se debe definir `LITELLM_DANGEROUSLY_PERMIT_WEAK_OR_UNSET_MASTER_KEY=true` (automatizado en `start-litellm.ps1`).
+4. **CUDA OOM y spillover a CPU en GPU de 8 GB:** `qwen3:8b-agent` con `num_ctx = 16384` consume `7.8 GB` y provoca `CUDA error: out of memory` o derrame `20%/80% CPU/GPU` en la RTX 4060 (8 GB). Cambiar a `qwen3:8b-8k` (`num_ctx = 8192`, `6.2 GB`) mantiene el modelo **`100% GPU`** dejando `~1.9 GB` de VRAM libre.
+5. **Bucle infinito de `THINKING` en Qwen3:** Usar `openai/qwen3:8b-agent` con `extra_body: { think: false }` y `drop_params: true` no desactivaba el pensamiento en `/v1/chat/completions`, provocando bucles infinitos. Usar el proveedor nativo `ollama_chat/qwen3:8b-8k` con `think: false` directo en `litellm_params` desactiva el pensamiento de forma efectiva (validado en Aider CLI: `651` tokens enviados, `14` recibidos, `0` bucles).
+
+---
+
+## 16. Gobernanza de Actualización de Modelos Ollama, Alineación `qwen3:8b-8k` (LiteLLM ↔ MCP) y Separación de Directorios (2026-12-04)
+
+### 16.1. Clasificación y Actualización de Modelos Locales
+Los 4 modelos locales registrados en Ollama (`C:\Users\lenin\.ollama\models\`) se dividen en dos categorías:
+- **Modelos oficiales (registro remoto):** `qwen3:8b` y `qwen3-vl:8b-instruct`. Se actualizan directamente con `ollama pull <modelo>`.
+- **Modelos derivados locales (`ollama create`):** `qwen3:8b-8k` (`Modelfile.8k`, `num_ctx 8192`) y `qwen3:8b-agent` (`Modelfile`, `SYSTEM /no_think`, `num_ctx 16384`). No existen en el registro remoto (`ollama pull` devuelve `file does not exist`) y deben recrearse con `ollama create` cada vez que se actualice la base `qwen3:8b`.
+
+Se eliminó la dependencia en cadena (`qwen3:8b-agent` → `qwen3:8b-8k` → `qwen3:8b`) para que ambos derivados partan directamente de `FROM qwen3:8b` aprovechando la deduplicación por hash SHA-256 de blobs en Ollama (sin duplicar los `5.2 GB` en disco), y se automatizó el flujo en `C:\Users\lenin\Documents\AIDevelopment\ollama\qwen3-8b-8k\update-models.ps1`.
+
+### 16.2. Alineación Óptima LiteLLM ↔ `ollama-local` MCP (`qwen3:8b-8k`)
+Se detectó una desalineación entre LiteLLM (`config.yaml` ya usaba `ollama_chat/qwen3:8b-8k`) y `ollama_mcp_server.py` (`LOCAL_MODEL = "qwen3:8b-agent"`).
+- **Decisión:** Unificar ambos puntos de entrada en **`qwen3:8b-8k`** (`num_ctx 8192`, `6.2 GB` VRAM, `100% GPU` en la RTX 4060 de `8 GB`, `~1.9 GB` VRAM libre).
+- **Justificación:** Evita `CUDA error: out of memory` y derrames `20%/80% CPU/GPU` de `qwen3:8b-agent` (`16384` tokens), elimina la expulsión y recarga constante de modelos en VRAM (*thrashing*) cuando se alterna entre LiteLLM (Vixl/Aider) y `ollama-local` MCP (Antigravity IDE), y mantiene `think: false` por petición API. `qwen3:8b-agent` permanece disponible bajo demanda cuando se requiera explícitamente contexto de `16K`.
+
+### 16.3. Separación de Directorios y Limpieza Operativa
+- **Runtime Windows nativo vs. `xeon-nexus-sentinel` (WSL2):** Se decidió mantener `C:\Users\lenin\Documents\AIDevelopment\ollama\` en Windows nativo fuera de `xeon-nexus-sentinel`, ya que los servidores MCP, LiteLLM y `Modelfile` son infraestructura global multi-proyecto, corren en Python nativo de Windows (evitando penalización I/O 9P de `\\wsl.localhost\...` y dependencia de arranque de WSL2) y contienen entornos virtuales (`litellm-env/`).
+- **Limpieza de carpeta anómala `%USERPROFILE%`:** Se eliminó el directorio literal `C:\Users\lenin\Documents\AIDevelopment\ollama\qwen3-8b-8k\%USERPROFILE%\.cache\codebase-memory-mcp\_config.db` (`12 KB`), generado como artefacto huérfano de una variable de entorno sin expandir.
 
 
 ================================================================================
@@ -1817,6 +2023,13 @@ El bundle generado contiene 38 documentos y 308187 caracteres: `AGENTS.md`, `SPE
 
 La llamada de carga completa agotó el límite de 10 segundos. La consulta posterior encontró 161 fuentes en total y seis fuentes Xeon, con dos fuentes tituladas `XEON-NEXUS-SENTINEL-LLM-WIKI-MASTER.md`. El aumento del conteo confirma que se registró otra fuente, pero no se leyó su contenido remoto y la fuente anterior no se eliminó. No repetir la carga ni borrar una versión hasta poder distinguirlas con una lectura segura.
 
+---
+
+## Regla Operativa para Autenticación Interactiva (2026-12-03)
+
+- **PROHIBIDO** que un agente de IA ejecute `node.exe scripts/sync-wiki-to-notebook.mjs --setup-auth` mediante `run_command` (terminal en segundo plano): al correr fuera de la sesión interactiva de escritorio, la ventana gráfica de Chromium no se muestra al usuario y el comando queda colgado indefinidamente.
+- **OBLIGATORIO:** cuando `notebooklm-mcp` reporte `authenticated: false`, el agente DEBE invocar directamente la herramienta MCP **`notebooklm-mcp:setup_auth`** (vía `call_mcp_tool`), esperar a que el usuario complete el inicio de sesión en la ventana del navegador que se abre en su escritorio, y posteriormente ejecutar `node.exe scripts/sync-wiki-to-notebook.mjs --if-changed`.
+
 La documentación del bundle no contiene los archivos de aprovisionamiento que aún requieren una revisión local de credenciales. No compartir esos archivos ni afirmar que el repositorio completo está libre de secretos basándose únicamente en el escaneo del bundle.
 
 ## Referencias
@@ -2313,6 +2526,7 @@ updated: 2026-12-02
 | `boilerplate` | `groq:openai/gpt-oss-120b` | `groq:qwen` → `ollama-local` | 1 artefacto = 1 llamada |
 | `secretos_offline` | `ollama-local` (`qwen3:8b-8k` / `qwen3:8b-agent`) | Ninguno (healthcheck `:11434`) | Nunca enviar a nube |
 | `vision` | `nvidia:nvidia/nemotron-3.5-super-vl-120b-a12b` | `nvidia:lightning` → coordinador | 0 MB VRAM local |
+| `navegacion` | `nvidia:nvidia/nemotron-3.5-lightning-30b-a3b` | `groq:openai/gpt-oss-120b` → `ollama-local` | Enrutado económico (P3.2) |
 | `auditoria` | `codebase-memory` + `groq-cloud` | `ollama-local` | Verificar en grafo antes de leer |
 | `documentacion_wiki` | Ejecutor económico (`groq` / `lightning`) | `ollama-local` | Revisión final por coordinador |
 
@@ -2332,8 +2546,9 @@ Implementado en `ollama-agent/app/providers.py` (`build_minimal_context_block(st
 
 ## 3. Telemetría JSONL, Cuotas y Extracción Granular
 
-- **Registro unificado:** Tanto `ollama-agent/app/telemetry.py` como `mcp_telemetry.py` registran en `%LOCALAPPDATA%\Xeon-Nexus-Sentinel\logs\agent-telemetry.jsonl`: `timestamp`, `category`, `provider`, `model`, `calls`, `est_in_tokens`, `est_out_tokens`, `retries`, `truncated`, `duration_ms`, `status`, `quota_remaining_pct` y `quota_alert`.
-- **Alerta al 20%:** Si `quota_remaining_pct <= 20.0`, se activa `quota_alert: true` y los MCP externos anteponen un aviso explícito.
+- **Registro unificado:** Tanto `ollama-agent/app/telemetry.py` como `mcp_telemetry.py` registran en `%LOCALAPPDATA%\Xeon-Nexus-Sentinel\logs\agent-telemetry.jsonl`: `timestamp`, `category`, `provider`, `model`, `calls`, `est_in_tokens`, `est_out_tokens`, `retries`, `truncated`, `duration_ms`, `status`, `quota_remaining_pct`, `quota_alert`, `stack` y `has_line_range`.
+- **Resumen y alerta al 20%:** Si `quota_remaining_pct <= 20.0`, se activa `quota_alert: true`. El endpoint autenticado `GET /api/telemetry/summary` expone el resumen de los últimos 7 días (`by_provider`, `by_category`, `quota_alert_active`) para el Dashboard.
+- **Auditoría semanal y CI:** `scripts/audit-telemetry.py` (Python stdlib, solo lectura) genera el informe semanal en `wiki/synthesis/`. La suite de `ollama-agent` (`20/20`) y `scripts/scan-secrets.sh repo` se validan automáticamente en `.github/workflows/ollama-agent-ci.yml`.
 - **Extracción granular (`ollama-agent/app/projects.py`):** Los archivos adjuntos admiten sufijo `#L<inicio>-L<fin>` (ej. `app/main.py#L10-L45`), permitiendo consultar primero `codebase-memory` (`search_graph`, `get_code_snippet`) y enviar únicamente el rango necesario sin desperdiciar tokens en archivos completos.
 
 
@@ -3397,7 +3612,64 @@ updated: 2026-12-02
 Este directorio agrupa guías prácticas paso a paso separadas de la teoría (`wiki/concepts/`) y de la arquitectura de servicios (`wiki/systems/`).
 
 - Para configuración remota de Windows 11 y AlmaLinux 9, véase [remote-admin-setup-scripts.md](../systems/remote-admin-setup-scripts.md).
+- Para enrolamiento Tailscale del HP ProLiant (AlmaLinux 9), véase [tailscale-proliant-enrollment.md](tailscale-proliant-enrollment.md).
 - Para despacho de prompts y perfiles en Android, véase [remote-prompt-dispatch.md](../systems/remote-prompt-dispatch.md).
+
+
+================================================================================
+# FILE: wiki/guides/tailscale-proliant-enrollment.md
+================================================================================
+
+---
+type: guide
+title: "Guía de Enrolamiento Tailscale para HP ProLiant ML150 G6 (AlmaLinux 9)"
+description: "Procedimiento reproducible y rollback para unir el servidor HP ProLiant al tailnet privado sin abrir puertos públicos"
+tags: [tailscale, almalinux9, hp-proliant, guide, rollback, security]
+created: 2026-12-02
+updated: 2026-12-02
+---
+
+# Guía de Enrolamiento Tailscale — HP ProLiant ML150 G6 (`hp-proliant-ml150-g6`)
+
+> **Estado actual:** `BLOCKED_PENDING_HARDWARE` (véase [hp-server-node.md](../entities/hp-server-node.md#6-estado-de-enrolamiento-2026-12-02--bloqueado)). Ejecutar esta guía únicamente cuando el servidor esté encendido y con acceso SSH LAN verificado.
+
+## 1. Prerrequisitos y Reglas de Seguridad
+
+- No abrir puertos públicos ni modificar `firewalld` sin aprobación explícita.
+- No almacenar authkeys ni tokens en archivos rastreados por Git.
+
+## 2. Procedimiento Reproducible
+
+1. **Auditoría previa (sin cambios):**
+   ```bash
+   bash server/scripts/setup-remote-admin-almalinux.sh --check-only
+   ```
+2. **Instalar y activar Tailscale en AlmaLinux 9:**
+   ```bash
+   sudo dnf config-manager --add-repo https://pkgs.tailscale.com/stable/rhel/9/tailscale.repo
+   sudo dnf install -y tailscale
+   sudo systemctl enable --now tailscaled
+   sudo tailscale up --hostname=hp-proliant-ml150-g6
+   ```
+3. **Exponer `ollama-agent` solo dentro del tailnet (si corre en el nodo):**
+   ```bash
+   sudo tailscale serve --bg --https=443 http://127.0.0.1:8765
+   ```
+4. **Validación bidireccional (`<= 5s`):**
+   ```bash
+   tailscale status
+   tailscale ping --c 3 freelance-work
+   curl --max-time 5 -I https://hp-proliant-ml150-g6.<tailnet>.ts.net/api/models
+   ```
+
+## 3. Rollback
+
+Si el nodo no enruta correctamente o se requiere aislarlo de inmediato:
+
+```bash
+sudo tailscale serve reset
+sudo tailscale down
+```
 
 
 ================================================================================
@@ -3419,6 +3691,61 @@ Este directorio concentra comparativas entre múltiples sistemas y decisiones de
 
 - Para gobernanza de tokens y cuotas entre proveedores, véase [token-orchestration-and-budget.md](../concepts/token-orchestration-and-budget.md).
 - Para evaluación de ejecución Docker y Fase 2, véase [remote-workspace-jobs-and-docker-testing.md](../systems/remote-workspace-jobs-and-docker-testing.md).
+- Para auditoría semanal de telemetría JSONL (2026 W49), véase [weekly-telemetry-audit-2026-w49.md](weekly-telemetry-audit-2026-w49.md).
+
+
+================================================================================
+# FILE: wiki/synthesis/weekly-telemetry-audit-2026-w49.md
+================================================================================
+
+---
+type: synthesis
+title: "Auditoría Semanal de Telemetría JSONL — 2026 W49"
+description: "Resumen de consumo por proveedor/modelo, latencias, tasa de fallback y recomendaciones tras P2 y P3.2"
+tags: [telemetry, audit, tokens, quota, fallback]
+created: 2026-12-02
+updated: 2026-12-02
+---
+
+# Auditoría Semanal de Telemetría JSONL — 2026 W49
+
+Generado en modo solo lectura con `scripts/audit-telemetry.py --days 7 --format markdown` sobre `%LOCALAPPDATA%\Xeon-Nexus-Sentinel\logs\agent-telemetry.jsonl`.
+
+## 1. Métricas Consolidadas (últimos 7 días)
+
+- **Total de llamadas:** `51`
+- **Tasa de fallback:** `11.76%` (`6` reintentos; todos en `ollama` y resueltos en 1 solo salto)
+- **Truncamientos:** `0` — debido a la aplicación de la regla `1 artefacto = 1 llamada` y límites acotados de salida, sin solicitudes multi-artefacto.
+- **Alertas de cuota <= 20%:** `0` reales — no hubo cuota real bajo umbral durante W49; la alerta `<= 20%` quedó verificada mediante el test unitario `test_telemetry_summary_endpoint_exposes_quota_alert` (simulando `quota_remaining_pct = 15.0` → `quota_alert: true` en JSONL y en `GET /api/telemetry/summary`).
+- **Llamadas con rango granular `#L`:** `1`
+
+## 2. Línea Base P2 vs P3 por Proveedor y Modelo
+
+| Fase / Ventana | Proveedor | Modelo | Llamadas | Tokens In | Tokens Out | Latencia media (ms) | Reintentos |
+| :--- | :--- | :--- | ---: | ---: | ---: | ---: | ---: |
+| P2 (pruebas + local) | `groq` | `groq:openai/gpt-oss-120b` | 6 | 30 | 21 | 0.0 | 0 |
+| P2 (pruebas + local) | `ollama` | `qwen3:8b-8k` / `qwen3:8b-agent` | 44 | 372 | 129 | ~28.6 (sim) / 3756.3 (local) | 6 |
+| P2 (pruebas) | `ollama-local` | `qwen3:8b-8k` | 1 | 1 | 0 | 0.0 | 0 |
+| P3 (W50 objetivo) | Todos | + `navegacion`, `stack`, `#L` | — | — | — | Por medir en tráfico real | Máx. 1 salto |
+
+## 3. Latencia Media por Categoría
+
+| Categoría | Latencia media (ms) |
+| :--- | ---: |
+| `arquitectura` | 0.0 |
+| `boilerplate` | 0.0 |
+| `edicion_codigo` | 28.6 |
+| `secretos_offline` | 3756.3 |
+
+## 4. Recomendaciones a la Matriz de Fallback (sin modificar `providers.py` en P3.3)
+
+1. **Mantener el límite de 1 salto ante `429/529`:** Los `6` reintentos registrados en `ollama` corresponden a pruebas controladas de fallback y timeout; no hubo bucles.
+2. **Evaluar `navegacion` en W50:** Si los prompts de `navegacion` sin archivos WSL consumen más latencia en `nvidia:lightning`, considerar priorizar `groq:openai/gpt-oss-120b` en una fase posterior.
+
+## 5. Referencias
+
+- Política y matriz: [token-orchestration-and-budget.md](../concepts/token-orchestration-and-budget.md)
+- Índice maestro: [index.md](../../index.md)
 
 
 ================================================================================
@@ -3929,45 +4256,6 @@ sudo docker pull mysteriumnetwork/myst:latest
 # FILE: log.md (HISTORIAL Y BITÁCORA RECIENTE)
 ================================================================================
 
-
-53. **Diagnóstico del refresco de sesión al iniciar Windows:**
-   - **Tarea real:** `\DQRO_NotebookLM_Heartbeat` ejecuta directamente `node.exe` con `dqro.mx/scripts/notebooklm-heartbeat.mjs`, mediante disparador `AtLogOn` y repetición cada seis horas. No es una tarea de PowerShell ni ejecuta el sincronizador Wiki de este repositorio. La tarea tiene `StartWhenAvailable`, límite de cinco minutos y permite batería.
-   - **Ejecución 2026-11-30:** `LastRunTime` fue 07:44:21 local; `LastTaskResult=0x00000002`. `heartbeat.log` en UTF-8 indica que Edge headless llegó a `accounts.google.com`, y el código del script sale con 2 precisamente al detectar esa redirección. La tarea terminó con error de reautenticación; cerrar la ventana no fue la causa.
-   - **Observabilidad:** El log persistente ya registró cada etapa; PowerShell lo mostró con caracteres dañados hasta leerlo con `-Encoding UTF8`. La ventana cerrada no elimina esa evidencia. Las entradas anteriores con `/trynow` no validaban la sesión: el script solo descarta el host de login de Google.
-   - **Estado y límite:** En una comprobación posterior, `state.json` no existía en la ruta esperada; se inspeccionó solo metadato/ruta, nunca contenido. No se puede atribuir cuándo o por qué desapareció. `server.log` mostró 5,855 errores `EPIPE` en aproximadamente 1,2 s de un proceso MCP ya terminado; relación con el timeout de `setup_auth` no demostrada.
-
-54. **Instrumentación de autenticación y diagnóstico MCP en el sincronizador Wiki:**
-   - **Opciones añadidas:** `--debug` escribe eventos JSONL persistentes con etapas, latencias, estado de salud, errores y `stderr` MCP sanitizado. `--setup-auth` llama al tool `setup_auth` sin subir ni eliminar fuentes; recompila la copia local del bundle como parte del flujo normal del script. Las lecturas MCP mantienen timeout de 10 s y `setup_auth`, `add_source` y `delete_source` tienen límite de 120 s para los flujos interactivos/de mutación y prevenir que una carga lenta parezca fallida mientras sigue procesándose.
-   - **Protección del log:** No registra argumentos MCP, preguntas ni contenido de fuentes; elimina parámetros de URL y redacta bearer tokens, cookies, JWT y patrones comunes de claves. El `stderr` se procesa por líneas y descarta líneas mayores de 8 KiB completas para evitar registros parciales. Ruta Windows: `%LOCALAPPDATA%\notebooklm-mcp\Data\logs\sync-wiki-to-notebook-debug.log`.
-   - **Resultado Windows 2026-11-30:** La primera inicialización MCP alcanzó el timeout de 10 s; una repetición inicializó en aproximadamente 1.6 s. `get_health` respondió en unos 30 ms con `authenticated: false`; la ejecución se detuvo antes de consultar fuentes, sin altas ni bajas. El MCP hijo se cerró con su árbol de procesos y una comprobación posterior no encontró un hijo nuevo.
-   - **Siguiente paso:** Ejecutar `--setup-auth --debug` bajo el usuario Windows correcto y terminar el acceso en el navegador; después ejecutar `--verify-only --debug`. La sesión aún no está autenticada de forma verificada. No sincronizar fuentes hasta obtener `authenticated: true`.
-55. **Reautenticación de NotebookLM y verificación previa a la sincronización:**
-   - **Resultado Windows 2026-11-30:** Tras completar el login interactivo, `--verify-only --debug` confirmó `authenticated: true`; `get_health` respondió en unos 30 ms y `list_sources` en 4.85 s.
-   - **Estado de fuentes:** El cuaderno tenía 158 fuentes totales y tres capturas Wiki coincidentes (`master-wiki-bundle.md` y dos `XEON-NEXUS-SENTINEL-LLM-WIKI-MASTER.md`). La verificación fue de solo lectura y no modificó fuentes.
-   - **Preparación:** Se amplió a 120 s el timeout de `add_source` y `delete_source` para evitar repetir el falso fallo previo por límite de 10 s. La sincronización reemplazará las capturas Wiki antiguas solo después de confirmar el alta de la nueva.
-   - **Sincronización confirmada:** `add_source` respondió éxito en 43.7 s; se eliminaron las tres capturas previas con respuestas exitosas. La verificación posterior confirmó `authenticated: true`, 156 fuentes totales y una sola fuente Wiki coincidente (`XEON-NEXUS-SENTINEL-LLM-WIKI-MASTER.md`). El bundle cargado tenía 239,322 caracteres y SHA-256 con prefijo `fe93236e9add`; la ejecución terminó con código 0.
-56. **Consulta de acceso remoto seguro para viaje:**
-   - **Consulta a Gemini Notebook:** Se preguntó cómo administrar desde fuera de casa la laptop Windows 11 y el HP ProLiant con AlmaLinux 9. El primer intento agotó el timeout de 10 s sin modificar fuentes; `ask_question` recibió un límite explícito de 120 s y el reintento respondió en aproximadamente 72.7 s. La actualización documental de timeout se sincronizó con `--if-changed`; la verificación posterior confirmó 156 fuentes y una fuente Wiki coincidente.
-   - **Recomendación resumida:** VPN overlay privada en el servidor y dispositivos de viaje, sin publicar puertos administrativos. Un gateway VPN siempre encendido debe enrutar de forma mínima a iLO; si la ruta depende de AlmaLinux, no habrá acceso a iLO cuando el sistema del servidor esté apagado. La laptop remota también debe estar encendida y fuera de suspensión.
-   - **Preflight:** Cambiar la batería CMOS agotada, confirmar arranque local sin PXE de la laptop, comprobar IP/capacidades/licencia de iLO y ensayar SSH/Cockpit/RDP/ruta iLO desde datos móviles y ante fallos de WAN.
-   - **Límites y seguridad:** CGNAT no está confirmado: la respuesta del Notebook contradice la mención de IP pública para EniNetworks en la Wiki. No se repiten ni agregan credenciales. La fuente Wiki existente contiene valores de autenticación en texto claro; no volver a sincronizar un bundle completo hasta sanitizar y rotar esos valores.
-57. **Análisis del dashboard para administración remota y prompts locales:**
-   - **Hallazgo:** `dashboard/` es una aplicación estática de GitHub Pages que consulta telemetría; el Cloud Relay no tiene API/cola de tareas y el daemon AlmaLinux solo envía métricas. No existe aún agente receptor para la laptop ni despacho de prompts.
-   - **Diseño recomendado:** Mantener la UI estática y añadir una API autenticada respaldada por cola persistente, más agentes limitados en Windows y AlmaLinux que soliciten tareas por HTTPS saliente y consulten el stack local. No exponer Ollama/LiteLLM ni puertos administrativos en Internet; usar VPN privada para la administración de red.
-   - **Gobernanza:** Prompts para inferencia no deben convertirse en ejecución arbitraria de shell/MCP. Acciones operativas requieren lista permitida, validación, confirmación humana, expiración, auditoría y credenciales separadas por usuario/dispositivo. Mostrar estado online/desactualizado por nodo; no confundir telemetría de ejemplo con datos vivos.
-   - **Bloqueos previos al control remoto:** Endurecer autenticación, eliminar valores de credenciales por defecto, rotar secretos, restringir CORS y asegurar almacenamiento durable. La laptop debe evitar suspensión y sus servicios locales deben iniciar automáticamente. El UPS debe cubrir también la conectividad doméstica y el servidor debe arrancar correctamente después de un corte.
-   - **Documentación y NotebookLM:** Se amplió `wiki/systems/dual-wan-and-repeater-network-topology.md`. No se sincronizó el bundle: otras fuentes de la Wiki contienen valores de autenticación y primero deben sanitizarse y rotarse.
-58. **Administración remota desde Android y evaluación del Cloud Relay:**
-   - **Contexto:** El dispositivo de viaje será un Android con Telcel 5G; Windows 11 y el HP ProLiant AlmaLinux 9 permanecen en casa. El análisis del código confirma que el dashboard es solo lectura, el Relay solo maneja auth/telemetría y el daemon en el Xeon no recibe trabajos.
-   - **Viabilidad:** Es posible ampliar FastAPI con colas duraderas y agentes de privilegio mínimo en ambos nodos, conectados de salida. Render Free y el buffer en RAM no son adecuados para despacho fiable. Un chequeo en vivo agotó 5 s; otro posterior devolvió HTTP 200 con cero muestras, comportamiento consistente con posible cold start, no prueba concluyente.
-   - **Recomendación de viaje:** VPN overlay para probar desde Android con Wi-Fi apagado (prueba física pendiente); SSH/Cockpit para el Xeon; TeamViewer o RustDesk solo como respaldo gráfico para Windows. El servidor Linux headless no necesita ni debería instalar un escritorio solo para remoto. El acceso a iLO con el servidor apagado exige un gateway separado.
-   - **Fuentes externas:** Consultadas las guías oficiales de Android y relés DERP de Tailscale, acceso desatendido/terminal remoto de TeamViewer, clientes Android/Linux y autoalojamiento de RustDesk, y límites actuales de Render Free.
-   - **Gemini Notebook:** La primera pregunta excedió 120 s; el reintento conciso respondió en aproximadamente 64 s y recomendó VPN overlay, SSH/Mosh/tmux/Cockpit y RustDesk para emergencias gráficas. Coincidió con la evaluación independiente sobre Render Free y la telemetría volátil. No cubrió Telcel ni TeamViewer; las alternativas adicionales de hosting mencionadas se dejan sin validar.
-   - **Seguridad y sincronización:** Se añadieron `--ask-only --ask="..."`, `--add-wiki-file=wiki/...` y `--replace-wiki-file=wiki/...` al sincronizador. Se publicó solo el artículo saneado y luego se reemplazó únicamente esa misma fuente con su versión final; `--verify-only` confirmó `authenticated: true`, 157 fuentes totales y dos fuentes Wiki coincidentes (maestra anterior + artículo). No se modificaron las demás fuentes. `--dry-run` regeneró localmente el bundle actualizado; no se subió el bundle maestro, ya que otras fuentes de la Wiki contienen valores de autenticación en texto claro y requieren saneamiento/rotación. Se verificó que `--verify-only` no modifica el bundle local.
-   - **Documentación:** Se creó `wiki/systems/remote-admin-android-cloud-relay.md` y se añadió al índice. El artículo no implementa ni habilita control remoto.
-59. **Scripts de preparación de acceso remoto para Windows 11 y AlmaLinux 9:**
-   - **Implementación:** Se añadieron `scripts/setup-remote-admin-windows.ps1` y `server/scripts/setup-remote-admin-almalinux.sh`. Ambos operan en modo de auditoría por defecto, no descargan software, producen logs resumidos y requieren parámetros explícitos para aplicar cambios.
-   - **Seguridad:** Windows requiere una IP de teléfono en el rango Tailscale y una cuenta local estándar; la regla de firewall limita TCP/22 a ese origen y deshabilita la regla amplia predeterminada de OpenSSH. AlmaLinux requiere una cuenta no-root, Tailscale/OpenSSH/firewalld activos y confirmación de alcance; retira la regla general de SSH de la zona elegida y añade una regla para la IP del teléfono. No se abren puertos del router ni se cambia `sshd_config`.
    - **Validación:** Los scripts comprueban servicios, estado de Tailscale, configuración SSH y escucha local, y guardan resúmenes sin contraseñas ni claves privadas. La conexión real por Telcel y la ejecución en el HP físico requieren ejecutar los scripts en esos dispositivos y siguen pendientes.
    - **Documentación:** Se creó `wiki/systems/remote-admin-setup-scripts.md` con prerequisitos, comandos, lectura de logs, límites y pruebas desde Android; se añadió al índice. La Wiki completa no se sincroniza a Gemini Notebook porque contiene material sensible en otras fuentes; se publicará únicamente este artículo saneado y de forma selectiva.
    - **Auditoría local leída:** En Windows 11, CHECK-ONLY confirmó el sistema operativo; Tailscale y el servicio OpenSSH Server no están disponibles en esta sesión, y la consulta de la característica opcional requiere elevación. No se aplicaron cambios. La auditoría Linux se ejecutó en WSL Ubuntu 20.04, no en el HP, y reportó que este entorno no tiene Tailscale/firewalld/sshd activo; no debe interpretarse como estado del servidor físico.
@@ -4078,4 +4366,43 @@ sudo docker pull mysteriumnetwork/myst:latest
    - **Causa raíz:** `McpStdioClient.start()` lanzaba `npx.cmd -y -p @arlinamid/notebooklm-mcp@latest` con `shell: true` desde una ruta UNC de WSL, forzando consulta al registro npm en cada ejecución y superando el límite de `10 s` de `initialize`.
    - **Solución:** Añadido `resolveNotebookLmEntrypoint()` en `McpStdioClient` para localizar `NOTEBOOKLM_MCP_ENTRY` o el binario cacheado en `npm-cache/_npx/.../@arlinamid/notebooklm-mcp/dist/index.js` y lanzarlo directamente con `process.execPath` (`shell: false`, `cwd: os.tmpdir()`).
    - **Validación:** `node.exe --check` OK; `--verify-only --debug` completó `initialize` en `4,340 ms` y `get_health` en `6 ms`, detectando `authenticated: false` (`Saved state is 46.0h old`, >24h), por lo que queda pendiente reautenticación interactiva con `--setup-auth`.
+
+81. **Resolución de `MCP timeout (10000ms) en tools/call` y sincronización completa de Gemini Notebook (2026-12-02):**
+   - **Causa raíz:** `MCP_SOURCE_MUTATION_TIMEOUT_MS` estaba fijado en `10_000 ms`, insuficiente para que `add_source` indexe el compendio de `342,266` caracteres en NotebookLM.
+   - **Solución:** Ampliado `MCP_SOURCE_MUTATION_TIMEOUT_MS` a `120_000 ms`, añadido `MCP_LIST_SOURCES_TIMEOUT_MS = 30_000` e incluido el nombre de la herramienta MCP en el mensaje de timeout.
+   - **Validación:** `node.exe scripts/sync-wiki-to-notebook.mjs --if-changed` finalizó con código `0`, subiendo `XEON-NEXUS-SENTINEL-LLM-WIKI-MASTER.md` y retirando las 3 capturas maestras anteriores.
+
+82. **Ejecución de P3.2, P3.3 y P3.4 (2026-12-02):**
+   - **P3.1 BLOQUEADA (2026-12-02):** `BLOCKED_PENDING_HARDWARE` — servidor apagado (`192.168.137.50:22` y `xeon-sentinel.local:22` `SSH UNREACHABLE`, `Ethernet` `Disconnected`, `Ethernet 2` APIPA `169.254.210.84/16`); estado y checklist documentados en `wiki/entities/hp-server-node.md`.
+   - **P3.2 (Backend + Dashboard):** Añadida categoría `navegacion` en `ChatRequest.task_category` (`ollama-agent/app/main.py`) y en `plan_execution_candidates` (`ollama-agent/app/providers.py`, 1 línea para que `auto:orchestrate` la enrute sin romper el límite de 1 salto ante `429/529`), campos `stack` y `has_line_range` en `ollama-agent/app/telemetry.py`, endpoint `GET /api/telemetry/summary` (`20/20` tests OK), y selectores `task_category`, `stack`, rango `#L<inicio>-L<fin>` y badge de cuota (`<= 20%`) en `dashboard/src/lib/ollama.ts` y `dashboard/src/components/OllamaConsole.tsx` (`npm run build` OK).
+   - **P3.3 (Auditoría semanal):** Creado `scripts/audit-telemetry.py` (stdlib puro, solo lectura) y generado `wiki/synthesis/weekly-telemetry-audit-2026-w49.md` (`51` llamadas, `11.76%` fallback, `0` truncamientos).
+   - **P3.4 (CI):** Creado `.github/workflows/ollama-agent-ci.yml` con filtro `paths`, cache `pip`, `unittest discover` y `scan-secrets.sh repo`.
+
+83. **Fix de CI (`5894765`), cierre de daemons locales e ingesta modular en LLM Wiki (2026-12-02):**
+   - **CI (`CI Ollama Agent`):** Corregido `Post Set up Python 3.12` eliminando `--no-cache-dir` en `pip install` para compatibilidad con `cache: 'pip'` (run `46920360510` en `success`).
+   - **Ingesta modular:** Actualizados `wiki/concepts/token-orchestration-and-budget.md`, `wiki/systems/remote-prompt-dispatch.md`, `wiki/guides/tailscale-proliant-enrollment.md`, `wiki/guides/README.md`, `wiki/synthesis/README.md`, `index.md` y compilado `wiki/master-wiki-bundle.md`.
+   - **Operación:** Detenidos ambos daemons locales en segundo plano (`ollama serve` y `ollama-agent`).
+
+84. **Integración de Aider CLI al Stack Local, Retiro de Ollama Cloud y Optimización `100% GPU` (2026-12-03):**
+   - **Ollama Cloud:** Verificado retiro de capa gratuita (`402 Payment Required` en `gemma4:cloud`, `410 Gone` en `glm-4.7:cloud`, `minimax-m2.1:cloud`, `minimax-m2:cloud`). Eliminados los 4 modelos `:cloud`, comentados `gemma4:cloud` y `cuota_semanal_disponible()` en `ollama_mcp_server.py`, y actualizados `GEMINI.md` y `AGENTS.md`.
+   - **LiteLLM + Aider CLI:** Creado `start-litellm.ps1` con manejo de `UnsafeMasterKeyError` en desarrollo local. Actualizado `qwen3-agent-no-think` en `config.yaml` a `ollama_chat/qwen3:8b-8k` con `think: false`, resolviendo el bucle infinito de `THINKING` y el spillover `20%/80% CPU/GPU` (`CUDA OOM`). Validado en Aider CLI `0.86.2` (`651` tokens enviados, `14` recibidos, `100% GPU`).
+   - **LLM Wiki:** Ingestada sección 15 y lecciones aprendidas en `wiki/systems/local-autonomous-agent-stack-vixl-litellm.md`, actualizado `index.md`.
+
+85. **Regla Operativa para Autenticación Interactiva de NotebookLM (`setup_auth` vía MCP) (2026-12-03):**
+   - **Incidente:** Lanzar `node.exe scripts/sync-wiki-to-notebook.mjs --setup-auth` desde `run_command` no muestra la ventana gráfica de Chromium al usuario y deja el proceso colgado.
+   - **Corrección:** Documentado en `AGENTS.md` (Mandato 5) y `wiki/systems/gemini-notebook-authentication.md` que ante `authenticated: false` se debe invocar directamente la herramienta MCP `notebooklm-mcp:setup_auth` y luego sincronizar con `--if-changed`.
+
+86. **Observabilidad de LiteLLM con OpenTelemetry y Jaeger (2026-12-03):**
+   - **Dependencias:** Instalados `opentelemetry-api`, `opentelemetry-sdk` y `opentelemetry-exporter-otlp` en `litellm-env` tras detectar `ModuleNotFoundError: No module named 'opentelemetry.sdk'` al reiniciar LiteLLM con `callbacks: ["otel"]`.
+   - **Validación:** Reiniciado LiteLLM en `:4000` (`HTTP 200`), ejecutada prueba de chat (`qwen3-agent-no-think`, `83` tokens totales) y verificada la UI de Jaeger en `:16686`. Añadidas `OTEL_EXPORTER`, `OTEL_ENDPOINT` y `OTEL_SERVICE_NAME="litellm-proxy"` en `start-litellm.ps1`, confirmando en `/api/services` y `/api/traces` la traza `b1e5e93535fc0c151bc19aca94e9e68d` (`raw_gen_ai_request`).
+   - **LLM Wiki:** Creado `wiki/systems/litellm-opentelemetry-jaeger-observability.md` y enlazado en `index.md`.
+
+87. **Integración del Servidor MCP `litellm` en Antigravity IDE (2026-12-03):**
+   - **Diagnóstico IPv4/IPv6:** `litellm-mcp-server@latest` fallaba con `fetch failed` usando `http://localhost:4000` (resolución IPv6 `::1` de Node.js en Windows frente a Uvicorn en `0.0.0.0:4000`). Corregido a `http://127.0.0.1:4000` en `mcp_config.json`.
+   - **Validación:** Tras refrescar *Manage MCP servers* (`litellm 11/11`), `litellm:list_models` devolvió los `5` modelos activos. Documentado en `wiki/systems/litellm-opentelemetry-jaeger-observability.md` (sección 6).
+
+88. **Actualización de Modelos Ollama, Alineación `qwen3:8b-8k` (LiteLLM ↔ MCP) y Limpieza Operativa (2026-12-04):**
+   - **Modelos y Modelfiles:** Ejecutado `ollama pull qwen3-vl:8b-instruct`; creado `Modelfile.8k` y actualizado `Modelfile` para derivar ambos (`qwen3:8b-8k` y `qwen3:8b-agent`) directamente `FROM qwen3:8b` sin dependencia en cadena; creado `update-models.ps1` y recreados ambos derivados.
+   - **Alineación óptima:** Unificado `ollama_mcp_server.py` (`LOCAL_MODEL = "qwen3:8b-8k"`) con `config.yaml` de LiteLLM (`100% GPU`, `6.2 GB` VRAM en RTX 4060 `8 GB`, evitando *thrashing* en VRAM y spillover a CPU) y actualizado `AGENTS.md` (Mandato 1). Validado `py_compile` en `ollama_mcp_server.py`.
+   - **Limpieza y arquitectura:** Eliminada carpeta literal anómala `%USERPROFILE%\.cache\codebase-memory-mcp\_config.db` en `qwen3-8b-8k\`. Documentada en `wiki/systems/local-autonomous-agent-stack-vixl-litellm.md` (sección 16) la decisión de mantener el runtime Ollama/LiteLLM/MCP en Windows nativo desacoplado de `xeon-nexus-sentinel` (WSL2).
 

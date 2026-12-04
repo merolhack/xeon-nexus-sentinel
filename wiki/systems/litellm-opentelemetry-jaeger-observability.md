@@ -102,3 +102,19 @@ Comandos rápidos de verificación en PowerShell:
 (Invoke-WebRequest -Uri "http://127.0.0.1:16686/api/services" -UseBasicParsing -TimeoutSec 5).Content
 (Invoke-WebRequest -Uri "http://127.0.0.1:16686/api/traces?service=litellm-proxy&limit=5" -UseBasicParsing -TimeoutSec 5).Content
 ```
+
+---
+
+## 6. Servidor MCP `litellm` en Antigravity IDE (2026-12-03)
+
+Se integró `litellm-mcp-server@latest` en `C:\Users\lenin\.gemini\antigravity\mcp_config.json` exponiendo `11` herramientas (`chat_completion`, `completion`, `list_models`, `health_check`, `create_embedding`, `model_info`, `create_image`, `create_speech`, `rerank`, `key_generate`, `key_info`).
+
+### Lección aprendida: `http://127.0.0.1:4000` vs `http://localhost:4000`
+- Con `LITELLM_BASE_URL: "http://localhost:4000"`, Node.js en Windows resuelve `localhost` a IPv6 (`::1`) y falla con `Error: Failed to connect to LiteLLM: fetch failed`, porque Uvicorn escucha en IPv4 (`0.0.0.0:4000`).
+- **Solución:** fijar `"LITELLM_BASE_URL": "http://127.0.0.1:4000"` y recargar los servidores en *Manage MCP servers* (`Refresh`).
+- **Validación:** tras recargar (`litellm 11/11`), `litellm:list_models` devolvió correctamente los `5` modelos activos (`qwen3-agent-no-think`, `kimi-k3-pro-nvidia`, `nemotron-super-vl-nvidia`, `nemotron-lightning-nvidia`, `groq-gpt-oss-120b`).
+
+### Rol frente a `ollama-local`, `nvidia-nim` y `groq-cloud`
+- **`litellm` MCP:** usar cuando se requiere trazabilidad automática en Jaeger (`litellm-proxy`), fallbacks automáticos (`groq-gpt-oss-120b → qwen3-agent-no-think`) o gateway unificado (`list_models`, `health_check`, `create_embedding`, `rerank`).
+- **`ollama-local`:** mantener para tareas **offline o con secretos/credenciales** (no depende del proxy `:4000`).
+- **`nvidia-nim`:** mantener para **visión multimodal** (`analizar_imagen_nvidia`).

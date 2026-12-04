@@ -39,3 +39,4 @@ yarn-error.log*
 
 # Artefactos locales de TypeScript
 dashboard/tsconfig.tsbuildinfo
+.aider*

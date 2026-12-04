@@ -4,7 +4,7 @@ title: "Stack de Agente Autónomo Local: Vixl, LiteLLM, Ollama y Servidores MCP"
 description: "Documentación técnica del stack agéntico local sin suscripciones: interfaz Vixl, proxy LiteLLM para bypass de thinking en Qwen3, servidor Ollama y herramientas MCP"
 tags: [vixl, litellm, ollama, qwen3-8b, mcp, autonomous-agent, local-ai, tool-calling]
 created: 2026-11-27
-updated: 2026-11-28
+updated: 2026-12-04
 ---
 
 # Stack de Agente Autónomo Local: Vixl, LiteLLM, Ollama y Servidores MCP
@@ -320,3 +320,23 @@ Además, se creó `C:\Users\lenin\Documents\AIDevelopment\ollama\qwen3-8b-8k\sta
 3. **`UnsafeMasterKeyError` en LiteLLM:** Las versiones actuales de LiteLLM rechazan arrancar si `LITELLM_MASTER_KEY` no está definida. Para desarrollo local sin romper la configuración de clientes como Vixl/Aider, se debe definir `LITELLM_DANGEROUSLY_PERMIT_WEAK_OR_UNSET_MASTER_KEY=true` (automatizado en `start-litellm.ps1`).
 4. **CUDA OOM y spillover a CPU en GPU de 8 GB:** `qwen3:8b-agent` con `num_ctx = 16384` consume `7.8 GB` y provoca `CUDA error: out of memory` o derrame `20%/80% CPU/GPU` en la RTX 4060 (8 GB). Cambiar a `qwen3:8b-8k` (`num_ctx = 8192`, `6.2 GB`) mantiene el modelo **`100% GPU`** dejando `~1.9 GB` de VRAM libre.
 5. **Bucle infinito de `THINKING` en Qwen3:** Usar `openai/qwen3:8b-agent` con `extra_body: { think: false }` y `drop_params: true` no desactivaba el pensamiento en `/v1/chat/completions`, provocando bucles infinitos. Usar el proveedor nativo `ollama_chat/qwen3:8b-8k` con `think: false` directo en `litellm_params` desactiva el pensamiento de forma efectiva (validado en Aider CLI: `651` tokens enviados, `14` recibidos, `0` bucles).
+
+---
+
+## 16. Gobernanza de Actualización de Modelos Ollama, Alineación `qwen3:8b-8k` (LiteLLM ↔ MCP) y Separación de Directorios (2026-12-04)
+
+### 16.1. Clasificación y Actualización de Modelos Locales
+Los 4 modelos locales registrados en Ollama (`C:\Users\lenin\.ollama\models\`) se dividen en dos categorías:
+- **Modelos oficiales (registro remoto):** `qwen3:8b` y `qwen3-vl:8b-instruct`. Se actualizan directamente con `ollama pull <modelo>`.
+- **Modelos derivados locales (`ollama create`):** `qwen3:8b-8k` (`Modelfile.8k`, `num_ctx 8192`) y `qwen3:8b-agent` (`Modelfile`, `SYSTEM /no_think`, `num_ctx 16384`). No existen en el registro remoto (`ollama pull` devuelve `file does not exist`) y deben recrearse con `ollama create` cada vez que se actualice la base `qwen3:8b`.
+
+Se eliminó la dependencia en cadena (`qwen3:8b-agent` → `qwen3:8b-8k` → `qwen3:8b`) para que ambos derivados partan directamente de `FROM qwen3:8b` aprovechando la deduplicación por hash SHA-256 de blobs en Ollama (sin duplicar los `5.2 GB` en disco), y se automatizó el flujo en `C:\Users\lenin\Documents\AIDevelopment\ollama\qwen3-8b-8k\update-models.ps1`.
+
+### 16.2. Alineación Óptima LiteLLM ↔ `ollama-local` MCP (`qwen3:8b-8k`)
+Se detectó una desalineación entre LiteLLM (`config.yaml` ya usaba `ollama_chat/qwen3:8b-8k`) y `ollama_mcp_server.py` (`LOCAL_MODEL = "qwen3:8b-agent"`).
+- **Decisión:** Unificar ambos puntos de entrada en **`qwen3:8b-8k`** (`num_ctx 8192`, `6.2 GB` VRAM, `100% GPU` en la RTX 4060 de `8 GB`, `~1.9 GB` VRAM libre).
+- **Justificación:** Evita `CUDA error: out of memory` y derrames `20%/80% CPU/GPU` de `qwen3:8b-agent` (`16384` tokens), elimina la expulsión y recarga constante de modelos en VRAM (*thrashing*) cuando se alterna entre LiteLLM (Vixl/Aider) y `ollama-local` MCP (Antigravity IDE), y mantiene `think: false` por petición API. `qwen3:8b-agent` permanece disponible bajo demanda cuando se requiera explícitamente contexto de `16K`.
+
+### 16.3. Separación de Directorios y Limpieza Operativa
+- **Runtime Windows nativo vs. `xeon-nexus-sentinel` (WSL2):** Se decidió mantener `C:\Users\lenin\Documents\AIDevelopment\ollama\` en Windows nativo fuera de `xeon-nexus-sentinel`, ya que los servidores MCP, LiteLLM y `Modelfile` son infraestructura global multi-proyecto, corren en Python nativo de Windows (evitando penalización I/O 9P de `\\wsl.localhost\...` y dependencia de arranque de WSL2) y contienen entornos virtuales (`litellm-env/`).
+- **Limpieza de carpeta anómala `%USERPROFILE%`:** Se eliminó el directorio literal `C:\Users\lenin\Documents\AIDevelopment\ollama\qwen3-8b-8k\%USERPROFILE%\.cache\codebase-memory-mcp\_config.db` (`12 KB`), generado como artefacto huérfano de una variable de entorno sin expandir.
