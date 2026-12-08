@@ -9,10 +9,11 @@ Este documento establece las **reglas estrictas y de cumplimiento obligatorio** 
 > [!IMPORTANT]
 > **MANDATOS OBLIGATORIOS (PRIORIDAD CRÍTICA):**
 >
-> 1. **Gobernanza Dual de Inferencia Secundaria (`ollama-local` vs `nvidia-nim`):**
->    - El agente DEBE utilizar siempre ambos servidores MCP dependiendo estrictamente del caso de uso:
->      * **`ollama-local` (`consultar_modelo_local`):** Es la salvaguarda obligatoria para cuando se esté **offline (sin conexión a internet)** o cuando se procesen **secretos, credenciales, tokens y claves privadas** que nunca deben salir de la máquina local. Utiliza directamente el modelo local `qwen3:8b-8k` (`100% GPU`, `6.2 GB` VRAM, alineado con LiteLLM; `gemma4:cloud` ya no se usa porque Ollama Cloud eliminó la capa gratuita). Queda estrictamente prohibido intentar invocar comandos interactivos en consola (`ollama run`) que bloqueen la terminal.
->      * **`nvidia-nim` (`consultar_modelo_nvidia` y `analizar_imagen_nvidia`):** Se DEBE utilizar de forma prioritaria para tareas complejas, visión multimodal, razonamiento y consultas técnicas en la nube. Ofrece respuestas más del doble de rápidas (~2s a 4s), sin consumir memoria de la tarjeta gráfica (0 MB VRAM local) y con un criterio técnico superior que evita alucinaciones sobre precios, cuotas y compatibilidades en la nube. Incluye `moonshotai/kimi-k3.1-pro` (1M tokens de contexto masivo y arquitectura) y `nvidia/nemotron-3.5-super-vl-120b` (visión 120B de alta fidelidad).
+> 1. **Gobernanza MCP y Enrutamiento de Inferencia Secundaria (`ai-router` → `groq-cloud` / `nvidia-nim` / `ollama-local`):**
+>    - Punto de entrada único para delegación mecánica o secundaria: **`ai-router` → `delegar_ia(prompt, task_type, sensitive)`** (o el MCP directo correspondiente según sensibilidad y tarea):
+>      * **Sin secretos (copy, docs, wiki, resúmenes, diffs, boilerplate):** **`groq-cloud`** (`openai/gpt-oss-120b`, o `openai/gpt-oss-20b` para formato simple), con fallback único **`nvidia-nim`** (`nvidia/nemotron-3.5-lightning-30b-a3b`).
+>      * **Arquitectura, priorización P0–P3, contexto largo y visión:** **`nvidia-nim`** (`nvidia/nemotron-3.5-lightning-30b-a3b`, `moonshotai/kimi-k3.1-pro` 1M contexto, o `nvidia/nemotron-3.5-super-vl-120b` para visión multimodal 0 MB VRAM local).
+>      * **Secretos (`.env`, tokens, llaves SSH, PII/fiscal) u offline (≤ 1.5 KB):** **`ollama-local`** (`consultar_modelo_local`) con el modelo local **`qwen3:8b-agent`** vía `/api/chat` (`think: false`, `offline_only=True`, **fail-closed** sin fallback a nube). Queda estrictamente prohibido invocar comandos interactivos en consola (`ollama run`) que bloqueen la terminal.
 >
 > 2. **Siempre leer y actualizar la LLM Wiki como memoria del proyecto:**
 >    - Antes de analizar o modificar cualquier componente, el agente DEBE leer `index.md` y los artículos relevantes en `wiki/` (`systems/`, `concepts/`, `entities/`).
@@ -20,7 +21,7 @@ Este documento establece las **reglas estrictas y de cumplimiento obligatorio** 
 >
 > 3. **Siempre eliminar archivos `Zone.Identifier`:**
 >    - El entorno híbrido Windows 11 + WSL genera artefactos NTFS de seguridad (archivos `*:Zone.Identifier` o `*Zone.Identifier*`).
->    - El agente DEBE ejecutar rutinariamente la limpieza preventiva de estos archivos (`npm run clean:zones` o `find . -name "*Zone.Identifier*" -delete`) antes de crear commits, ejecutar tests o indexar el repositorio.
+>    - El agente DEBE ejecutar rutinariamente la limpieza preventiva con `python3 scripts/clean_ntfs_zones.py` (`npm run ops:clean-ntfs` o `npm run clean:zones`, evitando comandos `find` inline con quoting complejo) antes de crear commits, ejecutar tests o indexar el repositorio.
 >    - Ningún archivo `Zone.Identifier` debe ingresar al árbol de control de versiones de Git.
 >
 > 4. **Siempre usar y mantener Codebase Memory (Auto-Indexación Obligatoria):**
@@ -39,6 +40,14 @@ Este documento establece las **reglas estrictas y de cumplimiento obligatorio** 
 >    - Queda terminantemente prohibido ejecutar comandos de red, pruebas de conectividad o descargas (`curl`, `Invoke-WebRequest`, sockets, escaneos de puertos) sin un timeout explícito y corto (máximo 5 a 10 segundos, ej: `curl --max-time 10`, `-TimeoutSec 5`).
 >    - Prohibido enviar comandos de sondeo simple o verificación ligera a tareas en segundo plano sin guardia de tiempo; procesos colgados sin timeout congelan la sesión del agente por decenas de minutos.
 >    - Toda verificación de red debe ejecutarse de forma acotada y si un endpoint no responde en 5 segundos, abortar de inmediato y continuar el flujo sin bloquear al usuario.
+>
+> 7. **Control de Historial y Fases (1 Fase por Conversación):**
+>    - Ejecutar **1 sola fase por conversación** (no mezclar auditoría, Docker, OAuth, CI/CD y wiki en un mismo hilo extenso).
+>    - Al cerrar o cambiar de fase, generar un resumen handoff ≤ 2 KB y usar `/compact` o abrir una conversación nueva.
+>
+> 8. **Regla PowerShell 5.1 → WSL (Anti-Quoting):**
+>    - Prohibido pasar comillas dobles anidadas o pipes `|` inline dentro de `wsl.exe -- bash -c`.
+>    - Usar siempre scripts `.py` o `.sh` dedicados ejecutados directamente (`wsl.exe -- python3 scripts/...`) y, en comandos con riesgo de bloqueo, envolver con `timeout <N>s ... < /dev/null`.
 
 ---
 
@@ -85,26 +94,26 @@ Este documento establece las **reglas estrictas y de cumplimiento obligatorio** 
 1. Consultar LLM Wiki (index.md y wiki/) + Codebase Memory (si no indexado: index_repository; luego search_graph)
        │
        ▼
-2. Delegar tareas secundarias: ollama-local (offline/secretos) vs nvidia-nim (visión/código/rápido)
+2. Delegar tareas secundarias vía `ai-router` → `delegar_ia(prompt, task_type, sensitive)` (`groq-cloud` / `nvidia-nim` / `ollama-local` `qwen3:8b-agent` ≤ 1.5 KB)
        │
        ▼
-2. Limpieza preventiva: scripts/clean-zone-identifiers.sh
+3. Limpieza preventiva: `python3 scripts/clean_ntfs_zones.py` (`npm run ops:clean-ntfs`)
        │
        ▼
-3. Desarrollar/Refactorizar con tipado estricto y sin sintaxis LaTeX
+4. Desarrollar/Refactorizar con tipado estricto y sin sintaxis LaTeX
        │
        ▼
-4. Ejecutar validaciones y pruebas locales (Next.js export, Python syntax)
+5. Ejecutar validaciones y pruebas locales (Next.js export, Python syntax, `ops:ledger`)
        │
        ▼
-5. Actualizar documentación viva: wiki/, log.md e index.md
+6. Actualizar documentación viva: wiki/, log.md e index.md
        │
        ▼
-6. Actualizar Codebase Memory (index_repository)
+7. Actualizar Codebase Memory (index_repository)
        │
        ▼
-7. Sincronizar con Gemini Notebook (scripts/sync-wiki-to-notebook.mjs)
+8. Sincronizar con Gemini Notebook (scripts/sync-wiki-to-notebook.mjs)
        │
        ▼
-8. Solicitar confirmación de actualización al usuario y verificar GitHub Actions
+9. Solicitar confirmación de actualización al usuario y verificar GitHub Actions
 ```

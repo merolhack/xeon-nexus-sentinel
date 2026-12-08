@@ -5,6 +5,8 @@
   "type": "module",
   "scripts": {
     "clean:zones": "bash scripts/clean-zone-identifiers.sh",
+    "ops:ledger": "python3 scripts/mcp_budget_ledger.py --summary-md",
+    "ops:clean-ntfs": "python3 scripts/clean_ntfs_zones.py",
     "security:scan": "bash scripts/scan-secrets.sh staged",
     "setup:hooks": "git config core.hooksPath .githooks && chmod +x .githooks/* scripts/*.sh",
     "wiki:sync-notebook": "node scripts/sync-wiki-to-notebook.mjs",

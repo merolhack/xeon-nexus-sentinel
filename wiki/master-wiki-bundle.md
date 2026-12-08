@@ -2,8 +2,8 @@
 - **Notebook URL:** https://notebook.google.com/notebook/1bd607be-628c-4228-a1f5-5b4f5dd59093
 - **Arquitectura:** Google OKF v0.2 + Karpathy 3-Layer LLM Wiki (`raw/`, `wiki/`, `SPEC.md`)
 - **Archivos Compilados:** 46
-- **SHA-256:** `2760306243b1c5f358db591d539d96445bbc21cf7e0730ce54ca52d851efc72a`
-- **Fecha de Compilación:** 2026-12-04T22:09:45.571Z
+- **SHA-256:** `c52d079aa439e00c61731464699a3aabc1031db9811b92523cbff520de931d52`
+- **Fecha de Compilación:** 2026-12-08T15:38:58.316Z
 
 
 ================================================================================
@@ -21,10 +21,11 @@ Este documento establece las **reglas estrictas y de cumplimiento obligatorio** 
 > [!IMPORTANT]
 > **MANDATOS OBLIGATORIOS (PRIORIDAD CRÍTICA):**
 >
-> 1. **Gobernanza Dual de Inferencia Secundaria (`ollama-local` vs `nvidia-nim`):**
->    - El agente DEBE utilizar siempre ambos servidores MCP dependiendo estrictamente del caso de uso:
->      * **`ollama-local` (`consultar_modelo_local`):** Es la salvaguarda obligatoria para cuando se esté **offline (sin conexión a internet)** o cuando se procesen **secretos, credenciales, tokens y claves privadas** que nunca deben salir de la máquina local. Utiliza directamente el modelo local `qwen3:8b-8k` (`100% GPU`, `6.2 GB` VRAM, alineado con LiteLLM; `gemma4:cloud` ya no se usa porque Ollama Cloud eliminó la capa gratuita). Queda estrictamente prohibido intentar invocar comandos interactivos en consola (`ollama run`) que bloqueen la terminal.
->      * **`nvidia-nim` (`consultar_modelo_nvidia` y `analizar_imagen_nvidia`):** Se DEBE utilizar de forma prioritaria para tareas complejas, visión multimodal, razonamiento y consultas técnicas en la nube. Ofrece respuestas más del doble de rápidas (~2s a 4s), sin consumir memoria de la tarjeta gráfica (0 MB VRAM local) y con un criterio técnico superior que evita alucinaciones sobre precios, cuotas y compatibilidades en la nube. Incluye `moonshotai/kimi-k3.1-pro` (1M tokens de contexto masivo y arquitectura) y `nvidia/nemotron-3.5-super-vl-120b` (visión 120B de alta fidelidad).
+> 1. **Gobernanza MCP y Enrutamiento de Inferencia Secundaria (`ai-router` → `groq-cloud` / `nvidia-nim` / `ollama-local`):**
+>    - Punto de entrada único para delegación mecánica o secundaria: **`ai-router` → `delegar_ia(prompt, task_type, sensitive)`** (o el MCP directo correspondiente según sensibilidad y tarea):
+>      * **Sin secretos (copy, docs, wiki, resúmenes, diffs, boilerplate):** **`groq-cloud`** (`openai/gpt-oss-120b`, o `openai/gpt-oss-20b` para formato simple), con fallback único **`nvidia-nim`** (`nvidia/nemotron-3.5-lightning-30b-a3b`).
+>      * **Arquitectura, priorización P0–P3, contexto largo y visión:** **`nvidia-nim`** (`nvidia/nemotron-3.5-lightning-30b-a3b`, `moonshotai/kimi-k3.1-pro` 1M contexto, o `nvidia/nemotron-3.5-super-vl-120b` para visión multimodal 0 MB VRAM local).
+>      * **Secretos (`.env`, tokens, llaves SSH, PII/fiscal) u offline (≤ 1.5 KB):** **`ollama-local`** (`consultar_modelo_local`) con el modelo local **`qwen3:8b-agent`** vía `/api/chat` (`think: false`, `offline_only=True`, **fail-closed** sin fallback a nube). Queda estrictamente prohibido invocar comandos interactivos en consola (`ollama run`) que bloqueen la terminal.
 >
 > 2. **Siempre leer y actualizar la LLM Wiki como memoria del proyecto:**
 >    - Antes de analizar o modificar cualquier componente, el agente DEBE leer `index.md` y los artículos relevantes en `wiki/` (`systems/`, `concepts/`, `entities/`).
@@ -32,7 +33,7 @@ Este documento establece las **reglas estrictas y de cumplimiento obligatorio** 
 >
 > 3. **Siempre eliminar archivos `Zone.Identifier`:**
 >    - El entorno híbrido Windows 11 + WSL genera artefactos NTFS de seguridad (archivos `*:Zone.Identifier` o `*Zone.Identifier*`).
->    - El agente DEBE ejecutar rutinariamente la limpieza preventiva de estos archivos (`npm run clean:zones` o `find . -name "*Zone.Identifier*" -delete`) antes de crear commits, ejecutar tests o indexar el repositorio.
+>    - El agente DEBE ejecutar rutinariamente la limpieza preventiva con `python3 scripts/clean_ntfs_zones.py` (`npm run ops:clean-ntfs` o `npm run clean:zones`, evitando comandos `find` inline con quoting complejo) antes de crear commits, ejecutar tests o indexar el repositorio.
 >    - Ningún archivo `Zone.Identifier` debe ingresar al árbol de control de versiones de Git.
 >
 > 4. **Siempre usar y mantener Codebase Memory (Auto-Indexación Obligatoria):**
@@ -51,6 +52,14 @@ Este documento establece las **reglas estrictas y de cumplimiento obligatorio** 
 >    - Queda terminantemente prohibido ejecutar comandos de red, pruebas de conectividad o descargas (`curl`, `Invoke-WebRequest`, sockets, escaneos de puertos) sin un timeout explícito y corto (máximo 5 a 10 segundos, ej: `curl --max-time 10`, `-TimeoutSec 5`).
 >    - Prohibido enviar comandos de sondeo simple o verificación ligera a tareas en segundo plano sin guardia de tiempo; procesos colgados sin timeout congelan la sesión del agente por decenas de minutos.
 >    - Toda verificación de red debe ejecutarse de forma acotada y si un endpoint no responde en 5 segundos, abortar de inmediato y continuar el flujo sin bloquear al usuario.
+>
+> 7. **Control de Historial y Fases (1 Fase por Conversación):**
+>    - Ejecutar **1 sola fase por conversación** (no mezclar auditoría, Docker, OAuth, CI/CD y wiki en un mismo hilo extenso).
+>    - Al cerrar o cambiar de fase, generar un resumen handoff ≤ 2 KB y usar `/compact` o abrir una conversación nueva.
+>
+> 8. **Regla PowerShell 5.1 → WSL (Anti-Quoting):**
+>    - Prohibido pasar comillas dobles anidadas o pipes `|` inline dentro de `wsl.exe -- bash -c`.
+>    - Usar siempre scripts `.py` o `.sh` dedicados ejecutados directamente (`wsl.exe -- python3 scripts/...`) y, en comandos con riesgo de bloqueo, envolver con `timeout <N>s ... < /dev/null`.
 
 ---
 
@@ -97,28 +106,28 @@ Este documento establece las **reglas estrictas y de cumplimiento obligatorio** 
 1. Consultar LLM Wiki (index.md y wiki/) + Codebase Memory (si no indexado: index_repository; luego search_graph)
        │
        ▼
-2. Delegar tareas secundarias: ollama-local (offline/secretos) vs nvidia-nim (visión/código/rápido)
+2. Delegar tareas secundarias vía `ai-router` → `delegar_ia(prompt, task_type, sensitive)` (`groq-cloud` / `nvidia-nim` / `ollama-local` `qwen3:8b-agent` ≤ 1.5 KB)
        │
        ▼
-2. Limpieza preventiva: scripts/clean-zone-identifiers.sh
+3. Limpieza preventiva: `python3 scripts/clean_ntfs_zones.py` (`npm run ops:clean-ntfs`)
        │
        ▼
-3. Desarrollar/Refactorizar con tipado estricto y sin sintaxis LaTeX
+4. Desarrollar/Refactorizar con tipado estricto y sin sintaxis LaTeX
        │
        ▼
-4. Ejecutar validaciones y pruebas locales (Next.js export, Python syntax)
+5. Ejecutar validaciones y pruebas locales (Next.js export, Python syntax, `ops:ledger`)
        │
        ▼
-5. Actualizar documentación viva: wiki/, log.md e index.md
+6. Actualizar documentación viva: wiki/, log.md e index.md
        │
        ▼
-6. Actualizar Codebase Memory (index_repository)
+7. Actualizar Codebase Memory (index_repository)
        │
        ▼
-7. Sincronizar con Gemini Notebook (scripts/sync-wiki-to-notebook.mjs)
+8. Sincronizar con Gemini Notebook (scripts/sync-wiki-to-notebook.mjs)
        │
        ▼
-8. Solicitar confirmación de actualización al usuario y verificar GitHub Actions
+9. Solicitar confirmación de actualización al usuario y verificar GitHub Actions
 ```
 
 
@@ -381,7 +390,7 @@ title: "Nodo Workstation: Laptop Windows 11"
 description: "Estación de trabajo principal para desarrollo agéntico con Antigravity IDE, Ollama y consola de control"
 tags: [workstation, windows11, antigravity-ide, ollama, wsl2]
 created: 2026-11-22
-updated: 2026-11-22
+updated: 2026-12-08
 ---
 
 # Nodo Workstation: Laptop Windows 11 (`windows-laptop-node`)
@@ -390,7 +399,7 @@ updated: 2026-11-22
 
 * **Sistema Operativo:** Windows 11 Pro con subsistema WSL 2 (Ubuntu 20.04 LTS).
 * **Entorno de Desarrollo:** Antigravity IDE (agente AI integrado con servidores MCP y LLM Wiki).
-* **Motor de Inferencia Local:** Ollama Desktop para modelos locales de asistencia (`qwen3:8b-8k`, `gemma4`).
+* **Motor de Inferencia Local:** Ollama Desktop para modelos locales de asistencia (`qwen3:8b-agent`).
 * **Propósito:** Estación de trabajo para el programador. Proporciona los periféricos físicos (pantalla, teclado y ratón) para administrar el servidor HP ProLiant a través de la red local.
 
 ## 2. Conectividad con el Servidor
@@ -2423,7 +2432,7 @@ title: Gobernanza Dual de Inferencia Secundaria (Ollama Local vs NVIDIA NIM) e I
 type: concept
 tags: [governance, mcp, ollama, nvidia-nim, codebase-memory, graph-indexing, security]
 created: 2026-11-27
-updated: 2026-11-27
+updated: 2026-12-08
 status: stable
 ---
 
@@ -2440,21 +2449,24 @@ Este documento formaliza la directiva operativa de **gobernanza dual de servidor
 ```text
                                  [ Agente Antigravity IDE ]
                                              │
-                       ┌─────────────────────┴─────────────────────┐
-                       ▼                                           ▼
-             [ Caso: Offline / Privado ]                 [ Caso: Cloud / Visión / 1M ]
-                       │                                           │
-                       ▼                                           ▼
-             [ MCP: ollama-local ]                       [ MCP: nvidia-nim ]
-             - Motor: Qwen3 8B / Gemma4                  - Motor: Nemotron / Kimi K3.1
-             - Latencia: ~30s (local)                    - Latencia: ~2s a 4s (cloud)
-             - Consumo VRAM: 5.6 GB local                - Consumo VRAM: 0 MB local
-             - Fugas: 0% (Air-gapped)                    - Precisión: Alta (cero alucinación)
+                                             ▼
+                          [ ai-router: delegar_ia(prompt, task_type, sensitive) ]
+                                             │
+             ┌───────────────────────────────┼───────────────────────────────┐
+             ▼                               ▼                               ▼
+   [ Secretos / Offline ≤ 1.5 KB ] [ Copy / Docs / Boilerplate ]   [ Arq / P0–P3 / Visión ]
+             │                               │                               │
+             ▼                               ▼                               ▼
+   [ MCP: ollama-local ]           [ MCP: groq-cloud ]             [ MCP: nvidia-nim ]
+   - Motor: qwen3:8b-agent         - Motor: openai/gpt-oss-120b    - Motor: lightning / super_vl
+   - Modo: offline_only=True       - Fallback: nvidia-nim          - Contexto: hasta 1M (Kimi)
+   - Política: fail-closed         - Uso: tareas sin secretos      - VRAM local: 0 MB
 ```
 
-### 2.1. Servidor MCP `ollama-local` (Salvaguarda Offline y Máxima Privacidad)
-* **Herramienta:** `consultar_modelo_local(prompt: str)`
-* **Mecanismo:** Intenta primero `gemma4:cloud` si la cuota semanal está disponible (< 90%); en caso de fallo o saturación, cae automáticamente al modelo local `qwen3:8b-8k` en `http://localhost:11434`.
+### 2.1. Punto de Entrada Único (`ai-router`) y Servidor MCP `ollama-local`
+* **Punto de entrada:** `ai-router` → `delegar_ia(prompt, task_type, sensitive)` enruta automáticamente al proveedor adecuado según tipo de tarea y sensibilidad.
+* **Herramienta local:** `consultar_modelo_local(prompt: str)`
+* **Mecanismo:** Ejecuta el modelo local **`qwen3:8b-agent`** vía `/api/chat` (`think: false`, `offline_only=True`, **fail-closed** sin fallback a nube) en `http://localhost:11434`, con límite estricto de `≤ 1.5 KB` para prompts de secretos/offline. (`gemma4:cloud` fue retirado por Ollama Cloud — HTTP 402 — y `qwen3:8b-8k` quedó reemplazado por `qwen3:8b-agent`).
 * **Casos de Uso Obligatorios:**
   1. **Operación Offline:** Cuando la máquina no dispone de conexión a internet o se trabaja en redes restringidas.
   2. **Procesamiento de Secretos y Credenciales:** Análisis de archivos de entorno (`.env`), claves privadas SSH, tokens JWT, hashes criptográficos o información fiscal que bajo ninguna circunstancia debe salir de la máquina local.
@@ -2475,12 +2487,12 @@ Este documento formaliza la directiva operativa de **gobernanza dual de servidor
 
 | Escenario / Tarea | Servidor MCP Obligatorio | Razón Técnica |
 | :--- | :--- | :--- |
-| **Auditoría de `.env` o credenciales** | `ollama-local` | Garantía de aislamiento total (Cero fugas). |
-| **Generación de docstrings y formatters offline** | `ollama-local` | Operación autónoma sin dependencia de red. |
-| **Análisis de capturas de pantalla / UI** | `nvidia-nim` | Nemotron 120B evita alucinaciones visuales. |
-| **Consultas sobre APIs Cloud, cuotas y límites** | `nvidia-nim` | Razonamiento estricto y factual sin inventar datos. |
-| **Refactorización de archivos de más de 10K tokens** | `nvidia-nim` (Kimi) | Ventana de contexto masiva de 1 Millón de tokens. |
-| **Consultas rápidas de código durante el flujo** | `nvidia-nim` (Lightning) | Inferencia ultra-rápida (~2 segundos). |
+| **Auditoría de `.env` o credenciales** | `ollama-local` (`qwen3:8b-agent`) | Garantía de aislamiento total (`offline_only=True`, fail-closed, ≤ 1.5 KB). |
+| **Generación de docstrings / copy / wiki sin secretos** | `groq-cloud` (`openai/gpt-oss-120b` / `gpt-oss-20b`) | Máxima velocidad en LPU, fallback único a `nvidia-nim` (`lightning`). |
+| **Generación de docstrings y formatters offline** | `ollama-local` (`qwen3:8b-agent`) | Operación autónoma sin dependencia de red (≤ 1.5 KB). |
+| **Análisis de capturas de pantalla / UI** | `nvidia-nim` (`super_vl`) | Nemotron 120B evita alucinaciones visuales. |
+| **Consultas sobre APIs Cloud, cuotas y límites** | `nvidia-nim` (`lightning`) | Razonamiento estricto y factual sin inventar datos. |
+| **Arquitectura, priorización P0–P3 y archivos > 10K tokens** | `nvidia-nim` (`lightning` / `kimi`) | Razonamiento profundo y contexto masivo sin VRAM local. |
 
 ---
 
@@ -2512,7 +2524,7 @@ title: "Orquestación Eficiente de Tokens, Cuotas y Contexto Mínimo"
 description: "Matriz de asignación por categoría, bloques de contexto por stack, fallback único ante 429/529, telemetría JSONL con alerta al 20% y extracción granular"
 tags: [orchestration, tokens, budget, telemetry, codebase-memory, mcp]
 created: 2026-12-02
-updated: 2026-12-02
+updated: 2026-12-08
 ---
 
 # Orquestación Eficiente de Tokens, Cuotas y Contexto Mínimo
@@ -2524,7 +2536,7 @@ updated: 2026-12-02
 | `arquitectura` | `nvidia:moonshotai/kimi-k3.1-pro` | `nvidia:lightning` → `groq:gpt-oss-120b` → coordinador | Máx. 1 planificación + 1 revisión final |
 | `edicion_codigo` | `nvidia:nvidia/nemotron-3.5-lightning-30b-a3b` | `groq:gpt-oss-120b` → `ollama-local` | Tope de 6 ciclos edición/test |
 | `boilerplate` | `groq:openai/gpt-oss-120b` | `groq:qwen` → `ollama-local` | 1 artefacto = 1 llamada |
-| `secretos_offline` | `ollama-local` (`qwen3:8b-8k` / `qwen3:8b-agent`) | Ninguno (healthcheck `:11434`) | Nunca enviar a nube |
+| `secretos_offline` | `ollama-local` (`qwen3:8b-agent`, `offline_only=True`, ≤ 1.5 KB) | Ninguno (fail-closed, healthcheck `:11434`) | Nunca enviar a nube |
 | `vision` | `nvidia:nvidia/nemotron-3.5-super-vl-120b-a12b` | `nvidia:lightning` → coordinador | 0 MB VRAM local |
 | `navegacion` | `nvidia:nvidia/nemotron-3.5-lightning-30b-a3b` | `groq:openai/gpt-oss-120b` → `ollama-local` | Enrutado económico (P3.2) |
 | `auditoria` | `codebase-memory` + `groq-cloud` | `ollama-local` | Verificar en grafo antes de leer |
@@ -2550,6 +2562,8 @@ Implementado en `ollama-agent/app/providers.py` (`build_minimal_context_block(st
 - **Resumen y alerta al 20%:** Si `quota_remaining_pct <= 20.0`, se activa `quota_alert: true`. El endpoint autenticado `GET /api/telemetry/summary` expone el resumen de los últimos 7 días (`by_provider`, `by_category`, `quota_alert_active`) para el Dashboard.
 - **Auditoría semanal y CI:** `scripts/audit-telemetry.py` (Python stdlib, solo lectura) genera el informe semanal en `wiki/synthesis/`. La suite de `ollama-agent` (`20/20`) y `scripts/scan-secrets.sh repo` se validan automáticamente en `.github/workflows/ollama-agent-ci.yml`.
 - **Extracción granular (`ollama-agent/app/projects.py`):** Los archivos adjuntos admiten sufijo `#L<inicio>-L<fin>` (ej. `app/main.py#L10-L45`), permitiendo consultar primero `codebase-memory` (`search_graph`, `get_code_snippet`) y enviar únicamente el rango necesario sin desperdiciar tokens en archivos completos.
+- **Punto de entrada único (`ai-router`) y gobernanza operativa:** Delegar tareas mecánicas mediante `ai-router` → `delegar_ia(prompt, task_type, sensitive)` (`groq-cloud` `openai/gpt-oss-120b`/`20b` para copy/docs/diffs sin secretos con fallback `nvidia-nim` `lightning`; `nvidia-nim` `lightning`/`super_vl` para arquitectura P0–P3/visión; `ollama-local` `qwen3:8b-agent` `offline_only=True` fail-closed ≤ 1.5 KB para secretos u offline).
+- **Control de historial y anti-quoting WSL:** 1 sola fase por conversación (handoff ≤ 2 KB + `/compact` o conversación nueva al cambiar de fase). En PowerShell 5.1 → WSL, prohibido pasar comillas dobles anidadas o pipes `|` inline en `wsl.exe -- bash -c`; usar scripts dedicados como `scripts/mcp_budget_ledger.py` (`npm run ops:ledger`) y `scripts/clean_ntfs_zones.py` (`npm run ops:clean-ntfs`).
 
 
 ================================================================================
@@ -4256,11 +4270,6 @@ sudo docker pull mysteriumnetwork/myst:latest
 # FILE: log.md (HISTORIAL Y BITÁCORA RECIENTE)
 ================================================================================
 
-   - **Validación:** Los scripts comprueban servicios, estado de Tailscale, configuración SSH y escucha local, y guardan resúmenes sin contraseñas ni claves privadas. La conexión real por Telcel y la ejecución en el HP físico requieren ejecutar los scripts en esos dispositivos y siguen pendientes.
-   - **Documentación:** Se creó `wiki/systems/remote-admin-setup-scripts.md` con prerequisitos, comandos, lectura de logs, límites y pruebas desde Android; se añadió al índice. La Wiki completa no se sincroniza a Gemini Notebook porque contiene material sensible en otras fuentes; se publicará únicamente este artículo saneado y de forma selectiva.
-   - **Auditoría local leída:** En Windows 11, CHECK-ONLY confirmó el sistema operativo; Tailscale y el servicio OpenSSH Server no están disponibles en esta sesión, y la consulta de la característica opcional requiere elevación. No se aplicaron cambios. La auditoría Linux se ejecutó en WSL Ubuntu 20.04, no en el HP, y reportó que este entorno no tiene Tailscale/firewalld/sshd activo; no debe interpretarse como estado del servidor físico.
-60. **Análisis de despacho de prompts desde el dashboard y revalidación de scripts:**
-   - **Validación:** Se repitió CHECK-ONLY en Windows 11 (PASS=1, WARN=4, FAIL=0) y `bash -n` más CHECK-ONLY en Ubuntu 20.04 WSL (PASS=0, WARN=7, FAIL=0). Windows no tenía Tailscale ni `sshd`; la ejecución Linux fue en WSL y no valida el HP físico. No se aplicaron cambios; ambos logs locales se leyeron.
    - **Estado del diseño:** El dashboard estático solo autentica y lee telemetría; el Cloud Relay no tiene API de prompts/jobs y guarda muestras en RAM; el daemon AlmaLinux solo publica telemetría. Se recomienda MVP con Tailscale privado y un agente de inferencia separado por nodo, con allowlist de modelos y sin shell/MCP. La cola Cloud Relay se difiere hasta disponer de persistencia duradera e identidad por dispositivo.
    - **Consultas de modelos:** Ollama listó modelos, pero qwen3:8b-8k agotó 10 s; gemma4:cloud devolvió HTTP 402. No se encontró herramienta de consulta para NVIDIA NIM ni Groq. La pregunta saneada a Gemini Notebook superó 30 s y se detuvo; no se obtuvo respuesta en esta ejecución.
    - **Documentación:** Se creó `wiki/systems/remote-prompt-dispatch.md` y el contrato actual de APIs en `.github/modernize/assessment/engines/facts/api-service-contracts.md`; se actualizaron el índice y los artículos de acceso remoto. No se sincronizó el artículo con Gemini Notebook debido a la política de timeout y a que la mutación remota del sincronizador admite 120 s.
@@ -4405,4 +4414,9 @@ sudo docker pull mysteriumnetwork/myst:latest
    - **Modelos y Modelfiles:** Ejecutado `ollama pull qwen3-vl:8b-instruct`; creado `Modelfile.8k` y actualizado `Modelfile` para derivar ambos (`qwen3:8b-8k` y `qwen3:8b-agent`) directamente `FROM qwen3:8b` sin dependencia en cadena; creado `update-models.ps1` y recreados ambos derivados.
    - **Alineación óptima:** Unificado `ollama_mcp_server.py` (`LOCAL_MODEL = "qwen3:8b-8k"`) con `config.yaml` de LiteLLM (`100% GPU`, `6.2 GB` VRAM en RTX 4060 `8 GB`, evitando *thrashing* en VRAM y spillover a CPU) y actualizado `AGENTS.md` (Mandato 1). Validado `py_compile` en `ollama_mcp_server.py`.
    - **Limpieza y arquitectura:** Eliminada carpeta literal anómala `%USERPROFILE%\.cache\codebase-memory-mcp\_config.db` en `qwen3-8b-8k\`. Documentada en `wiki/systems/local-autonomous-agent-stack-vixl-litellm.md` (sección 16) la decisión de mantener el runtime Ollama/LiteLLM/MCP en Windows nativo desacoplado de `xeon-nexus-sentinel` (WSL2).
+
+89. **Alineación por Proyecto de Gobernanza MCP, Eficiencia de Tokens y Scripts Anti-Quoting (2026-12-08):**
+   - **Instrucciones y Wiki:** Actualizados `AGENTS.md`, `wiki/concepts/dual-mcp-governance-ollama-and-nvidia.md`, `wiki/concepts/token-orchestration-and-budget.md` y `wiki/entities/windows-laptop-node.md` para alinear el enrutamiento único `ai-router` → `delegar_ia(prompt, task_type, sensitive)` (`groq-cloud` `openai/gpt-oss-120b`/`20b` sin secretos con fallback `nvidia-nim` `lightning`; `nvidia-nim` `lightning`/`super_vl` para arquitectura P0–P3/visión; `ollama-local` `qwen3:8b-agent` `offline_only=True` fail-closed ≤ 1.5 KB para secretos/offline), control de historial (1 fase por conversación, handoff ≤ 2 KB + `/compact`) y regla PowerShell 5.1 → WSL anti-quoting.
+   - **Scripts operativos Python 3.8+ stdlib:** Creados `scripts/mcp_budget_ledger.py` (lectura de `.metrics/ai_telemetry.jsonl` y log global `agent-telemetry.jsonl`, columnas `Fallo %`, `P95`, alertas de cuota ≤ 20%, `ALERTA ESTABILIDAD` y `ALERTA ROUTING`) y `scripts/clean_ntfs_zones.py` (con `--dry-run`, excluyendo `.git`, `node_modules`, `vendor`, `.metrics`).
+   - **Configuración de proyecto:** Añadidos `ops:ledger` y `ops:clean-ntfs` en `package.json`, y `.metrics/` en `.gitignore`.
 

@@ -5,7 +5,7 @@ title: Gobernanza Dual de Inferencia Secundaria (Ollama Local vs NVIDIA NIM) e I
 type: concept
 tags: [governance, mcp, ollama, nvidia-nim, codebase-memory, graph-indexing, security]
 created: 2026-11-27
-updated: 2026-11-27
+updated: 2026-12-08
 status: stable
 ---
 
@@ -22,21 +22,24 @@ Este documento formaliza la directiva operativa de **gobernanza dual de servidor
 ```text
                                  [ Agente Antigravity IDE ]
                                              │
-                       ┌─────────────────────┴─────────────────────┐
-                       ▼                                           ▼
-             [ Caso: Offline / Privado ]                 [ Caso: Cloud / Visión / 1M ]
-                       │                                           │
-                       ▼                                           ▼
-             [ MCP: ollama-local ]                       [ MCP: nvidia-nim ]
-             - Motor: Qwen3 8B / Gemma4                  - Motor: Nemotron / Kimi K3.1
-             - Latencia: ~30s (local)                    - Latencia: ~2s a 4s (cloud)
-             - Consumo VRAM: 5.6 GB local                - Consumo VRAM: 0 MB local
-             - Fugas: 0% (Air-gapped)                    - Precisión: Alta (cero alucinación)
+                                             ▼
+                          [ ai-router: delegar_ia(prompt, task_type, sensitive) ]
+                                             │
+             ┌───────────────────────────────┼───────────────────────────────┐
+             ▼                               ▼                               ▼
+   [ Secretos / Offline ≤ 1.5 KB ] [ Copy / Docs / Boilerplate ]   [ Arq / P0–P3 / Visión ]
+             │                               │                               │
+             ▼                               ▼                               ▼
+   [ MCP: ollama-local ]           [ MCP: groq-cloud ]             [ MCP: nvidia-nim ]
+   - Motor: qwen3:8b-agent         - Motor: openai/gpt-oss-120b    - Motor: lightning / super_vl
+   - Modo: offline_only=True       - Fallback: nvidia-nim          - Contexto: hasta 1M (Kimi)
+   - Política: fail-closed         - Uso: tareas sin secretos      - VRAM local: 0 MB
 ```
 
-### 2.1. Servidor MCP `ollama-local` (Salvaguarda Offline y Máxima Privacidad)
-* **Herramienta:** `consultar_modelo_local(prompt: str)`
-* **Mecanismo:** Intenta primero `gemma4:cloud` si la cuota semanal está disponible (< 90%); en caso de fallo o saturación, cae automáticamente al modelo local `qwen3:8b-8k` en `http://localhost:11434`.
+### 2.1. Punto de Entrada Único (`ai-router`) y Servidor MCP `ollama-local`
+* **Punto de entrada:** `ai-router` → `delegar_ia(prompt, task_type, sensitive)` enruta automáticamente al proveedor adecuado según tipo de tarea y sensibilidad.
+* **Herramienta local:** `consultar_modelo_local(prompt: str)`
+* **Mecanismo:** Ejecuta el modelo local **`qwen3:8b-agent`** vía `/api/chat` (`think: false`, `offline_only=True`, **fail-closed** sin fallback a nube) en `http://localhost:11434`, con límite estricto de `≤ 1.5 KB` para prompts de secretos/offline. (`gemma4:cloud` fue retirado por Ollama Cloud — HTTP 402 — y `qwen3:8b-8k` quedó reemplazado por `qwen3:8b-agent`).
 * **Casos de Uso Obligatorios:**
   1. **Operación Offline:** Cuando la máquina no dispone de conexión a internet o se trabaja en redes restringidas.
   2. **Procesamiento de Secretos y Credenciales:** Análisis de archivos de entorno (`.env`), claves privadas SSH, tokens JWT, hashes criptográficos o información fiscal que bajo ninguna circunstancia debe salir de la máquina local.
@@ -57,12 +60,12 @@ Este documento formaliza la directiva operativa de **gobernanza dual de servidor
 
 | Escenario / Tarea | Servidor MCP Obligatorio | Razón Técnica |
 | :--- | :--- | :--- |
-| **Auditoría de `.env` o credenciales** | `ollama-local` | Garantía de aislamiento total (Cero fugas). |
-| **Generación de docstrings y formatters offline** | `ollama-local` | Operación autónoma sin dependencia de red. |
-| **Análisis de capturas de pantalla / UI** | `nvidia-nim` | Nemotron 120B evita alucinaciones visuales. |
-| **Consultas sobre APIs Cloud, cuotas y límites** | `nvidia-nim` | Razonamiento estricto y factual sin inventar datos. |
-| **Refactorización de archivos de más de 10K tokens** | `nvidia-nim` (Kimi) | Ventana de contexto masiva de 1 Millón de tokens. |
-| **Consultas rápidas de código durante el flujo** | `nvidia-nim` (Lightning) | Inferencia ultra-rápida (~2 segundos). |
+| **Auditoría de `.env` o credenciales** | `ollama-local` (`qwen3:8b-agent`) | Garantía de aislamiento total (`offline_only=True`, fail-closed, ≤ 1.5 KB). |
+| **Generación de docstrings / copy / wiki sin secretos** | `groq-cloud` (`openai/gpt-oss-120b` / `gpt-oss-20b`) | Máxima velocidad en LPU, fallback único a `nvidia-nim` (`lightning`). |
+| **Generación de docstrings y formatters offline** | `ollama-local` (`qwen3:8b-agent`) | Operación autónoma sin dependencia de red (≤ 1.5 KB). |
+| **Análisis de capturas de pantalla / UI** | `nvidia-nim` (`super_vl`) | Nemotron 120B evita alucinaciones visuales. |
+| **Consultas sobre APIs Cloud, cuotas y límites** | `nvidia-nim` (`lightning`) | Razonamiento estricto y factual sin inventar datos. |
+| **Arquitectura, priorización P0–P3 y archivos > 10K tokens** | `nvidia-nim` (`lightning` / `kimi`) | Razonamiento profundo y contexto masivo sin VRAM local. |
 
 ---
 
