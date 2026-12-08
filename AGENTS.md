@@ -24,10 +24,11 @@ Este documento establece las **reglas estrictas y de cumplimiento obligatorio** 
 >    - El agente DEBE ejecutar rutinariamente la limpieza preventiva con `python3 scripts/clean_ntfs_zones.py` (`npm run ops:clean-ntfs` o `npm run clean:zones`, evitando comandos `find` inline con quoting complejo) antes de crear commits, ejecutar tests o indexar el repositorio.
 >    - Ningún archivo `Zone.Identifier` debe ingresar al árbol de control de versiones de Git.
 >
-> 4. **Siempre usar y mantener Codebase Memory (Auto-Indexación Obligatoria):**
+> 4. **Siempre usar y mantener Codebase Memory (Auto-Indexación Obligatoria y Rutas POSIX):**
 >    - Este proyecto utiliza `codebase-memory` para mantener un grafo de conocimiento semántico (LSP, rutas, funciones y llamadas).
 >    - Usar prioritariamente las herramientas MCP del grafo (`search_graph`, `trace_path`, `get_code_snippet`, `query_graph`, `index_status`) antes de recurrir a búsquedas textuales ciegas (`grep`/`find`).
->    - **Regla estricta de indexación:** El agente DEBE verificar el estado de indexación. **Si el proyecto no está indexado, se DEBE ejecutar inmediatamente `index_repository`.** Asimismo, tras añadir, renombrar o refactorizar archivos de código o servicios, es OBLIGATORIO refrescar el grafo con `index_repository`.
+>    - **Regla estricta de rutas POSIX en WSL:** El servidor MCP `codebase-memory` se ejecuta dentro de **WSL (Linux)**. Por lo tanto, **SIEMPRE** debe invocarse con ruta **POSIX** (`repo_path: "/home/merolhack/fl/xeon-nexus-sentinel"`) y nombre canónico de proyecto (`project: "home-merolhack-fl-xeon-nexus-sentinel"`), verificable vía `list_projects`. Queda **PROHIBIDO** pasar rutas UNC de Windows (`\\wsl.localhost\ubuntu-20.04\...`) a `index_repository`, ya que provocan `Indexing worker crashed on a file` (`exit_nonzero`).
+>    - **Regla estricta de indexación:** El agente DEBE verificar el estado de indexación (`list_projects` / `index_status`). **Si el proyecto no está indexado, se DEBE ejecutar inmediatamente `index_repository`.** Asimismo, tras añadir, renombrar o refactorizar archivos de código o servicios, es OBLIGATORIO refrescar el grafo con `index_repository`.
 >
 > 5. **Siempre actualizar Gemini Notebook y solicitar confirmación de actualización:**
 >    - El cuaderno oficial de Gemini Notebook para este proyecto es:

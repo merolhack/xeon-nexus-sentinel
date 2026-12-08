@@ -85,3 +85,11 @@ Antes de iniciar cualquier exploración estructural en el repositorio:
 3. `get_code_snippet` — Lectura de la definición exacta de un símbolo.
 4. `detect_changes` — Impacto semántico de archivos modificados respecto a HEAD.
 5. `grep`/`read_file` — Únicamente como fallback para literales de texto, scripts shell o configuraciones no analizadas por LSP.
+
+### 4.3. Regla de Rutas POSIX en WSL (Prevención de Crash del Worker)
+- **Causa raíz:** El servidor MCP `codebase-memory` corre dentro de **WSL (Ubuntu 20.04 / Linux)**, mientras que el host IDE en Windows expone el workspace mediante rutas UNC (`\\wsl.localhost\ubuntu-20.04\...`).
+- **Síntoma del error:** Invocar `index_repository` con una ruta UNC de Windows provoca `Indexing worker crashed on a file` (`exit_nonzero`), e invocar `index_status` con un nombre corto no canónico (`xeon-nexus-sentinel`) devuelve `project not found or not indexed`.
+- **Directiva obligatoria:**
+  1. Consultar `list_projects` para confirmar el nombre canónico registrado.
+  2. Pasar **siempre** la ruta **POSIX** `/home/merolhack/fl/xeon-nexus-sentinel` en `index_repository(repo_path=...)`.
+  3. Pasar **siempre** el identificador canónico `home-merolhack-fl-xeon-nexus-sentinel` en `index_status(project=...)`, `search_graph(project=...)`, `trace_path` y `get_code_snippet`.

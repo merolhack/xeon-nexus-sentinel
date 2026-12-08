@@ -2,8 +2,8 @@
 - **Notebook URL:** https://notebook.google.com/notebook/1bd607be-628c-4228-a1f5-5b4f5dd59093
 - **Arquitectura:** Google OKF v0.2 + Karpathy 3-Layer LLM Wiki (`raw/`, `wiki/`, `SPEC.md`)
 - **Archivos Compilados:** 46
-- **SHA-256:** `c52d079aa439e00c61731464699a3aabc1031db9811b92523cbff520de931d52`
-- **Fecha de Compilación:** 2026-12-08T15:38:58.316Z
+- **SHA-256:** `5d124d1463d36eec9649079ff9a2bc966079e45499db973ba32a2ee5f97bfd7b`
+- **Fecha de Compilación:** 2026-12-08T15:43:32.925Z
 
 
 ================================================================================
@@ -36,10 +36,11 @@ Este documento establece las **reglas estrictas y de cumplimiento obligatorio** 
 >    - El agente DEBE ejecutar rutinariamente la limpieza preventiva con `python3 scripts/clean_ntfs_zones.py` (`npm run ops:clean-ntfs` o `npm run clean:zones`, evitando comandos `find` inline con quoting complejo) antes de crear commits, ejecutar tests o indexar el repositorio.
 >    - Ningún archivo `Zone.Identifier` debe ingresar al árbol de control de versiones de Git.
 >
-> 4. **Siempre usar y mantener Codebase Memory (Auto-Indexación Obligatoria):**
+> 4. **Siempre usar y mantener Codebase Memory (Auto-Indexación Obligatoria y Rutas POSIX):**
 >    - Este proyecto utiliza `codebase-memory` para mantener un grafo de conocimiento semántico (LSP, rutas, funciones y llamadas).
 >    - Usar prioritariamente las herramientas MCP del grafo (`search_graph`, `trace_path`, `get_code_snippet`, `query_graph`, `index_status`) antes de recurrir a búsquedas textuales ciegas (`grep`/`find`).
->    - **Regla estricta de indexación:** El agente DEBE verificar el estado de indexación. **Si el proyecto no está indexado, se DEBE ejecutar inmediatamente `index_repository`.** Asimismo, tras añadir, renombrar o refactorizar archivos de código o servicios, es OBLIGATORIO refrescar el grafo con `index_repository`.
+>    - **Regla estricta de rutas POSIX en WSL:** El servidor MCP `codebase-memory` se ejecuta dentro de **WSL (Linux)**. Por lo tanto, **SIEMPRE** debe invocarse con ruta **POSIX** (`repo_path: "/home/merolhack/fl/xeon-nexus-sentinel"`) y nombre canónico de proyecto (`project: "home-merolhack-fl-xeon-nexus-sentinel"`), verificable vía `list_projects`. Queda **PROHIBIDO** pasar rutas UNC de Windows (`\\wsl.localhost\ubuntu-20.04\...`) a `index_repository`, ya que provocan `Indexing worker crashed on a file` (`exit_nonzero`).
+>    - **Regla estricta de indexación:** El agente DEBE verificar el estado de indexación (`list_projects` / `index_status`). **Si el proyecto no está indexado, se DEBE ejecutar inmediatamente `index_repository`.** Asimismo, tras añadir, renombrar o refactorizar archivos de código o servicios, es OBLIGATORIO refrescar el grafo con `index_repository`.
 >
 > 5. **Siempre actualizar Gemini Notebook y solicitar confirmación de actualización:**
 >    - El cuaderno oficial de Gemini Notebook para este proyecto es:
@@ -2513,6 +2514,14 @@ Antes de iniciar cualquier exploración estructural en el repositorio:
 4. `detect_changes` — Impacto semántico de archivos modificados respecto a HEAD.
 5. `grep`/`read_file` — Únicamente como fallback para literales de texto, scripts shell o configuraciones no analizadas por LSP.
 
+### 4.3. Regla de Rutas POSIX en WSL (Prevención de Crash del Worker)
+- **Causa raíz:** El servidor MCP `codebase-memory` corre dentro de **WSL (Ubuntu 20.04 / Linux)**, mientras que el host IDE en Windows expone el workspace mediante rutas UNC (`\\wsl.localhost\ubuntu-20.04\...`).
+- **Síntoma del error:** Invocar `index_repository` con una ruta UNC de Windows provoca `Indexing worker crashed on a file` (`exit_nonzero`), e invocar `index_status` con un nombre corto no canónico (`xeon-nexus-sentinel`) devuelve `project not found or not indexed`.
+- **Directiva obligatoria:**
+  1. Consultar `list_projects` para confirmar el nombre canónico registrado.
+  2. Pasar **siempre** la ruta **POSIX** `/home/merolhack/fl/xeon-nexus-sentinel` en `index_repository(repo_path=...)`.
+  3. Pasar **siempre** el identificador canónico `home-merolhack-fl-xeon-nexus-sentinel` en `index_status(project=...)`, `search_graph(project=...)`, `trace_path` y `get_code_snippet`.
+
 
 ================================================================================
 # FILE: wiki/concepts/token-orchestration-and-budget.md
@@ -4270,11 +4279,6 @@ sudo docker pull mysteriumnetwork/myst:latest
 # FILE: log.md (HISTORIAL Y BITÁCORA RECIENTE)
 ================================================================================
 
-   - **Estado del diseño:** El dashboard estático solo autentica y lee telemetría; el Cloud Relay no tiene API de prompts/jobs y guarda muestras en RAM; el daemon AlmaLinux solo publica telemetría. Se recomienda MVP con Tailscale privado y un agente de inferencia separado por nodo, con allowlist de modelos y sin shell/MCP. La cola Cloud Relay se difiere hasta disponer de persistencia duradera e identidad por dispositivo.
-   - **Consultas de modelos:** Ollama listó modelos, pero qwen3:8b-8k agotó 10 s; gemma4:cloud devolvió HTTP 402. No se encontró herramienta de consulta para NVIDIA NIM ni Groq. La pregunta saneada a Gemini Notebook superó 30 s y se detuvo; no se obtuvo respuesta en esta ejecución.
-   - **Documentación:** Se creó `wiki/systems/remote-prompt-dispatch.md` y el contrato actual de APIs en `.github/modernize/assessment/engines/facts/api-service-contracts.md`; se actualizaron el índice y los artículos de acceso remoto. No se sincronizó el artículo con Gemini Notebook debido a la política de timeout y a que la mutación remota del sincronizador admite 120 s.
-61. **Análisis de latencias de Gemini Notebook y decisión de timeout:**
-   - **Evidencia debug 2026-11-30:** `ask_question` completó dos consultas en aproximadamente 72 y 63 segundos; otra solicitud alcanzó el timeout real de 120 segundos. Un intento inicial expiró con el límite general de 10 s, distinto del máximo específico actual de la pregunta. El intento documentado en el punto 60 se detuvo manualmente tras unos 30 segundos y no debe contarse como timeout.
    - **Decisión:** conservar el timeout específico de `ask_question` en 120 s y los 10 s para lecturas MCP generales. No aumentar el límite global por una sola expiración; una nueva consulta concisa respondió en unos 63 s. Considerar solo un ajuste específico tras expiraciones reales repetidas, con debug y límite explícito.
    - **Documentación:** Se aclaró la diferencia entre interrupción manual y timeout en `wiki/systems/remote-prompt-dispatch.md` y se registró la evidencia en `wiki/systems/gemini-notebook-authentication.md`.
 62. **Evaluación de NVIDIA NIM y Groq en GitHub Copilot mediante BYOK:**
@@ -4419,4 +4423,9 @@ sudo docker pull mysteriumnetwork/myst:latest
    - **Instrucciones y Wiki:** Actualizados `AGENTS.md`, `wiki/concepts/dual-mcp-governance-ollama-and-nvidia.md`, `wiki/concepts/token-orchestration-and-budget.md` y `wiki/entities/windows-laptop-node.md` para alinear el enrutamiento único `ai-router` → `delegar_ia(prompt, task_type, sensitive)` (`groq-cloud` `openai/gpt-oss-120b`/`20b` sin secretos con fallback `nvidia-nim` `lightning`; `nvidia-nim` `lightning`/`super_vl` para arquitectura P0–P3/visión; `ollama-local` `qwen3:8b-agent` `offline_only=True` fail-closed ≤ 1.5 KB para secretos/offline), control de historial (1 fase por conversación, handoff ≤ 2 KB + `/compact`) y regla PowerShell 5.1 → WSL anti-quoting.
    - **Scripts operativos Python 3.8+ stdlib:** Creados `scripts/mcp_budget_ledger.py` (lectura de `.metrics/ai_telemetry.jsonl` y log global `agent-telemetry.jsonl`, columnas `Fallo %`, `P95`, alertas de cuota ≤ 20%, `ALERTA ESTABILIDAD` y `ALERTA ROUTING`) y `scripts/clean_ntfs_zones.py` (con `--dry-run`, excluyendo `.git`, `node_modules`, `vendor`, `.metrics`).
    - **Configuración de proyecto:** Añadidos `ops:ledger` y `ops:clean-ntfs` en `package.json`, y `.metrics/` en `.gitignore`.
+
+90. **Lección Aprendida: Regla de Rutas POSIX en WSL para `codebase-memory` (2026-12-08):**
+   - **Incidente:** Al invocar `codebase-memory:index_repository` con la ruta UNC de Windows (`\\wsl.localhost\ubuntu-20.04\home\merolhack\fl\xeon-nexus-sentinel`), el worker del servidor MCP (que corre dentro de WSL/Linux) falló con `Indexing worker crashed on a file` (`exit_nonzero`), y `index_status` con nombre corto devolvió `project not found or not indexed`.
+   - **Diagnóstico y Solución:** Se verificó mediante `list_projects` que el servidor está sano con 17 proyectos activos y que el proyecto `home-merolhack-fl-xeon-nexus-sentinel` estaba en estado `ready` (`2016` nodos, `3244` aristas, `head_sha: 5fa1c4b`) usando la ruta POSIX `/home/merolhack/fl/xeon-nexus-sentinel`.
+   - **Documentación preventiva:** Actualizados `AGENTS.md` (Mandato 4) y `wiki/concepts/dual-mcp-governance-ollama-and-nvidia.md` (sección 4.3) prohibiendo rutas UNC en `codebase-memory` y exigiendo el flujo `list_projects` → ruta POSIX `/home/merolhack/fl/xeon-nexus-sentinel` y nombre canónico `home-merolhack-fl-xeon-nexus-sentinel`.
 
