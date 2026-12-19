@@ -19,3 +19,11 @@ services:
         generateValue: true
       - key: METRICS_API_TOKEN
         generateValue: true
+      - key: SUPABASE_URL
+        sync: false
+      - key: SUPABASE_SECRET_KEY
+        sync: false
+      - key: SUPABASE_SYNC_INTERVAL_SEC
+        value: "300"
+      - key: DAY_UTC_OFFSET_HOURS
+        value: "-6"

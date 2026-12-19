@@ -1,14 +1,22 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
-import { Network, ArrowDown, ArrowUp } from "lucide-react";
-import { fetchContainerMetrics, DeviceMetrics } from "../lib/api";
+import { Network, ArrowDown, ArrowUp, Database } from "lucide-react";
+import {
+  fetchContainerMetrics,
+  fetchContainerHistory,
+  DeviceMetrics,
+  ContainerHistoryRow,
+} from "../lib/api";
 
 const toMB = (bytes: number) => (bytes / (1024 * 1024)).toFixed(2);
 const STALE_AFTER_MS = 5 * 60 * 1000;
+const HISTORY_DAYS = 7;
 
 export default function TrafficPanel() {
   const [data, setData] = useState<Record<string, DeviceMetrics>>({});
+  const [history, setHistory] = useState<ContainerHistoryRow[]>([]);
+  const [historyEnabled, setHistoryEnabled] = useState<boolean | null>(null);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
@@ -21,6 +29,19 @@ export default function TrafficPanel() {
         .catch((e) => setError(e instanceof Error ? e.message : "Error"));
     load();
     const id = setInterval(load, 10000);
+    return () => clearInterval(id);
+  }, []);
+
+  useEffect(() => {
+    const loadHistory = () =>
+      fetchContainerHistory(HISTORY_DAYS)
+        .then((res) => {
+          setHistoryEnabled(res.enabled);
+          setHistory(res.history || []);
+        })
+        .catch(() => setHistoryEnabled(false));
+    loadHistory();
+    const id = setInterval(loadHistory, 5 * 60 * 1000);
     return () => clearInterval(id);
   }, []);
 
@@ -69,6 +90,54 @@ export default function TrafficPanel() {
             </div>
           );
         })}
+      </div>
+
+      {/* Histórico diario (Supabase) */}
+      <div className="mt-5 pt-4 border-t border-bordercolor/70">
+        <div className="flex items-center gap-2 text-xs font-semibold text-gray-300 mb-2">
+          <Database className="w-3.5 h-3.5 text-emerald-400" />
+          <span>Histórico diario ({HISTORY_DAYS} días · Supabase)</span>
+        </div>
+
+        {historyEnabled === false && (
+          <p className="text-xs text-gray-500">
+            Persistencia en Supabase pendiente de configurar (<code className="font-mono">SUPABASE_URL</code> / <code className="font-mono">SUPABASE_SECRET_KEY</code> en Render).
+          </p>
+        )}
+
+        {historyEnabled === true && history.length === 0 && (
+          <p className="text-xs text-gray-500">Conectado a Supabase; esperando el primer cierre de muestra.</p>
+        )}
+
+        {history.length > 0 && (
+          <div className="overflow-x-auto">
+            <table className="w-full text-xs font-mono text-left text-gray-300">
+              <thead className="text-[10px] uppercase text-gray-500 border-b border-bordercolor/60">
+                <tr>
+                  <th className="py-1.5 pr-3">Día</th>
+                  <th className="py-1.5 pr-3">Dispositivo</th>
+                  <th className="py-1.5 pr-3">Contenedor</th>
+                  <th className="py-1.5 pr-3 text-right">RX hoy (MB)</th>
+                  <th className="py-1.5 text-right">TX hoy (MB)</th>
+                </tr>
+              </thead>
+              <tbody>
+                {history.slice(0, 20).map((row) => (
+                  <tr
+                    key={`${row.day}-${row.device}-${row.container}`}
+                    className="border-b border-bordercolor/30"
+                  >
+                    <td className="py-1.5 pr-3 text-gray-400">{row.day}</td>
+                    <td className="py-1.5 pr-3">{row.device}</td>
+                    <td className="py-1.5 pr-3">{row.container}</td>
+                    <td className="py-1.5 pr-3 text-right">{toMB(row.rx_bytes_today)}</td>
+                    <td className="py-1.5 text-right">{toMB(row.tx_bytes_today)}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
       </div>
     </div>
   );

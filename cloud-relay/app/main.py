@@ -5,12 +5,13 @@ Provee endpoints de ingestión, consulta protegida y autenticación.
 
 import os
 import hmac
-from typing import Dict, Any, List
-from fastapi import FastAPI, Depends, HTTPException, Header, status
+from typing import Dict, Any, List, Optional
+from fastapi import FastAPI, Depends, HTTPException, Header, Query, status
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
 
 from app.store import store, metrics_store
+from app.supabase_client import supabase_client
 from app.auth import (
     create_access_token,
     verify_admin_credentials,
@@ -68,7 +69,8 @@ def health_check():
     return {
         "status": "healthy",
         "service": "xeon-nexus-cloud-relay",
-        "buffered_samples": store.count()
+        "buffered_samples": store.count(),
+        "supabase_enabled": supabase_client.is_enabled(),
     }
 
 
@@ -94,7 +96,8 @@ def ingest_telemetry(payload: Dict[str, Any], x_server_token: str = Header(None)
             detail="Token de servidor inválido o ausente en X-Server-Token"
         )
     store.add(payload)
-    return {"status": "accepted", "buffered": store.count()}
+    persisted = supabase_client.record_server_telemetry(payload)
+    return {"status": "accepted", "buffered": store.count(), "persisted": persisted}
 
 
 @app.get("/api/telemetry/latest")
@@ -145,17 +148,58 @@ def ingest_metrics(
     supplied = authorization[7:] if authorization and authorization.startswith("Bearer ") else ""
     if not hmac.compare_digest(supplied.encode(), expected.encode()):
         raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Unauthorized")
+    device = payload.device[:64]
+    data = payload.model_dump()
     try:
-        metrics_store.set(payload.device[:64], payload.model_dump())
+        metrics_store.set(device, data)
     except ValueError as exc:
         raise HTTPException(status_code=status.HTTP_429_TOO_MANY_REQUESTS, detail=str(exc))
-    return {"ok": True}
+    persisted = supabase_client.sync_container_metrics(device, payload.timestamp, data["containers"])
+    return {"ok": True, "persisted": persisted}
 
 
 @app.get("/api/metrics")
 def get_metrics(_: str = Depends(get_current_user)):
     """Última métrica por dispositivo (Ruta protegida con JWT)."""
     return metrics_store.all()
+
+
+@app.get("/api/metrics/history")
+def get_metrics_history(
+    days: int = Query(default=30, ge=1, le=365),
+    device: Optional[str] = Query(default=None, max_length=64),
+    _: str = Depends(get_current_user),
+):
+    """Histórico diario de tráfico de contenedores desde Supabase (Ruta protegida con JWT)."""
+    if not supabase_client.is_enabled():
+        return {"enabled": False, "days": days, "history": []}
+    try:
+        rows = supabase_client.get_container_history(days=days, device=device)
+    except Exception:
+        raise HTTPException(
+            status_code=status.HTTP_502_BAD_GATEWAY,
+            detail="Error al consultar el histórico en Supabase",
+        )
+    return {"enabled": True, "days": days, "history": rows}
+
+
+@app.get("/api/telemetry/hourly")
+def get_server_hourly_history(
+    hours: int = Query(default=168, ge=1, le=24 * 90),
+    node_name: Optional[str] = Query(default=None, max_length=64),
+    _: str = Depends(get_current_user),
+):
+    """Histórico horario de telemetría del servidor desde Supabase (Ruta protegida con JWT)."""
+    if not supabase_client.is_enabled():
+        return {"enabled": False, "hours": hours, "history": []}
+    try:
+        rows = supabase_client.get_server_history(hours=hours, node_name=node_name)
+    except Exception:
+        raise HTTPException(
+            status_code=status.HTTP_502_BAD_GATEWAY,
+            detail="Error al consultar la telemetría horaria en Supabase",
+        )
+    return {"enabled": True, "hours": hours, "history": rows}
 
 
 @app.get("/api/telemetry/history")

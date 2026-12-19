@@ -72,6 +72,24 @@ export interface DeviceMetrics {
   containers: Record<string, ContainerMetric>;
 }
 
+export interface ContainerHistoryRow {
+  day: string;
+  device: string;
+  container: string;
+  status: string;
+  rx_bytes_today: number;
+  tx_bytes_today: number;
+  rx_bytes_total: number;
+  tx_bytes_total: number;
+  updated_at: string;
+}
+
+export interface ContainerHistoryResponse {
+  enabled: boolean;
+  days: number;
+  history: ContainerHistoryRow[];
+}
+
 export async function loginUser(username: string, passwordHash: string): Promise<string> {
   const baseUrl = getCloudRelayBaseUrl();
   const res = await fetch(`${baseUrl}/api/auth/login`, {
@@ -102,6 +120,25 @@ export async function fetchContainerMetrics(): Promise<Record<string, DeviceMetr
   }
   if (!res.ok) {
     throw new Error(`Error HTTP ${res.status} al consultar métricas de contenedores`);
+  }
+  return res.json();
+}
+
+export async function fetchContainerHistory(days: number = 7): Promise<ContainerHistoryResponse> {
+  const token = getSessionToken();
+  const baseUrl = getCloudRelayBaseUrl();
+  const res = await fetch(`${baseUrl}/api/metrics/history?days=${days}`, {
+    headers: { Authorization: `Bearer ${token}` },
+  });
+  if (res.status === 401) {
+    clearSessionToken();
+    if (typeof window !== "undefined") {
+      window.location.href = "./login/";
+    }
+    throw new Error("Sesión expirada");
+  }
+  if (!res.ok) {
+    throw new Error(`Error HTTP ${res.status} al consultar histórico de tráfico`);
   }
   return res.json();
 }

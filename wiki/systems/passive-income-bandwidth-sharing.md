@@ -75,6 +75,17 @@ Decisiones de seguridad frente al diseño inicial propuesto:
 
 **Prueba local (2026-12-19):** relay en `:8000` + `docker compose up -d telemetry-watcher` → `[OK 200]`, `GET /api/metrics` con JWT devolvió `packetstream` y `earnapp` en `running` con RX/TX; sin token → 401. `tsc --noEmit` sin errores. En producción falta redeploy del relay en Render y apuntar `METRICS_API_URL` a `https://xeon-nexus-cloud-relay.onrender.com/api/metrics`.
 
+### 3.0.3 Persistencia histórica en Supabase (2026-12-19)
+
+- **Proyecto Supabase:** `xeon-nexus-sentinel` (`rjnjdkkwsoxhgievxnjn`, `us-east-2`, Postgres 17.12).
+- **Migraciones en Git:** `supabase/migrations/20261219160600_init_telemetry_aggregates.sql` y `supabase/migrations/20261219160643_revoke_rls_auto_enable_public_exec.sql`.
+- **Tablas (solo agregados para caber en 500 MB Free):**
+  - `public.container_traffic_daily` — PK `(day, device, container)`, índice `(device, day desc)`.
+  - `public.server_telemetry_hourly` — PK `(hour_bucket, node_name)`, índice `(node_name, hour_bucket desc)`.
+- **Seguridad:** RLS activo, `revoke all` para `public, anon, authenticated`, `grant select, insert, update` solo a `service_role`. Se revocó `EXECUTE` público sobre `public.rls_auto_enable()`. Security Advisor: `0 WARN`.
+- **Integración Cloud Relay (`cloud-relay/app/supabase_client.py`):** cliente REST stdlib (sin `supabase-py`), throttling cada `SUPABASE_SYNC_INTERVAL_SEC` (default `300` s) y soporte para `sb_secret_...` (solo header `apikey`, sin `Authorization: Bearer`) y legacy JWT `service_role`. Variables requeridas en Render: `SUPABASE_URL`, `SUPABASE_SECRET_KEY` (o `SUPABASE_SERVICE_ROLE_KEY`).
+- **Dashboard (`TrafficPanel.tsx`):** tabla compacta de últimos 7 días vía `GET /api/metrics/history?days=7` (refresco cada 5 min).
+
 ### 3.0.1 Diseño original (referencia)
 
 Reutiliza el pipeline existente (ver [almalinux-daemon.md](almalinux-daemon.md), [cloud-relay-api.md](cloud-relay-api.md), [nextjs-dashboard.md](nextjs-dashboard.md)); no requiere servicios nuevos.

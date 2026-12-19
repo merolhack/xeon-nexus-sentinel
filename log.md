@@ -442,3 +442,9 @@ Registro cronológico acumulativo (append-only) de decisiones de diseño, tareas
    - **Decisión:** ganancias = **solo tráfico** (sin colector de saldos; saldos en los paneles oficiales).
    - **Cambios:** `watcher.py` calcula `rx_today`/`tx_today` por deltas (maneja recreación de contenedor y cambio de día, estado en `passive-income/watcher-state/`); `TrafficPanel.tsx` muestra "Hoy" y total. Prueba local: segundo ciclo `rx_today` 1538 / 4013 bytes; test unitario de deltas OK.
    - **Despliegue:** commit `11a3de0` en `main` (autoDeploy Render + GitHub Pages). Pendiente manual: definir `METRICS_API_TOKEN` en Render, copiarlo a `passive-income/.env` y apuntar `METRICS_API_URL` a producción; el sondeo de `/api/metrics` agotó timeout (relay free dormido o desplegando).
+
+- [2026-12-19] Persistencia de agregados en Supabase (`xeon-nexus-sentinel` / `rjnjdkkwsoxhgievxnjn`):
+   - **Autor / Agente:** Antigravity IDE (vía Supabase MCP)
+   - **Migraciones:** `supabase/migrations/20261219160600_init_telemetry_aggregates.sql` (`container_traffic_daily`, `server_telemetry_hourly`, RLS + `service_role` only) y `20261219160643_revoke_rls_auto_enable_public_exec.sql` (`0 WARN` en Security Advisor).
+   - **Backend & Frontend:** `cloud-relay/app/supabase_client.py` (REST stdlib, throttling 300 s, soporte `sb_secret_...` solo vía `apikey` y legacy JWT), endpoints `GET /api/metrics/history` y `GET /api/telemetry/hourly`, tabla de 7 días en `TrafficPanel.tsx`, variables en `render.yaml` y `.env.example`.
+   - **Pendiente manual:** agregar `SUPABASE_URL` y `SUPABASE_SECRET_KEY` en Render (Environment), desplegar (commit/push) y verificar filas reales en Supabase.

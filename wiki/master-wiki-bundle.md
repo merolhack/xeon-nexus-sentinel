@@ -1,9 +1,9 @@
 # XEON-NEXUS-SENTINEL-LLM-WIKI-MASTER.md — Compendio Maestro de Conocimiento Xeon-Nexus-Sentinel
 - **Notebook URL:** https://notebook.google.com/notebook/1bd607be-628c-4228-a1f5-5b4f5dd59093
 - **Arquitectura:** Google OKF v0.2 + Karpathy 3-Layer LLM Wiki (`raw/`, `wiki/`, `SPEC.md`)
-- **Archivos Compilados:** 46
-- **SHA-256:** `5d124d1463d36eec9649079ff9a2bc966079e45499db973ba32a2ee5f97bfd7b`
-- **Fecha de Compilación:** 2026-12-08T15:43:32.925Z
+- **Archivos Compilados:** 48
+- **SHA-256:** `850becc294fa28736ccb960207ffe346bcab3424017a24a5cc10a5bae5efa563`
+- **Fecha de Compilación:** 2026-12-19T15:49:27.553Z
 
 
 ================================================================================
@@ -217,10 +217,12 @@ Bienvenido a la memoria central de **Xeon-Nexus-Sentinel**. Este índice es la r
 * [remote-prompt-dispatch.md](file:///wiki/systems/remote-prompt-dispatch.md) — Diseño e implementación del envío autenticado de prompts, orquestación híbrida (Ollama/Groq/NVIDIA) y lectura controlada de proyectos WSL por Tailscale.
 * [remote-workspace-jobs-and-docker-testing.md](file:///wiki/systems/remote-workspace-jobs-and-docker-testing.md) — Análisis de ejecución remota en Fase 2, estado de Docker Desktop en Windows 11/WSL2 y diseño de Jobs asíncronos con allowlist para pruebas.
 * [remote-mcp-over-tailscale.md](file:///wiki/systems/remote-mcp-over-tailscale.md) — Diferencia entre MCP stdio y HTTP remoto, publicación privada con Tailscale Serve y configuración para VS Code Copilot.
+* [passive-income-bandwidth-sharing.md](file:///wiki/systems/passive-income-bandwidth-sharing.md) — Stack PacketStream + EarnApp (Docker), estado operativo y diseño de monitoreo remoto de contenedores y ganancias en el dashboard (README: `passive-income/README.md`).
 * [nextjs-dashboard.md](file:///wiki/systems/nextjs-dashboard.md) — Frontend estático exportado para GitHub Pages con panel interactivo y gráficos en tiempo real.
 * [headless-pxe-netboot.md](file:///wiki/systems/headless-pxe-netboot.md) — Servidor PXE/TFTP/HTTP autónomo y pipeline de despliegue desatendido para servidores sin monitor ni teclado.
 * [local-autonomous-agent-stack-vixl-litellm.md](file:///wiki/systems/local-autonomous-agent-stack-vixl-litellm.md) — Stack de agente autónomo local con Vixl IDE, Aider CLI, LiteLLM Proxy, Ollama y servidores MCP.
 * [litellm-opentelemetry-jaeger-observability.md](file:///wiki/systems/litellm-opentelemetry-jaeger-observability.md) — Trazado distribuido de LiteLLM con OpenTelemetry (`otlp_http` `:4318`) y Jaeger All-in-One (`:16686`).
+* [LiteLLM multi-provider runbook](file:///wiki/runbooks/dsh-litellm-multi-provider.md) — Routing config for Ollama, NIM, Groq, optional OpenRouter
 * [hybrid-cloud-inference-nvidia-nim.md](file:///wiki/systems/hybrid-cloud-inference-nvidia-nim.md) — Topología de inferencia híbrida con NVIDIA NIM, Moonshot Kimi K3 Pro (1M contexto) y LiteLLM Proxy.
 * [github-copilot-byok-nvidia-groq.md](file:///wiki/systems/github-copilot-byok-nvidia-groq.md) — Diferencia entre el catálogo de Copilot y BYOK de VS Code para enrutar modelos NVIDIA NIM/Groq por LiteLLM; incluye resultados de validación local.
 * [gemini-notebook-authentication.md](file:///wiki/systems/gemini-notebook-authentication.md) — Autenticación del MCP de NotebookLM y diferencias entre ejecutar la sincronización en Windows y WSL.
@@ -267,6 +269,192 @@ Bienvenido a la memoria central de **Xeon-Nexus-Sentinel**. Este índice es la r
 - [Arquitectura Híbrida: Laptop RTX 4060 + Servidor HP 24/7](wiki/concepts/hybrid-ai-and-crypto-synergy.md)
 - [Topología de Red Autónoma: Repetidor AC1200 y Multi-ISP](wiki/systems/dual-wan-and-repeater-network-topology.md)
 - [Stack de Agente Autónomo Local: Vixl, LiteLLM y Ollama](wiki/systems/local-autonomous-agent-stack-vixl-litellm.md)
+
+
+================================================================================
+# FILE: wiki/runbooks/dsh-litellm-multi-provider.md
+================================================================================
+
+# LiteLLM Multi-Provider Orchestration Runbook
+
+**Type:** runbook
+**Status:** active
+**Last reviewed:** 2026-12-15
+
+---
+
+## Overview
+
+This runbook documents the LiteLLM gateway configuration for dsh multi-provider routing.
+LiteLLM runs as a gateway at `http://127.0.0.1:4000` and mediates requests to:
+- Ollama (local qwen3-agent-no-think, think:false)
+- NVIDIA NIM (nemotron-lightning-nvidia, nemotron-super-vl-nvidia, kimi-k3-pro-nvidia)
+- Groq (groq-gpt-oss-120b)
+- OpenRouter (optional, activated only if OPENROUTER_API_KEY is non-empty)
+
+---
+
+## Gateway Health Checks
+
+| Endpoint | Expected | Notes |
+|---|---|---|
+| `GET /health/liveliness` | `200` | Must return 200; blocking if non-200 |
+| `GET /v1/models` | `200` | Authenticated with `LITELLM_MASTER_KEY`; lists available models |
+
+**Failure action:** Do not continue until `/health/liveliness` returns 200.
+
+---
+
+## Environment Variables
+
+| Variable | Required? | Description |
+|---|---|---|
+| `LITELLM_MASTER_KEY` | Yes | Master key for LiteLLM proxy authentication |
+| `NVIDIA_API_KEY` | Yes | Required for NIM models (nemotron-lightning-nvidia, nemotron-super-vl-nvidia, kimi-k3-pro-nvidia) |
+| `GROQ_API_KEY` | Yes | Required for groq-gpt-oss-120b |
+| `OPENROUTER_API_KEY` | No | If non-empty, enables OpenRouter-free layer (rpd: 50) |
+
+**Zero secrets:** Only env names may be referenced; never print secret values in logs/commits/outputs.
+
+---
+
+## Model Configuration
+
+| Model ID | Provider | baseURL | think:false | contextWindow |
+|---|---|---|---|---|
+| `qwen3-agent-no-think` | litellm (Ollama) | `http://127.0.0.1:4000/v1` | Yes | **8192** |
+| `kimi-k3-pro-nvidia` | litellm (NIM) | `https://integrate.api.nvidia.com/v1` | N/A | 131072 |
+| `nemotron-super-vl-nvidia` | litellm (NIM) | `https://integrate.api.nvidia.com/v1` | N/A | 131072 |
+| `nemotron-lightning-nvidia` | litellm (NIM) | `https://integrate.api.nvidia.com/v1` | N/A | 131072 |
+| `groq-gpt-oss-120b` | litellm (Groq) | N/A | N/A | 131072 |
+| `openrouter-free*` | litellm (OpenRouter) | N/A | N/A | N/A *(if key present)* |
+
+*\*OpenRouter-free: only added to litellm_config.yaml if `OPENROUTER_API_KEY` is non-empty in `.env`. Limits: rpd: 50 (free tier).*
+
+---
+
+## Rate Limits (limits.yaml)
+
+| Alias | rpd | tpd | tpm | Notes |
+|---|---|---|---|---|
+| `qwen3-agent-no-think` | — | — | — | Local: limited by 8 GB VRAM |
+| `groq-gpt-oss-120b` | 1000* | 200000 | 8000 | Free tier; avoid loop testing (429 risk) |
+| `openrouter-free` | **50** | — | — | Only if OPENROUTER_API_KEY set |
+
+*\*Possible adjustment to 100 since 2026-12-14 (unconfirmed).*
+
+---
+
+## Routing Logic
+
+1. **dsh profile `web`** uses `agent-default-model` → `litellm` → `nemotron-lightning-nvidia`
+2. **Bench runner** reads `BENCH_MODEL` from `.env` (default: `nemotron-lightning-nvidia`)
+3. **OpenRouter insertion:** If `OPENROUTER_API_KEY` is non-empty in `.env`, the `openrouter-free` alias is uncommented in `litellm_config.yaml` and the LiteLLM proxy is restarted.
+4. **If `OPENROUTER_API_KEY` is empty/absent:** OpenRouter config remains commented out; no change to proxy.
+
+---
+
+## Operational Steps
+
+### 1. Verify Gateway Health
+
+```bash
+curl -s -o /dev/null -w "%{http_code}\n" http://127.0.0.1:4000/health/liveliness
+# Must return 200
+```
+
+### 2. List Available Models
+
+```bash
+curl -s "http://127.0.0.1:4000/v1/models" -H "Authorization: Bearer $(grep '^LITELLM_MASTER_KEY=' ~/.env | cut -d= -f2)"
+```
+
+### 3. Update cordis.patch.yml (qwen3 contextWindow)
+
+```yaml
+- id: qwen3-agent-no-think
+  name: Qwen3 8B local
+  contextWindow: 8192  # was 16384
+```
+
+### 4. Restart LiteLLM Proxy (if OpenRouter config changed)
+
+```bash
+# Only if OPENROUTER_API_KEY was added/removed
+# Kill and restart the proxy process
+```
+
+### 5. Validate dsh Config
+
+```bash
+dsh --profile web --dump-config | grep -A 40 'id: llm-pi-ai'
+```
+
+### 6. Update wiki/log.md
+
+Append an entry documenting the change (see format below).
+
+### 7. Commit locally (no git push)
+
+```bash
+git add wiki/index.md wiki/log.md cordis.patch.yml litellm_config.yaml .env.example limits.yaml
+git commit -m "chore(dsh): align qwen contextWindow to 8192 and document LiteLLM multi-provider routing"
+# Do NOT git push --force; no branch deletion
+```
+
+### 8. Reindex codebase-memory
+
+```bash
+# Required after any file changes in agent-orchestration-bench
+```
+
+### 9. Clean Zone.Identifier files
+
+```bash
+python3 scripts/clean_ntfs_zones.py
+```
+
+---
+
+## wiki/index.md Entry
+
+Add a one-line entry under the LLM section:
+
+```markdown
+* [LiteLLM multi-provider runbook](wiki/runbooks/dsh-litellm-multi-provider.md) — Routing config for Ollama, NIM, Groq, optional OpenRouter
+```
+
+## wiki/log.md Entry (append)
+
+```markdown
+### [2026-12-15] LiteLLM multi-provider orchestration alignment
+
+- **Autor / Agente:** lead (root agent)
+- **Objetivo:** Alinear qwen3 contextWindow a 8192, documentar enrutamiento multi-provider LiteLLM, actualizar config/cordis.patch.yml y runbook
+- **Cambios realizados:**
+  - `cordis.patch.yml`: contextWindow qwen3-agent-no-think 16384→8192
+  - `wiki/runbooks/dsh-litellm-multi-provider.md`: nuevo runbook ≤150 líneas
+  - `wiki/index.md`: agregada entrada al runbook
+  - `wiki/log.md`: entrada de decisión añadida
+  - Sin cambios en OpenRouter (KEY no configurada)
+```
+
+---
+
+## Verification Checklist
+
+- [ ] `/health/liveliness` returns 200
+- [ ] `/v1/models` authenticated returns models list
+- [ ] `contextWindow` for `qwen3-agent-no-think` is 8192 in cordis.patch.yml
+- [ ] OpenRouter config: commented if KEY absent, uncommented if present
+- [ ] `limits.yaml` openrouter-free rpd: 50
+- [ ] Runbook created at `wiki/runbooks/dsh-litellm-multi-provider.md` ≤150 lines
+- [ ] `wiki/index.md` updated with runbook entry
+- [ ] `wiki/log.md` appended with decision entry
+- [ ] `dsh --profile web --dump-config` valid
+- [ ] Local commit on main (no push)
+- [ ] codebase-memory reindexed
+- [ ] Zone.Identifier cleaned
 
 
 ================================================================================
@@ -1522,6 +1710,170 @@ Véase también [remote-prompt-dispatch.md](./remote-prompt-dispatch.md) para el
 
 
 ================================================================================
+# FILE: wiki/systems/passive-income-bandwidth-sharing.md
+================================================================================
+
+---
+type: system
+title: "Ingresos Pasivos por Ancho de Banda (PacketStream + EarnApp) y Monitoreo Remoto"
+description: "Stack Docker Compose de compartición de ancho de banda, estado operativo y diseño de monitoreo remoto de contenedores y ganancias en el dashboard Next.js"
+tags: [passive-income, packetstream, earnapp, docker, depin, monitoring, nextjs, cloud-relay]
+created: 2026-12-19
+updated: 2026-12-19
+status: stable
+stale_after: 2027-06-19
+sources:
+  - resource: passive-income/README.md
+    title: README operativo del directorio passive-income
+  - resource: passive-income/docker-compose.yml
+    title: Definición de servicios
+---
+
+# Ingresos Pasivos por Ancho de Banda
+
+> Guía operativa detallada (comandos, variables, diagnóstico): [passive-income/README.md](../../passive-income/README.md).
+
+## 1. Estado actual (2026-12-19)
+
+| Servicio | Imagen | Estado | RAM | Persistencia |
+| :--- | :--- | :--- | :--- | :--- |
+| `packetstream` | `packetstream/psclient:latest` | ✅ En ejecución, generando ingresos | 128 MB | Ninguna |
+| `earnapp` | `fazalfarhan01/earnapp:lite` | ✅ En ejecución, generando ingresos | 128 MB | `./earnapp-data:/etc/earnapp` |
+| `pawns` | `iproyal/pawns-cli:latest` | 💤 Comentado (opcional) | 128 MB | — |
+| `myst` | `mysteriumnetwork/myst:latest` | 💤 Comentado; ver [mystnodes-deployment.md](../raw/mystnodes-deployment.md) | 256 MB | `./mysterium-data` |
+
+- Credenciales en `passive-income/.env` (ignorado por Git): `DEVICE_NAME`, `PACKETSTREAM_CID`, `EARNAPP_UUID` (y `PAWNS_*` si se activa Pawns).
+- `earnapp-data/` contiene la identidad del dispositivo y **no debe versionarse** (añadir al `.gitignore` si aparece como no rastreado).
+- Regla Multi-ISP: cada IP residencial cuenta una sola vez; ver [dual-wan-and-repeater-network-topology.md](dual-wan-and-repeater-network-topology.md).
+
+## 2. Hecho clave: no existe API oficial de ganancias
+
+| Plataforma | Salud del contenedor | Ganancias |
+| :--- | :--- | :--- |
+| PacketStream | Docker (`docker inspect` / `docker stats`) | Sin API pública para "packeters"; el panel web usa llamadas internas con sesión. La API Reseller no aplica a quien vende ancho de banda. |
+| EarnApp | Docker + `earnapp status` | Sin API pública; el panel usa cookies de sesión (`oauth-refresh-token`) y existen wrappers no oficiales. |
+
+Consecuencia: el estado de los **contenedores** se puede monitorear de forma robusta y automática; las **ganancias** solo con métodos frágiles o manuales.
+
+## 3. Arquitectura de monitoreo remoto
+
+### 3.0 Implementación actual (Fase 1, 2026-12-19)
+
+> [!IMPORTANT]
+> El dashboard es un export estático (`output: 'export'`) en GitHub Pages: **no admite rutas `app/api/*/route.ts`** de Next.js. El endpoint se implementó en el Cloud Relay (FastAPI), consistente con el resto de la telemetría.
+
+```text
+telemetry-watcher (Docker, passive-income/watcher.py)
+   └─ POST /api/metrics  (Authorization: Bearer METRICS_API_TOKEN) → Cloud Relay (RAM, 1 muestra por dispositivo)
+                                                                      └─ GET /api/metrics (JWT) → TrafficPanel.tsx (refresco 10 s)
+```
+
+| Pieza | Archivo |
+| :--- | :--- |
+| Recolector (cada `INTERVAL_SEC`=60 s; estado vía `/containers/{n}/json`, tráfico RX/TX vía `/stats`) | `passive-income/watcher.py` |
+| Servicio `telemetry-watcher` (`python:3.12-alpine`, 32 MB, `docker.sock` solo lectura) | `passive-income/docker-compose.yml` |
+| Endpoints `POST/GET /api/metrics`, `DeviceMetricsStore` | `cloud-relay/app/main.py`, `cloud-relay/app/store.py` |
+| Cliente `fetchContainerMetrics` | `dashboard/src/lib/api.ts` |
+| Panel visual (RX/TX en MB, estado, "SIN SEÑAL" tras 5 min) | `dashboard/src/components/TrafficPanel.tsx` (insertado en `page.tsx`) |
+
+Variables: `METRICS_API_URL`, `METRICS_API_TOKEN` (watcher, en `passive-income/.env`) y `METRICS_API_TOKEN` (relay; declarada en `render.yaml` con `generateValue`, **debe copiarse al `.env` del watcher**). Sin esa variable el relay responde 503 al ingerir.
+
+Decisiones de seguridad frente al diseño inicial propuesto:
+- `GET /api/metrics` exige JWT (el borrador era público).
+- Comparación del token con `hmac.compare_digest`; carga validada con Pydantic y límite de 20 dispositivos.
+- Aviso: montar `docker.sock` incluso como `:ro` otorga control efectivo de Docker al contenedor; usar solo imagen oficial y código propio montado en solo lectura.
+- Los contadores RX/TX son acumulados desde el arranque del contenedor (se reinician al recrearlo). **Resuelto (2026-12-19):** el watcher calcula `rx_today`/`tx_today` por deltas (detecta recreación del contenedor cuando el contador baja), con día local `DAY_UTC_OFFSET_HOURS=-6` y estado persistido en `passive-income/watcher-state/state.json` (volumen, ignorado por Git). Primera muestra tras crear el estado = línea base (0 MB).
+
+### 3.0.2 Decisión sobre ganancias (2026-12-19)
+
+**Vía C elegida: solo tráfico.** No se automatizan saldos de PacketStream/EarnApp (sin API pública; evita tokens de sesión y riesgo de TOS). El tráfico compartido diario (`rx_today`/`tx_today`) actúa como indicador de actividad; los saldos se consultan en `packetstream.io/dashboard` y `earnapp.com/dashboard`. Las secciones 3.2 (vías A/B) quedan como referencia histórica.
+
+**Prueba local (2026-12-19):** relay en `:8000` + `docker compose up -d telemetry-watcher` → `[OK 200]`, `GET /api/metrics` con JWT devolvió `packetstream` y `earnapp` en `running` con RX/TX; sin token → 401. `tsc --noEmit` sin errores. En producción falta redeploy del relay en Render y apuntar `METRICS_API_URL` a `https://xeon-nexus-cloud-relay.onrender.com/api/metrics`.
+
+### 3.0.1 Diseño original (referencia)
+
+Reutiliza el pipeline existente (ver [almalinux-daemon.md](almalinux-daemon.md), [cloud-relay-api.md](cloud-relay-api.md), [nextjs-dashboard.md](nextjs-dashboard.md)); no requiere servicios nuevos.
+
+```text
+[Host con Docker]                     [Cloud Relay]              [Dashboard Next.js]
+ collector.py (daemon)  --POST-->  /api/telemetry   <--GET--  PassiveIncome.tsx
+  + docker_status()     X-Server-Token  (RAM)         Bearer JWT   (GitHub Pages)
+  + earnings.json (cache)
+```
+
+### 3.1 Fase 1 — Estado de contenedores (automático, recomendado)
+
+1. En el host que ejecuta los contenedores, el daemon agrega un bloque `passive_income.containers` al payload existente, consultando Docker con timeout corto (≤ 5 s):
+   - `docker inspect -f '{{.State.Status}} {{.State.Health}} {{.State.StartedAt}} {{.RestartCount}}' packetstream earnapp`
+   - `docker stats --no-stream --format '{{json .}}' packetstream earnapp` (CPU %, RAM, red RX/TX).
+2. El usuario del daemon requiere pertenecer al grupo `docker` (o acceso de solo lectura al socket); no montar `docker.sock` en contenedores públicos.
+3. Si el daemon corre en AlmaLinux (HP ProLiant) y los contenedores en la laptop Windows/WSL2, ejecutar un segundo daemon/colector en la laptop con `node_name` distinto, o bien mover el stack al HP.
+
+Esquema JSON propuesto (extensión compatible; el relay acepta cualquier `Dict`):
+
+```json
+{
+  "passive_income": {
+    "containers": [
+      {"name": "packetstream", "status": "running", "restarts": 0,
+       "cpu_percent": 0.4, "mem_mb": 38, "net_rx_mb": 1240, "net_tx_mb": 980, "uptime_s": 86400},
+      {"name": "earnapp", "status": "running", "restarts": 0,
+       "cpu_percent": 0.6, "mem_mb": 71, "net_rx_mb": 2100, "net_tx_mb": 1800, "uptime_s": 86400}
+    ],
+    "earnings": {
+      "updated_at": "2026-12-19T15:00:00Z",
+      "packetstream": {"balance_usd": 0.0, "source": "manual"},
+      "earnapp": {"balance_usd": 0.0, "source": "manual"}
+    }
+  }
+}
+```
+
+### 3.2 Fase 2 — Ganancias (elegir una vía)
+
+| Vía | Fiabilidad | Riesgo | Notas |
+| :--- | :--- | :--- | :--- |
+| **A. Manual / semiautomática** (`earnings.json` actualizado por el usuario o por un script que lee el correo/panel) | Alta | Bajo | Recomendada para empezar; el daemon solo lee el archivo. |
+| **B. Colector no oficial** (wrapper tipo `pyEarnapp` con token de sesión; scraping autenticado de PacketStream) | Baja (cambia sin aviso) | Medio: puede violar los TOS; el token de sesión equivale a una credencial | Ejecutar **solo en el servidor**, token en variable de entorno (`chmod 600`), nunca en el repo ni en el frontend; ejecución ≤ 1 vez/hora con timeout de 10 s. |
+| **C. Alertas sin cifras** | Alta | Bajo | Mostrar solo salud del contenedor y tráfico compartido (GB) como proxy de ingresos. |
+
+Los tokens de B nunca deben llegar al dashboard estático ni al Cloud Relay; el relay solo recibe cifras ya calculadas.
+
+### 3.3 Persistencia del historial
+
+El Cloud Relay guarda un buffer volátil de 100 muestras (`deque`), insuficiente para curvas diarias. Para el histórico de ganancias:
+
+- Guardar en el host una instantánea diaria en JSONL (`passive-income/.metrics/earnings.jsonl`, ya cubierto por `.metrics/` en `.gitignore` si se ubica en la raíz del repo) y reenviar siempre el último valor al relay.
+- Alternativa: exponer el histórico a través del daemon únicamente por Tailscale (ver [remote-admin-android-cloud-relay.md](remote-admin-android-cloud-relay.md)).
+
+### 3.4 Dashboard Next.js
+
+Añadir `dashboard/src/components/PassiveIncome.tsx` siguiendo el patrón de `MiningStatus.tsx`:
+
+- Lee `GET /api/telemetry/latest` (ya autenticado con JWT vía `lib/api.ts`) y extrae `passive_income`.
+- Tarjeta por servicio: estado (✅ running / ❌ exited), reinicios, CPU/RAM, tráfico RX/TX, saldo y hora de última actualización.
+- Alerta visual si `status != running`, `restarts` aumenta o `earnings.updated_at` supera 48 h.
+- Renderizar con tolerancia a ausencia del bloque (`passive_income` opcional) para no romper el panel actual.
+
+### 3.5 Acceso directo sin código (alternativa inmediata)
+
+- Paneles oficiales: `packetstream.io/dashboard` y `earnapp.com/dashboard` (desde el celular).
+- Docker remoto por Tailscale + SSH: `docker ps`, `docker logs -f earnapp` (ver [remote-admin-setup-scripts.md](remote-admin-setup-scripts.md)).
+
+## 4. Seguridad
+
+- Cero secretos en Git: `.env`, `earnapp-data/` y cualquier token de sesión quedan fuera del VCS.
+- Rotar el token de sesión si se usa la vía B y se sospecha filtración.
+- Verificar los TOS de cada plataforma antes de automatizar el acceso al panel.
+
+## 5. Siguientes pasos
+
+1. Implementar `docker_status()` en `server/daemon/collector.py` (Fase 1).
+2. Crear `PassiveIncome.tsx` y enlazarlo en `dashboard/src/app/page.tsx`.
+3. Decidir vía A, B o C para ganancias y registrar la decisión en `log.md`.
+
+
+================================================================================
 # FILE: wiki/systems/hybrid-cloud-inference-nvidia-nim.md
 ================================================================================
 
@@ -1714,6 +2066,8 @@ La aplicación está construida sobre **Next.js 14+** con App Router y configura
 3. **`AiStatus.tsx`**: Monitor del motor de inferencia local. Indica el modelo activo, velocidad de procesamiento en tokens por segundo (tok/s) y latencia al primer token (TTFT).
 4. **`MiningStatus.tsx`**: Panel de telemetría de XMRig con hashrate instantáneo (H/s), hilos asignados, shares validados y estado del semáforo de gobernanza de recursos.
 5. **`lib/crypto.ts`**: Utilidad criptográfica cliente que calcula el resumen SHA-256 o PBKDF2 de la contraseña antes de su transmisión a la API.
+
+> Extensión planificada: panel `PassiveIncome.tsx` (contenedores PacketStream/EarnApp y ganancias); ver [passive-income-bandwidth-sharing.md](passive-income-bandwidth-sharing.md).
 
 ## 3. Parámetros de Configuración (`next.config.mjs`)
 - `basePath`: `'/xeon-nexus-sentinel'`
@@ -2075,6 +2429,8 @@ Debido a que el servidor HP ProLiant se encuentra tras una conexión de banda an
 | `POST` | `/api/telemetry` | Encabezado `X-Server-Token` | Recibe payload JSON del daemon en AlmaLinux y lo almacena en RAM circular |
 | `GET` | `/api/telemetry/latest` | `Bearer <JWT_TOKEN>` | Devuelve la instantánea más reciente de métricas al frontend |
 | `GET` | `/api/telemetry/history` | `Bearer <JWT_TOKEN>` | Devuelve una serie temporal con las últimas 100 muestras |
+| `POST` | `/api/metrics` | `Bearer <METRICS_API_TOKEN>` | Recibe tráfico/estado de contenedores del `telemetry-watcher` (1 muestra por dispositivo, máx. 20) |
+| `GET` | `/api/metrics` | `Bearer <JWT_TOKEN>` | Devuelve la última métrica por dispositivo; ver [passive-income-bandwidth-sharing.md](passive-income-bandwidth-sharing.md) |
 | `POST` | `/api/auth/login` | Público (Body JSON) | Valida usuario y contraseña cifrada emitiendo un JWT firmado |
 | `GET` | `/api/health` | Público | Comprobación de estado para keep-alive y monitorización de uptime |
 
@@ -4279,38 +4635,6 @@ sudo docker pull mysteriumnetwork/myst:latest
 # FILE: log.md (HISTORIAL Y BITÁCORA RECIENTE)
 ================================================================================
 
-   - **Decisión:** conservar el timeout específico de `ask_question` en 120 s y los 10 s para lecturas MCP generales. No aumentar el límite global por una sola expiración; una nueva consulta concisa respondió en unos 63 s. Considerar solo un ajuste específico tras expiraciones reales repetidas, con debug y límite explícito.
-   - **Documentación:** Se aclaró la diferencia entre interrupción manual y timeout en `wiki/systems/remote-prompt-dispatch.md` y se registró la evidencia en `wiki/systems/gemini-notebook-authentication.md`.
-62. **Evaluación de NVIDIA NIM y Groq en GitHub Copilot mediante BYOK:**
-   - **Hallazgo:** Vixl configura alias en `providers.json` y los envía a LiteLLM; esa configuración no se importa al catálogo integrado de Copilot. VS Code ofrece BYOK para endpoints personalizados en el harness compatible, sujeto a configuración, soporte de tool calling y políticas de organización.
-   - **Estado local sin secretos:** VS Code 1.148.0; BYOK no está habilitado explícitamente; la lista de proveedores inspeccionada contiene solo Ollama en `localhost`. LiteLLM respondió a su endpoint de salud, mientras que `/v1/models` sin autorización devolvió HTTP 401. No se envió una petición de inferencia.
-   - **Límite de validación:** No se completó una conversación desde el selector de Copilot porque Computer Use no está disponible en esta sesión desatendida y no se configuró el endpoint BYOK ni se introdujo una clave [REDACTADA; rotar] No afirmar que los modelos ya funcionen en Copilot. Las herramientas de consulta MCP de NVIDIA NIM y Groq tampoco estuvieron disponibles en esta sesión.
-   - **Documentación:** Se creó `wiki/systems/github-copilot-byok-nvidia-groq.md` y se añadió al índice. No se sincronizó NotebookLM: el bundle completo contiene material sensible y la mutación remota `add_source` tiene límite de 120 s, incompatible con la política anti-bloqueo de 10 s aplicada en esta sesión. La prueba BYOK interactiva sigue pendiente.
-63. **Enrolamiento de Tailscale en Android y guía de setup para acceso remoto:**
-   - **Evidencia visual 2026-11-30:** Android 15 con Tailscale 1.104.7 aceptó el perfil VPN, completó la autenticación y muestra estado conectado. Exit node está en `None`; Allow LAN access está desactivado; Tailscale DNS está activo y Remote client logging aparece activado. Se omitieron correo, nodekey e IP privada del registro.
-   - **Límites:** Las capturas solo prueban que Android entró a la tailnet; no muestran Windows ni el HP como conectados y no demuestran SSH por Telcel. No se ejecutó ningún cambio de host.
-   - **Setup documentado:** Se añadieron pasos oficiales de instalación para Windows y AlmaLinux 9, enrolamiento Android, comandos con timeouts, CHECK-ONLY/APPLY, riesgo de bloqueo por retirar SSH amplio de firewalld y verificación desde datos móviles.
-   - **Seguridad:** Se indicó desactivar Remote client logging salvo diagnóstico, no usar Exit Node ni Allow LAN access por defecto y mantener fuera del repositorio las direcciones Tailscale.
-   - **Higiene de secretos:** Se retiró de `wiki/entities/hp-server-node.md` una credencial SSH histórica en texto claro y se reemplazó por el requisito de acceso no-root mediante clave pública.
-   - **Gemini Notebook:** No se sincronizó en esta tarea. El bundle maestro contiene fuentes que requieren una revisión de secretos y el servicio de mutación puede exceder el límite de espera de 10 segundos; no se subieron fuentes ni se afirma una actualización.
-   - **Saneamiento adicional:** Se reemplazaron las asignaciones de credenciales de `.env.example` por marcadores, se redactó una credencial histórica en `log.md` y se confirmó que `.env` no está rastreado por Git; el `.env` local no se modificó. Rota cualquier credencial que haya podido quedar expuesta anteriormente.
-64. **Primera auditoría CHECK-ONLY desde PowerShell en Windows 11:**
-   - Se confirmó que PowerShell pudo navegar al repositorio alojado en WSL mediante la ruta UNC y encontrar el script.
-   - El script reportó Windows 11 Pro y sesión elevada como PASS; `PASS=2`, `WARN=4`, `FAIL=0`, código de salida `0`.
-   - Los WARN corresponden a OpenSSH Server no instalado, Tailscale no detectado, servicio `sshd` inexistente y puerto local 22 sin escucha. Son prerequisitos pendientes, no una falla del script.
-   - CHECK-ONLY no cambió servicios ni firewall. Pendiente instalar OpenSSH Server y Tailscale, iniciar sesión en la misma tailnet y después ejecutar APPLY con cuenta estándar; no se probó acceso desde Telcel.
-65. **Diseño MCP HTTP privado sobre Tailscale:**
-   - Las capturas muestran Android y Windows 11 conectados a la tailnet; no muestran el HP/AlmaLinux ni un servicio MCP.
-   - Se documentó que Tailscale aporta conectividad privada, pero no transforma un MCP stdio en HTTP. VS Code Copilot admite MCP remoto HTTP; Tailscale Serve puede publicar un backend HTTP privado con HTTPS, mientras que Funnel sería exposición pública y se descarta.
-   - Se añadió la guía modular `wiki/systems/remote-mcp-over-tailscale.md` con límites de stdio, ejemplo de configuración Copilot nativa, mínimo privilegio y validación de solo lectura. No se conectó ni ejecutó ningún servidor MCP.
-   - La sincronización con Gemini Notebook queda pendiente: el sincronizador limita las mutaciones MCP a 120 segundos, lo que excede el máximo de 10 segundos establecido para operaciones de red. No se envió ninguna mutación.
-66. **Sincronización selectiva y verificación de fuentes de Gemini Notebook:**
-   - Se ajustó `scripts/sync-wiki-to-notebook.mjs`: las mutaciones de fuentes ahora tienen timeout de 10 segundos y `--verify-only` incluye todos los títulos `XEON-NEXUS-SENTINEL-*`, no solo las fuentes maestras y de acceso remoto.
-   - Se documentó el flujo selectivo, la ambigüedad de un timeout y los límites de la consulta local a Ollama en `wiki/systems/gemini-notebook-authentication.md`.
-   - La verificación previa encontró 159 fuentes totales y cuatro fuentes Xeon. La llamada de adición del artículo actualizado expiró a los 10 segundos; la verificación posterior encontró 160 fuentes y cinco fuentes Xeon, incluida `XEON-NEXUS-SENTINEL-gemini-notebook-authentication.md`. Se confirmó la presencia del registro, no se leyó su contenido remoto.
-   - La consulta local `qwen3:8b-8k` expiró a los 10 segundos y no estuvo disponible la herramienta MCP de Ollama. No se obtuvo respuesta del modelo.
-67. **Carga completa del bundle maestro a Gemini Notebook:**
-   - El bundle de 38 documentos (308187 caracteres) se generó desde `AGENTS.md`, `SPEC.md`, `index.md`, `wiki/`, `raw/` y las últimas 150 líneas de `log.md`; no incluye código fuente, `.env` ni la copia local `wiki/master-wiki-bundle.md`.
    - La revisión previa detectó y redactó credenciales históricas en documentación y en la copia local del bundle. La nueva compilación no mostró firmas conocidas de credenciales, asignaciones activas, correos ni identificadores/IP Tailscale. Se conservaron las IP privadas LAN documentadas; la IP del teléfono no está en la Wiki.
    - `add_source` expiró con el límite de 10 segundos. `--verify-only` encontró 161 fuentes totales y seis fuentes Xeon, incluyendo dos con el título `XEON-NEXUS-SENTINEL-LLM-WIKI-MASTER.md`. Se registró una fuente adicional, pero no se leyó el contenido remoto ni se eliminó la fuente anterior; no repetir ni borrar a ciegas.
    - El bundle no incluye los archivos `server/pxe/ks.cfg`, `scripts/diagnose-server.py` ni `scripts/setup-pxe-environment.ps1`; siguen pendientes de revisión y rotación local, y no se incluyeron en `ff66c01`. Revisarlos antes de cualquier cambio que los incorpore.
@@ -4428,4 +4752,36 @@ sudo docker pull mysteriumnetwork/myst:latest
    - **Incidente:** Al invocar `codebase-memory:index_repository` con la ruta UNC de Windows (`\\wsl.localhost\ubuntu-20.04\home\merolhack\fl\xeon-nexus-sentinel`), el worker del servidor MCP (que corre dentro de WSL/Linux) falló con `Indexing worker crashed on a file` (`exit_nonzero`), y `index_status` con nombre corto devolvió `project not found or not indexed`.
    - **Diagnóstico y Solución:** Se verificó mediante `list_projects` que el servidor está sano con 17 proyectos activos y que el proyecto `home-merolhack-fl-xeon-nexus-sentinel` estaba en estado `ready` (`2016` nodos, `3244` aristas, `head_sha: 5fa1c4b`) usando la ruta POSIX `/home/merolhack/fl/xeon-nexus-sentinel`.
    - **Documentación preventiva:** Actualizados `AGENTS.md` (Mandato 4) y `wiki/concepts/dual-mcp-governance-ollama-and-nvidia.md` (sección 4.3) prohibiendo rutas UNC en `codebase-memory` y exigiendo el flujo `list_projects` → ruta POSIX `/home/merolhack/fl/xeon-nexus-sentinel` y nombre canónico `home-merolhack-fl-xeon-nexus-sentinel`.
+
+- [2026-12-15] LiteLLM multi-provider orquestación alineación:
+   - **Autor / Agente:** lead (root agent)
+   - **Objetivo:** Alinear qwen3 contextWindow a 8192, documentar enrutamiento multi-provider LiteLLM, actualizar config/cordis.patch.yml y runbook
+   - **Cambios realizados:**
+     - `cordis.patch.yml`: contextWindow qwen3-agent-no-think 16384→8192
+     - `wiki/runbooks/dsh-litellm-multi-provider.md`: nuevo runbook ≤150 líneas
+     - `wiki/index.md`: agregada entrada al runbook
+     - Sin cambios en OpenRouter (KEY no configurada)
+   - **Validaciones:** `/health/liveliness` 200, `/v1/models` autenticado, modelos listados correctamente
+
+
+- [2026-12-19] Documentación del directorio `passive-income/`:
+   - **Autor / Agente:** Antigravity IDE
+   - **Cambios realizados:** Creado `passive-income/README.md` (servicios Docker Compose PacketStream/Pawns/EarnApp/MystNodes, variables `.env` con placeholders, uso y diagnóstico `test_pawns.py`). Sin valores reales de `.env`.
+
+- [2026-12-19] Ingesta de `passive-income` (PacketStream + EarnApp en ejecución):
+   - **Autor / Agente:** Antigravity IDE
+   - **Cambios realizados:** README actualizado (EarnApp activo con volumen `earnapp-data`, sección de monitoreo remoto); creada `wiki/systems/passive-income-bandwidth-sharing.md`; enlazada en `index.md` y `wiki/systems/nextjs-dashboard.md`.
+   - **Decisión de diseño:** Contenedores monitoreados vía extensión del daemon (`passive_income.containers`) → Cloud Relay → componente `PassiveIncome.tsx`. Las ganancias no tienen API pública oficial (PacketStream/EarnApp); se propone `earnings.json` manual como vía recomendada, colector no oficial solo en servidor como alternativa frágil. Pendiente de implementación.
+
+- [2026-12-19] Integración de `telemetry-watcher` en el dashboard (Fase 1 de monitoreo de contenedores):
+   - **Autor / Agente:** Antigravity IDE
+   - **Decisión:** el borrador `app/api/metrics/route.ts` se descartó porque el dashboard es un export estático (`output: 'export'`, GitHub Pages) sin runtime de servidor; además tenía `GET` público y almacenamiento volátil sin límite. Se implementó `POST/GET /api/metrics` en el Cloud Relay (token Bearer para ingesta, JWT para lectura).
+   - **Cambios:** `cloud-relay/app/{main,store}.py`, `dashboard/src/{lib/api.ts,components/TrafficPanel.tsx,app/page.tsx}`, `passive-income/{watcher.py,docker-compose.yml}` (estado por `/json`, `one-shot`, logs rotados, `host.docker.internal`), `render.yaml` y `.env.example` (`METRICS_API_TOKEN`).
+   - **Validación:** relay local + watcher → `[OK 200]`; `GET /api/metrics` con JWT devolvió `packetstream` y `earnapp` `running` con RX/TX; sin credenciales → 401; `tsc --noEmit` OK.
+   - **Pendiente:** redeploy del relay en Render y apuntar `METRICS_API_URL` a producción; ganancias (vía A/B/C); deltas diarios de tráfico.
+
+- [2026-12-19] Cierre de pendientes de `passive-income`:
+   - **Decisión:** ganancias = **solo tráfico** (sin colector de saldos; saldos en los paneles oficiales).
+   - **Cambios:** `watcher.py` calcula `rx_today`/`tx_today` por deltas (maneja recreación de contenedor y cambio de día, estado en `passive-income/watcher-state/`); `TrafficPanel.tsx` muestra "Hoy" y total. Prueba local: segundo ciclo `rx_today` 1538 / 4013 bytes; test unitario de deltas OK.
+   - **Despliegue:** commit `11a3de0` en `main` (autoDeploy Render + GitHub Pages). Pendiente manual: definir `METRICS_API_TOKEN` en Render, copiarlo a `passive-income/.env` y apuntar `METRICS_API_URL` a producción; el sondeo de `/api/metrics` agotó timeout (relay free dormido o desplegando).
 
