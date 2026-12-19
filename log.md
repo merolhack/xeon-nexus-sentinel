@@ -448,3 +448,8 @@ Registro cronológico acumulativo (append-only) de decisiones de diseño, tareas
    - **Migraciones:** `supabase/migrations/20261219160600_init_telemetry_aggregates.sql` (`container_traffic_daily`, `server_telemetry_hourly`, RLS + `service_role` only) y `20261219160643_revoke_rls_auto_enable_public_exec.sql` (`0 WARN` en Security Advisor).
    - **Backend & Frontend:** `cloud-relay/app/supabase_client.py` (REST stdlib, throttling 300 s, soporte `sb_secret_...` solo vía `apikey` y legacy JWT), endpoints `GET /api/metrics/history` y `GET /api/telemetry/hourly`, tabla de 7 días en `TrafficPanel.tsx`, variables en `render.yaml` y `.env.example`.
    - **Pendiente manual:** agregar `SUPABASE_URL` y `SUPABASE_SECRET_KEY` en Render (Environment), desplegar (commit/push) y verificar filas reales en Supabase.
+
+- [2026-12-19] Optimización multi-nodo A+B+C e integración MystNodes (TequilAPI):
+   - **Autor / Agente:** Antigravity IDE
+   - **Cambios:** `TelemetryStore` multi-nodo + hidratación desde Supabase + `GET /api/snapshot` + `GZip` + `Cache-Control` en Cloud Relay (`main.py`, `store.py`, `supabase_client.py`); migración `20261219163332_add_myst_node_daily.sql` (RLS `service_role`); `watcher.py` con TequilAPI `4050` (header `Host: 127.0.0.1:4050`, sin exponer `0x`), chequeo `30 s`, POST `120 s` o cambio de estado; `server/daemon/config.yaml` `interval_seconds: 30`; dashboard con 1 solo polling `/api/snapshot` cada `20 s` pausado en `document.hidden`, badge `ONLINE/OFFLINE` real y tarjeta MystNodes.
+   - **Validación:** `py_compile`, tests unitarios (`test_abc.py`, `test_supabase_client.py`), `tsc --noEmit` y lectura en vivo desde `telemetry-watcher` (`0.27 s`, `15.118373 MYST` total, `3.959455` reclamable, `5/5` servicios, 0 direcciones `0x`).

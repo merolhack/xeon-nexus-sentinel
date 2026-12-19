@@ -7,25 +7,41 @@ import AiStatus from "../components/AiStatus";
 import MiningStatus from "../components/MiningStatus";
 import TrafficPanel from "../components/TrafficPanel";
 import OllamaConsole from "../components/OllamaConsole";
-import { fetchLatestTelemetry, TelemetryData, getCloudRelayBaseUrl, setCloudRelayBaseUrl } from "../lib/api";
+import {
+  fetchSnapshot,
+  TelemetryData,
+  DeviceMetrics,
+  getCloudRelayBaseUrl,
+  setCloudRelayBaseUrl,
+} from "../lib/api";
 import { clearSessionToken } from "../lib/crypto";
 import { Server, Terminal, RefreshCw, LogOut, Settings, ShieldCheck, Wifi } from "lucide-react";
 
+const SNAPSHOT_POLL_MS = 20000;
+
 export default function DashboardPage() {
-  const [telemetry, setTelemetry] = useState<TelemetryData | null>(null);
+  const [telemetryByNode, setTelemetryByNode] = useState<Record<string, TelemetryData>>({});
+  const [selectedNode, setSelectedNode] = useState<string>("");
+  const [telemetryLatest, setTelemetryLatest] = useState<TelemetryData | null>(null);
+  const [metricsByDevice, setMetricsByDevice] = useState<Record<string, DeviceMetrics>>({});
+  const [snapshotError, setSnapshotError] = useState<string | null>(null);
   const [loading, setLoading] = useState<boolean>(true);
   const [lastUpdated, setLastUpdated] = useState<string>("—");
   const [relayUrl, setRelayUrl] = useState<string>("");
   const [showSettings, setShowSettings] = useState<boolean>(false);
 
-  const loadData = async () => {
+  const loadData = async (force = false) => {
+    if (!force && typeof document !== "undefined" && document.hidden) return;
     try {
       setLoading(true);
-      const data = await fetchLatestTelemetry();
-      setTelemetry(data);
+      const snap = await fetchSnapshot();
+      setTelemetryLatest(snap.telemetry_latest);
+      setTelemetryByNode(snap.telemetry_by_node || {});
+      setMetricsByDevice(snap.metrics_by_device || {});
+      setSnapshotError(null);
       setLastUpdated(new Date().toLocaleTimeString());
     } catch (err) {
-      console.error("Error al obtener telemetría:", err);
+      setSnapshotError(err instanceof Error ? err.message : "Error al obtener snapshot");
     } finally {
       setLoading(false);
     }
@@ -33,10 +49,21 @@ export default function DashboardPage() {
 
   useEffect(() => {
     setRelayUrl(getCloudRelayBaseUrl());
-    loadData();
-    const interval = setInterval(loadData, 5000);
-    return () => clearInterval(interval);
+    loadData(true);
+    const interval = setInterval(() => loadData(false), SNAPSHOT_POLL_MS);
+    const onVisibility = () => {
+      if (!document.hidden) loadData(true);
+    };
+    document.addEventListener("visibilitychange", onVisibility);
+    return () => {
+      clearInterval(interval);
+      document.removeEventListener("visibilitychange", onVisibility);
+    };
   }, []);
+
+  const nodeNames = Object.keys(telemetryByNode);
+  const telemetry =
+    (selectedNode && telemetryByNode[selectedNode]) || telemetryLatest;
 
   const handleLogout = () => {
     clearSessionToken();
@@ -47,7 +74,7 @@ export default function DashboardPage() {
     e.preventDefault();
     setCloudRelayBaseUrl(relayUrl);
     setShowSettings(false);
-    loadData();
+    loadData(true);
   };
 
   return (
@@ -74,7 +101,7 @@ export default function DashboardPage() {
 
           <div className="flex items-center gap-2 sm:gap-3">
             <button
-              onClick={loadData}
+              onClick={() => loadData(true)}
               disabled={loading}
               className="p-2 rounded-lg bg-darkbg border border-bordercolor hover:border-gray-600 text-gray-300 hover:text-white transition flex items-center gap-1.5 text-xs"
               title="Refrescar métricas"
@@ -125,6 +152,25 @@ export default function DashboardPage() {
 
         {/* Main Dashboard Container */}
         <main className="flex-1 max-w-7xl w-full mx-auto p-4 lg:p-8 space-y-6">
+          {nodeNames.length > 1 && (
+            <div className="flex flex-wrap items-center gap-2 text-xs">
+              <span className="text-gray-400">Nodo servidor:</span>
+              {nodeNames.map((n) => (
+                <button
+                  key={n}
+                  onClick={() => setSelectedNode(n)}
+                  className={`px-2.5 py-1 rounded font-mono border transition ${
+                    (selectedNode || telemetry?.node_name) === n
+                      ? "bg-blue-950 border-blue-600 text-blue-200"
+                      : "bg-cardbg border-bordercolor text-gray-400 hover:text-white"
+                  }`}
+                >
+                  {n} {telemetryByNode[n]?.online ? "●" : "○"}
+                </button>
+              ))}
+            </div>
+          )}
+
           {/* Server Metrics */}
           <ServerMetrics data={telemetry} />
 
@@ -136,8 +182,8 @@ export default function DashboardPage() {
 
           <OllamaConsole />
 
-          {/* Ingresos pasivos: tráfico de contenedores */}
-          <TrafficPanel />
+          {/* Ingresos pasivos: tráfico de contenedores y MystNodes */}
+          <TrafficPanel data={metricsByDevice} error={snapshotError} />
 
           {/* Network & Management Panel */}
           <div className="bg-cardbg border border-bordercolor rounded-xl p-5 shadow-lg">

@@ -35,7 +35,11 @@ services:
       - DEVICE_NAME=${DEVICE_NAME}
       - METRICS_API_URL=${METRICS_API_URL}
       - METRICS_API_TOKEN=${METRICS_API_TOKEN}
-      - INTERVAL_SEC=60
+      - INTERVAL_SEC=${INTERVAL_SEC:-120}
+      - CHECK_INTERVAL_SEC=${CHECK_INTERVAL_SEC:-30}
+      - MYST_API_URL=${MYST_API_URL:-http://host.docker.internal:4050}
+      - MYST_AUTH_USER=${MYST_AUTH_USER:-}
+      - MYST_AUTH_PASS=${MYST_AUTH_PASS:-}
     volumes:
       - ./watcher.py:/app/watcher.py:ro
       - ./watcher-state:/data

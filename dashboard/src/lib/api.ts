@@ -21,8 +21,12 @@ export function setCloudRelayBaseUrl(url: string): void {
 }
 
 export interface TelemetryData {
-  node_name: string;
-  timestamp: string;
+  node_name: string | null;
+  timestamp: string | null;
+  received_at?: string | null;
+  online?: boolean;
+  age_seconds?: number | null;
+  hydrated?: boolean;
   cpu: {
     percent: number;
     cores_count: number;
@@ -65,11 +69,40 @@ export interface ContainerMetric {
   tx_today?: number;
 }
 
+export interface MystNodeMetric {
+  status: string;
+  version?: string | null;
+  uptime?: string | null;
+  uptime_s?: number;
+  monitoring_status?: string | null;
+  services_running?: number;
+  services_total?: number;
+  authenticated?: boolean;
+  earnings_total_myst?: number | null;
+  earnings_claimable_myst?: number | null;
+  earnings_30d_myst?: number | null;
+  sessions_count_30d?: number | null;
+  bytes_received_30d?: number | null;
+  bytes_sent_30d?: number | null;
+}
+
 export interface DeviceMetrics {
   device: string;
   timestamp: number;
   received_at?: string;
+  online?: boolean;
+  age_seconds?: number | null;
+  hydrated?: boolean;
   containers: Record<string, ContainerMetric>;
+  myst?: MystNodeMetric | null;
+}
+
+export interface SnapshotResponse {
+  server_time: string;
+  supabase_enabled: boolean;
+  telemetry_latest: TelemetryData;
+  telemetry_by_node: Record<string, TelemetryData>;
+  metrics_by_device: Record<string, DeviceMetrics>;
 }
 
 export interface ContainerHistoryRow {
@@ -120,6 +153,25 @@ export async function fetchContainerMetrics(): Promise<Record<string, DeviceMetr
   }
   if (!res.ok) {
     throw new Error(`Error HTTP ${res.status} al consultar métricas de contenedores`);
+  }
+  return res.json();
+}
+
+export async function fetchSnapshot(): Promise<SnapshotResponse> {
+  const token = getSessionToken();
+  const baseUrl = getCloudRelayBaseUrl();
+  const res = await fetch(`${baseUrl}/api/snapshot`, {
+    headers: { Authorization: `Bearer ${token}` },
+  });
+  if (res.status === 401) {
+    clearSessionToken();
+    if (typeof window !== "undefined") {
+      window.location.href = "./login/";
+    }
+    throw new Error("Sesión expirada");
+  }
+  if (!res.ok) {
+    throw new Error(`Error HTTP ${res.status} al consultar snapshot`);
   }
   return res.json();
 }

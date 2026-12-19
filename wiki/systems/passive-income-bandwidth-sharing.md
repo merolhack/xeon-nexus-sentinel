@@ -86,6 +86,15 @@ Decisiones de seguridad frente al diseño inicial propuesto:
 - **Integración Cloud Relay (`cloud-relay/app/supabase_client.py`):** cliente REST stdlib (sin `supabase-py`), throttling cada `SUPABASE_SYNC_INTERVAL_SEC` (default `300` s) y soporte para `sb_secret_...` (solo header `apikey`, sin `Authorization: Bearer`) y legacy JWT `service_role`. Variables requeridas en Render: `SUPABASE_URL`, `SUPABASE_SECRET_KEY` (o `SUPABASE_SERVICE_ROLE_KEY`).
 - **Dashboard (`TrafficPanel.tsx`):** tabla compacta de últimos 7 días vía `GET /api/metrics/history?days=7` (refresco cada 5 min).
 
+### 3.0.4 Optimización multi-nodo e integración MystNodes (A+B+C, 2026-12-19)
+
+- **Multi-nodo + hidratación + `/api/snapshot` (A):** `TelemetryStore` almacena por `node_name` (máx. 20); Render hidrata últimos estados de `container_traffic_daily`, `myst_node_daily` y `server_telemetry_hourly` al iniciar; `GET /api/snapshot` consolida nodos + dispositivos + `online`/`age_seconds` en 1 sola llamada (con `GZipMiddleware` y `Cache-Control`). Se eliminó la plantilla ficticia de 24 GB / 8 cores.
+- **MystNodes vía TequilAPI (B):** `watcher.py` consulta `MYST_API_URL` (`http://host.docker.internal:4050` con header `Host: 127.0.0.1:4050` para pasar la protección anti-DNS-rebinding de Mysterium, y Basic Auth opcional vía `MYST_AUTH_USER`/`MYST_AUTH_PASS`). Extrae salud, versión, uptime, servicios, `monitoring_status`, `earnings_total_myst`, `earnings_claimable_myst`, `earnings_30d_myst`, `sessions_count_30d` y bytes 30d **sin exponer nunca direcciones `0x` ni `channel_address`**. Persistido en `public.myst_node_daily` (`20261219163332_add_myst_node_daily.sql`, RLS solo `service_role`).
+- **Intervalos optimizados (C):**
+  - `watcher.py`: revisa estado local cada `30 s` (`CHECK_INTERVAL_SEC`), envía `POST` inmediato ante cambio de estado o cada `120 s` (`INTERVAL_SEC`).
+  - `server/daemon/config.yaml` (AlmaLinux 9): `interval_seconds: 30` (baja de 17,280 → 2,880 POST/día).
+  - Dashboard (`page.tsx` + `TrafficPanel.tsx`): 1 solo polling a `/api/snapshot` cada `20 s`, **pausado cuando `document.hidden`**, selector de nodo si hay > 1 nodo y refresco del histórico Supabase cada `5 min` solo en pestaña visible.
+
 ### 3.0.1 Diseño original (referencia)
 
 Reutiliza el pipeline existente (ver [almalinux-daemon.md](almalinux-daemon.md), [cloud-relay-api.md](cloud-relay-api.md), [nextjs-dashboard.md](nextjs-dashboard.md)); no requiere servicios nuevos.

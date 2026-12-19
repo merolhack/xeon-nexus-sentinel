@@ -1,6 +1,6 @@
 server:
   node_name: "hp-proliant-ml150-g6"
-  interval_seconds: 5
+  interval_seconds: 30
   report_url: "https://xeon-nexus-cloud-relay.onrender.com/api/telemetry"
   server_token: "CAMBIAR_POR_TOKEN_EN_ENV"
 

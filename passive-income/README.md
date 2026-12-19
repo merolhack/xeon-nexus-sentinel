@@ -84,7 +84,7 @@ python3 test_pawns.py
 
 Resumen (diseño completo en [passive-income-bandwidth-sharing.md](../wiki/systems/passive-income-bandwidth-sharing.md)):
 
-- **Contenedores (activo):** el servicio `telemetry-watcher` (`watcher.py`) consulta cada 60 s el estado y el tráfico RX/TX de `packetstream` y `earnapp` por `docker.sock` y lo envía con `POST /api/metrics` (Bearer `METRICS_API_TOKEN`) al Cloud Relay. El dashboard lo muestra en `TrafficPanel.tsx` (`GET /api/metrics`, JWT). Requiere `METRICS_API_URL` y `METRICS_API_TOKEN` en `.env`; para probar en local, `METRICS_API_URL=http://host.docker.internal:8000/api/metrics`. Verificar: `docker logs -f telemetry-watcher` debe mostrar `[OK 200]`.
+- **Contenedores + MystNodes (activo):** `telemetry-watcher` (`watcher.py`) revisa cada `30 s` el estado y tráfico RX/TX de `packetstream` y `earnapp` (vía `docker.sock`) y las métricas de **MystNodes** (vía TequilAPI `http://host.docker.internal:4050` con header `Host: 127.0.0.1:4050`, sin exponer nunca direcciones `0x`). Envía `POST /api/metrics` al Cloud Relay cada `120 s` o de inmediato si cambia el estado. El dashboard lee `GET /api/snapshot` cada `20 s` (solo con pestaña visible) y muestra tarjetas + histórico de 7 días desde Supabase (`container_traffic_daily` y `myst_node_daily`).
 - **Ganancias:** decisión vigente: **solo tráfico**. El panel muestra el tráfico compartido de hoy (`rx_today`/`tx_today`) como indicador de actividad; los saldos se consultan en `packetstream.io/dashboard` y `earnapp.com/dashboard` (ni PacketStream ni EarnApp ofrecen API pública de saldo).
 - **Sin código:** paneles `packetstream.io/dashboard` y `earnapp.com/dashboard`, o `docker logs -f earnapp` por SSH/Tailscale.
 
