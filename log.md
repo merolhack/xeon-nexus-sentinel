@@ -457,3 +457,21 @@ Registro cronológico acumulativo (append-only) de decisiones de diseño, tareas
 - [2026-12-19] Ingesta modular de evolución de telemetría e interoperabilidad con `dsh`:
    - **Autor / Agente:** Antigravity IDE
    - **Cambios:** creada `wiki/synthesis/telemetry-evolution-and-external-consumers.md` (comparativa antes/después, línea base `904b60e`, hitos de métricas y contrato API/seguridad para DeepSeek harness); actualizados `wiki/systems/almalinux-daemon.md`, `wiki/systems/nextjs-dashboard.md`, `wiki/synthesis/README.md` e `index.md`.
+
+- [2026-12-19] Ingesta modular de DeepSeek Harness (`dsh@0.3.0-rc.4`) y `dsh-orchestrator`:
+   - **Autor / Agente:** Antigravity IDE
+   - **Cambios:** creados `wiki/systems/deepseek-harness-dsh.md` (instalación Node `v24.24.0`, advertencia `allowScripts` de npm 11, respaldo/clonación `web` → `web-0.3-test`, composición Cordis, `sandbox-policy` global y deriva del catálogo LiteLLM con `cohere-command-a-plus`), `wiki/systems/dsh-orchestrator-plugin.md` (`@aiwayds/dsh-orchestrator@1.8.1`, loop planner-executor-review, persistencia dual y riesgos operativos) y `wiki/concepts/dsh-remote-connection-and-security.md` (diagnóstico de la advertencia loopback `127.0.0.1:3080`, rechazo de wildcards `--host`, pairing y opciones Tailscale/HTTPS). Actualizados `index.md` y `log.md`.
+   - **Seguridad:** todos los tokens de sesión (`?token=<REDACTED>`) y claves API (`apiKeyEnv`) fueron omitidos/redactados; cero secretos en VCS.
+
+- [2026-12-19] Ingesta modular de `agent-orchestration-bench`, `~/.dsh/scripts/` y arquitectura unificada Next.js:
+   - **Autor / Agente:** Antigravity IDE
+   - **Cambios:** creados `wiki/systems/agent-orchestration-bench.md` (LiteLLM nativo Windows vs Docker, `custom_callbacks.py`, puente `:4001`, 6 alias y límites reales, Codebase Memory `0.9.0`, `num_ctx 8192` `100% GPU` y resultados `n=10`), `wiki/systems/dsh-local-scripts-and-automation.md` (auditoría de `start-dsh-clean.sh` y discrepancias vs runbook, `orchestrate-feature.py`, `migrate_dsh_llm_pi_ai.py`, perfiles `headless`/`web`/`web-0.3-test`) y `wiki/concepts/unified-remote-ai-agent-stack.md` (mapa de estado actual, arquitectura Zero Trust en 3 planos y roadmap P0–P3 para conectar Next.js con `dsh`, Codebase Memory, LiteLLM, Supabase, Render, NVIDIA NIM, Groq y Ollama). Actualizados `index.md` y `log.md`.
+   - **Seguridad:** inspección realizada con redacción automática de claves/tokens; cero secretos escritos en la wiki.
+
+- [2026-12-19] Implementación integral P0 → P3 + ingesta modular en LLM Wiki:
+   - **Autor / Agente:** Antigravity IDE
+   - **P0 (Base segura):** endurecido `~/.dsh/scripts/start-dsh-clean.sh` (respaldo `.bak`, `DSH_PROFILE`, `curl --max-time 5`, `CLEAN_ZONES`, `CHECK_REPO`, `bash -n` OK) y versionado en `scripts/start-dsh-clean.sh`; actualizado `wiki/systems/dsh-local-scripts-and-automation.md`.
+   - **P1 (Observabilidad IA):** migración `supabase/migrations/20261219173500_add_llm_usage_hourly.sql`, `AiUsageStore`, `POST /api/ai/usage` + `GET /api/ai/summary` en Cloud Relay, `scripts/ai_usage_collector.py` (probado en vivo: `70` cubetas horarias reales, detectando `8/8` timeouts `~6,000,160 ms` en `kimi-k3-pro-nvidia`) y `dashboard/src/components/AiUsagePanel.tsx`; documentado en `wiki/systems/ai-usage-observability-pipeline.md`.
+   - **P2 (LiteLLM + CBM bridge):** `ollama-agent/app/cbm.py`, soporte `litellm:<alias>` (loopback HTTP + fail-closed a Ollama) y endpoints read-only `/api/cbm/*`; documentado en `wiki/systems/ollama-agent-litellm-cbm-bridge.md`.
+   - **P3 (Control remoto `dsh`):** migración `supabase/migrations/20261219174000_add_agent_runs.sql`, `AgentRunsStore`, `POST/GET /api/agents/runs` en Cloud Relay, `ollama-agent/app/dsh_runner.py` (1 worker, allowlist `DSH_ALLOWED_REPOS`), `scripts/sync_dsh_runs.py` (`--dry-run` OK: `1` run) y `dashboard/src/components/AgentRunsPanel.tsx`; documentado en `wiki/systems/dsh-remote-control-plane.md`.
+   - **Validaciones:** `py_compile` OK, `ollama-agent` `29/29` unit tests OK (`0.806 s`), `next build` OK (`5/5` rutas estáticas, `/` `19.6 kB`).

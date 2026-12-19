@@ -4,11 +4,17 @@ import React, { useEffect, useState } from "react";
 import AuthGuard from "../components/AuthGuard";
 import ServerMetrics from "../components/ServerMetrics";
 import AiStatus from "../components/AiStatus";
+import AiUsagePanel from "../components/AiUsagePanel";
+import AgentRunsPanel from "../components/AgentRunsPanel";
 import MiningStatus from "../components/MiningStatus";
 import TrafficPanel from "../components/TrafficPanel";
 import OllamaConsole from "../components/OllamaConsole";
 import {
   fetchSnapshot,
+  fetchAiSummary,
+  fetchAgentRuns,
+  AiUsageSummaryResponse,
+  AgentRunsResponse,
   TelemetryData,
   DeviceMetrics,
   getCloudRelayBaseUrl,
@@ -24,6 +30,10 @@ export default function DashboardPage() {
   const [selectedNode, setSelectedNode] = useState<string>("");
   const [telemetryLatest, setTelemetryLatest] = useState<TelemetryData | null>(null);
   const [metricsByDevice, setMetricsByDevice] = useState<Record<string, DeviceMetrics>>({});
+  const [aiUsage, setAiUsage] = useState<AiUsageSummaryResponse | null>(null);
+  const [aiUsageError, setAiUsageError] = useState<string | null>(null);
+  const [agentRuns, setAgentRuns] = useState<AgentRunsResponse | null>(null);
+  const [agentRunsError, setAgentRunsError] = useState<string | null>(null);
   const [snapshotError, setSnapshotError] = useState<string | null>(null);
   const [loading, setLoading] = useState<boolean>(true);
   const [lastUpdated, setLastUpdated] = useState<string>("—");
@@ -40,6 +50,22 @@ export default function DashboardPage() {
       setMetricsByDevice(snap.metrics_by_device || {});
       setSnapshotError(null);
       setLastUpdated(new Date().toLocaleTimeString());
+
+      // P1 / P3: consultas auxiliares tolerantes a fallo si Render aún no ha desplegado
+      Promise.allSettled([fetchAiSummary(24), fetchAgentRuns(20)]).then(([aiRes, runsRes]) => {
+        if (aiRes.status === "fulfilled") {
+          setAiUsage(aiRes.value);
+          setAiUsageError(null);
+        } else {
+          setAiUsageError(null);
+        }
+        if (runsRes.status === "fulfilled") {
+          setAgentRuns(runsRes.value);
+          setAgentRunsError(null);
+        } else {
+          setAgentRunsError(null);
+        }
+      });
     } catch (err) {
       setSnapshotError(err instanceof Error ? err.message : "Error al obtener snapshot");
     } finally {
@@ -181,6 +207,10 @@ export default function DashboardPage() {
           </div>
 
           <OllamaConsole />
+
+          <AiUsagePanel data={aiUsage} error={aiUsageError} />
+
+          <AgentRunsPanel data={agentRuns} error={agentRunsError} />
 
           {/* Ingresos pasivos: tráfico de contenedores y MystNodes */}
           <TrafficPanel data={metricsByDevice} error={snapshotError} />

@@ -13,6 +13,18 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import StreamingResponse
 from pydantic import BaseModel, Field
 
+from app.cbm import (
+    CbmBridgeError,
+    resolve_cbm_bin,
+    run_cbm_tool,
+    validate_name_pattern,
+    validate_project_name,
+)
+from app.dsh_runner import (
+    DshSequentialRunner,
+    parse_allowed_repos,
+    read_orchestrator_reports,
+)
 from app.projects import (
     list_project_files,
     list_projects,
@@ -23,6 +35,7 @@ from app.projects import (
 from app.providers import (
     AUTO_ORCHESTRATE_MODEL,
     DEFAULT_GROQ_MODELS,
+    DEFAULT_LITELLM_MODELS,
     DEFAULT_NVIDIA_MODELS,
     GROQ_BASE_URL,
     NVIDIA_BASE_URL,
@@ -59,6 +72,11 @@ class AgentSettings:
     groq_api_key: str = ""
     nvidia_allowed_models: Tuple[str, ...] = ()
     groq_allowed_models: Tuple[str, ...] = ()
+    litellm_base_url: str = ""
+    litellm_master_key: str = ""
+    litellm_allowed_models: Tuple[str, ...] = ()
+    cbm_bin: str = ""
+    dsh_allowed_repos: Tuple[str, ...] = ()
     projects_root: Optional[Path] = None
 
     @property
@@ -72,6 +90,12 @@ class AgentSettings:
         if not self.groq_api_key:
             return ()
         return self.groq_allowed_models or DEFAULT_GROQ_MODELS
+
+    @property
+    def active_litellm_models(self) -> Tuple[str, ...]:
+        if not self.litellm_base_url:
+            return ()
+        return self.litellm_allowed_models or DEFAULT_LITELLM_MODELS
 
     @classmethod
     def from_environment(cls) -> "AgentSettings":
@@ -138,6 +162,24 @@ class AgentSettings:
             else ()
         )
 
+        litellm_base_url = os.environ.get("LITELLM_BASE_URL", "").strip().rstrip("/")
+        if litellm_base_url:
+            parsed_ll = urlsplit(litellm_base_url)
+            if (
+                parsed_ll.scheme != "http"
+                or parsed_ll.hostname not in ("127.0.0.1", "localhost", "::1")
+                or not parsed_ll.port
+                or parsed_ll.username
+                or parsed_ll.password
+            ):
+                raise RuntimeError("LITELLM_BASE_URL must point to a local loopback HTTP address.")
+        litellm_master_key = os.environ.get("LITELLM_MASTER_KEY", "").strip()
+        litellm_models = (
+            _parse_csv_models("LITELLM_ALLOWED_MODELS", DEFAULT_LITELLM_MODELS)
+            if litellm_base_url
+            else ()
+        )
+
         return cls(
             token=token,
             allowed_models=allowed_models,
@@ -147,6 +189,11 @@ class AgentSettings:
             groq_api_key=groq_api_key,
             nvidia_allowed_models=nvidia_models,
             groq_allowed_models=groq_models,
+            litellm_base_url=litellm_base_url,
+            litellm_master_key=litellm_master_key,
+            litellm_allowed_models=litellm_models,
+            cbm_bin=resolve_cbm_bin(),
+            dsh_allowed_repos=parse_allowed_repos(),
             projects_root=resolve_default_projects_root(),
         )
 
@@ -186,9 +233,15 @@ def _is_model_allowed(requested_model: str, settings: AgentSettings) -> bool:
         return True
     if requested_model == AUTO_ORCHESTRATE_MODEL:
         return bool(
-            (settings.active_nvidia_models or settings.active_groq_models)
+            (
+                settings.active_nvidia_models
+                or settings.active_groq_models
+                or settings.active_litellm_models
+            )
             and settings.allowed_models
         )
+    if requested_model.startswith("litellm:"):
+        return requested_model[8:] in settings.active_litellm_models
     if requested_model.startswith("nvidia:"):
         return requested_model[7:] in settings.active_nvidia_models
     if requested_model.startswith("groq:"):
@@ -316,6 +369,16 @@ def _select_provider_stream(
             messages=messages,
             max_tokens=max_tokens,
             transport=transport,
+        )
+    if route.provider == "litellm":
+        return stream_openai_compatible_chat(
+            base_url=agent_settings.litellm_base_url,
+            api_key=agent_settings.litellm_master_key,
+            model_id=route.model_id,
+            messages=messages,
+            max_tokens=max_tokens,
+            transport=transport,
+            meta_out=meta_out,
         )
     base_url = NVIDIA_BASE_URL if route.provider == "nvidia" else GROQ_BASE_URL
     api_key = agent_settings.nvidia_api_key if route.provider == "nvidia" else agent_settings.groq_api_key
@@ -510,6 +573,7 @@ def create_app(
             local_ollama_models=local_allowed,
             nvidia_models=agent_settings.active_nvidia_models,
             groq_models=agent_settings.active_groq_models,
+            litellm_models=agent_settings.active_litellm_models,
         )
 
     @app.get("/api/projects")
@@ -539,6 +603,110 @@ def create_app(
     @app.get("/api/telemetry/summary")
     async def get_telemetry_summary(_: bool = Depends(require_agent_token)) -> dict:
         return summarize_telemetry(days=7)
+
+    class CbmSearchRequest(BaseModel):
+        project: str = Field(min_length=1, max_length=160)
+        name_pattern: str = Field(min_length=1, max_length=128)
+        limit: int = Field(default=25, ge=1, le=100)
+
+        class Config:
+            extra = "forbid"
+
+    @app.get("/api/cbm/projects")
+    async def cbm_list_projects(_: bool = Depends(require_agent_token)) -> dict:
+        try:
+            return await run_cbm_tool("list_projects", {}, cbm_bin=agent_settings.cbm_bin)
+        except CbmBridgeError as error:
+            raise HTTPException(status_code=status.HTTP_502_BAD_GATEWAY, detail=str(error)) from error
+
+    @app.get("/api/cbm/status")
+    async def cbm_index_status(project: str, _: bool = Depends(require_agent_token)) -> dict:
+        try:
+            safe_project = validate_project_name(project)
+            return await run_cbm_tool(
+                "index_status", {"project": safe_project}, cbm_bin=agent_settings.cbm_bin
+            )
+        except ValueError as error:
+            raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(error)) from error
+        except CbmBridgeError as error:
+            raise HTTPException(status_code=status.HTTP_502_BAD_GATEWAY, detail=str(error)) from error
+
+    @app.get("/api/cbm/architecture")
+    async def cbm_architecture(project: str, _: bool = Depends(require_agent_token)) -> dict:
+        try:
+            safe_project = validate_project_name(project)
+            return await run_cbm_tool(
+                "get_architecture", {"project": safe_project}, cbm_bin=agent_settings.cbm_bin
+            )
+        except ValueError as error:
+            raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(error)) from error
+        except CbmBridgeError as error:
+            raise HTTPException(status_code=status.HTTP_502_BAD_GATEWAY, detail=str(error)) from error
+
+    @app.post("/api/cbm/search")
+    async def cbm_search(
+        request: CbmSearchRequest,
+        _: bool = Depends(require_agent_token),
+    ) -> dict:
+        try:
+            safe_project = validate_project_name(request.project)
+            safe_pattern = validate_name_pattern(request.name_pattern)
+            return await run_cbm_tool(
+                "search_graph",
+                {
+                    "project": safe_project,
+                    "name_pattern": safe_pattern,
+                    "limit": request.limit,
+                },
+                cbm_bin=agent_settings.cbm_bin,
+            )
+        except ValueError as error:
+            raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(error)) from error
+        except CbmBridgeError as error:
+            raise HTTPException(status_code=status.HTTP_502_BAD_GATEWAY, detail=str(error)) from error
+
+    dsh_runner = DshSequentialRunner(
+        allowed_repos=agent_settings.dsh_allowed_repos,
+        projects_root=agent_settings.projects_root,
+    )
+
+    class DshJobRequest(BaseModel):
+        repo: str = Field(min_length=1, max_length=128)
+        brief: str = Field(min_length=1, max_length=2000)
+        max_tasks: int = Field(default=3, ge=1, le=5)
+
+        class Config:
+            extra = "forbid"
+
+    @app.get("/api/agents/runs")
+    async def get_local_agent_runs(limit: int = 20, _: bool = Depends(require_agent_token)) -> dict:
+        bounded = max(1, min(int(limit), 100))
+        return {"runs": read_orchestrator_reports(limit=bounded)}
+
+    @app.get("/api/agents/jobs")
+    async def list_dsh_jobs(_: bool = Depends(require_agent_token)) -> dict:
+        return dsh_runner.list_jobs()
+
+    @app.post("/api/agents/jobs", status_code=status.HTTP_202_ACCEPTED)
+    async def launch_dsh_job(
+        request: DshJobRequest,
+        _: bool = Depends(require_agent_token),
+    ) -> dict:
+        try:
+            job = await dsh_runner.start_job(
+                repo=request.repo,
+                brief=request.brief,
+                max_tasks=request.max_tasks,
+            )
+            return {"job": job}
+        except PermissionError as error:
+            raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail=str(error)) from error
+        except BlockingIOError as error:
+            raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail=str(error)) from error
+        except FileNotFoundError as error:
+            raise HTTPException(status_code=status.HTTP_503_SERVICE_UNAVAILABLE, detail=str(error)) from error
+        except (ValueError, RuntimeError) as error:
+            raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(error)) from error
 
     @app.post("/api/chat")
     async def chat(

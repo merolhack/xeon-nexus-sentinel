@@ -22,6 +22,14 @@ DEFAULT_GROQ_MODELS = (
     "qwen/qwen3.8-27b",
     "openai/gpt-oss-20b",
 )
+DEFAULT_LITELLM_MODELS = (
+    "qwen3-agent-no-think",
+    "nemotron-lightning-nvidia",
+    "nemotron-super-vl-nvidia",
+    "kimi-k3-pro-nvidia",
+    "groq-gpt-oss-120b",
+    "cohere-command-a-plus",
+)
 
 COMMON_CONTEXT_RULES = (
     "Sin secretos hardcodeados; sin LaTeX; salida directa sin preámbulo ni bloque de pensamiento; "
@@ -82,6 +90,8 @@ def contains_sensitive_material(text: str) -> bool:
 
 
 def parse_model_route(model_name: str) -> ProviderRoute:
+    if model_name.startswith("litellm:"):
+        return ProviderRoute(full_id=model_name, provider="litellm", model_id=model_name[8:])
     if model_name.startswith("nvidia:"):
         return ProviderRoute(full_id=model_name, provider="nvidia", model_id=model_name[7:])
     if model_name.startswith("groq:"):
@@ -95,28 +105,35 @@ def build_orchestration_catalog(
     local_ollama_models: Sequence[str],
     nvidia_models: Sequence[str],
     groq_models: Sequence[str],
+    litellm_models: Sequence[str] = (),
 ) -> Dict[str, object]:
     flat_models: List[str] = []
-    has_cloud = bool(nvidia_models or groq_models)
+    has_cloud = bool(nvidia_models or groq_models or litellm_models)
     if has_cloud and local_ollama_models:
         flat_models.append(AUTO_ORCHESTRATE_MODEL)
 
     flat_models.extend(local_ollama_models)
+    flat_models.extend(f"litellm:{m}" for m in litellm_models)
     flat_models.extend(f"groq:{m}" for m in groq_models)
     flat_models.extend(f"nvidia:{m}" for m in nvidia_models)
 
     if not has_cloud:
         return {"models": flat_models}
 
+    providers_map: Dict[str, List[str]] = {
+        "ollama": list(local_ollama_models),
+        "groq": [f"groq:{m}" for m in groq_models],
+        "nvidia": [f"nvidia:{m}" for m in nvidia_models],
+    }
+    if litellm_models:
+        providers_map["litellm"] = [f"litellm:{m}" for m in litellm_models]
+
     return {
         "models": flat_models,
         "orchestration": {
             "auto": bool(local_ollama_models),
-            "providers": {
-                "ollama": list(local_ollama_models),
-                "groq": [f"groq:{m}" for m in groq_models],
-                "nvidia": [f"nvidia:{m}" for m in nvidia_models],
-            },
+            "litellm_enabled": bool(litellm_models),
+            "providers": providers_map,
         },
     }
 
@@ -214,7 +231,7 @@ def plan_execution_candidates(
 
     primary = parse_model_route(requested_model)
     candidates = [primary]
-    if primary.provider in ("groq", "nvidia"):
+    if primary.provider in ("groq", "nvidia", "litellm"):
         if primary.provider == "groq" and "nvidia/nemotron-3.5-lightning-30b-a3b" in nvidia_models:
             candidates.append(
                 ProviderRoute(

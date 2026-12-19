@@ -501,5 +501,119 @@ class SupabaseTelemetryClient:
         data = self._request("GET", f"/rest/v1/server_telemetry_hourly?{query}")
         return data if isinstance(data, list) else []
 
+    def sync_llm_usage(self, buckets: List[Dict[str, Any]]) -> bool:
+        """Persiste agregados horarios de llamadas LLM (sin prompts ni secretos)."""
+        if not self.is_enabled() or not buckets:
+            return False
+        now_iso = datetime.now(timezone.utc).isoformat()
+        rows: List[Dict[str, Any]] = []
+        for item in buckets[:100]:
+            hour_bucket = str(item.get("hour_bucket") or "").strip()
+            alias = str(item.get("alias") or "").strip()[:96]
+            if not hour_bucket or not alias:
+                continue
+            rows.append(
+                {
+                    "hour_bucket": hour_bucket,
+                    "alias": alias,
+                    "requests": max(int(item.get("requests", 0)), 0),
+                    "ok_count": max(int(item.get("ok_count", 0)), 0),
+                    "error_count": max(int(item.get("error_count", 0)), 0),
+                    "count_429": max(int(item.get("count_429", 0)), 0),
+                    "prompt_tokens": max(int(item.get("prompt_tokens", 0)), 0),
+                    "cached_tokens": max(int(item.get("cached_tokens", 0)), 0),
+                    "completion_tokens": max(int(item.get("completion_tokens", 0)), 0),
+                    "p50_latency_ms": max(int(item.get("p50_latency_ms", 0)), 0),
+                    "p95_latency_ms": max(int(item.get("p95_latency_ms", 0)), 0),
+                    "updated_at": now_iso,
+                }
+            )
+        if not rows:
+            return False
+        try:
+            self._request(
+                "POST",
+                "/rest/v1/llm_usage_hourly?on_conflict=hour_bucket,alias",
+                body=rows,
+                prefer="resolution=merge-duplicates,return=minimal",
+            )
+            return True
+        except Exception as exc:
+            print(f"[SUPABASE] error sync llm_usage_hourly: {type(exc).__name__}", file=sys.stderr)
+            return False
+
+    def get_llm_usage_history(
+        self, hours: int = 24, alias: Optional[str] = None
+    ) -> List[Dict[str, Any]]:
+        if not self.is_enabled():
+            return []
+        bounded_hours = max(1, min(int(hours), 24 * 90))
+        cutoff = (datetime.now(timezone.utc) - timedelta(hours=bounded_hours)).isoformat()
+        params = {
+            "select": "hour_bucket,alias,requests,ok_count,error_count,count_429,prompt_tokens,cached_tokens,completion_tokens,p50_latency_ms,p95_latency_ms,updated_at",
+            "hour_bucket": f"gte.{cutoff}",
+            "order": "hour_bucket.desc",
+            "limit": "500",
+        }
+        if alias:
+            params["alias"] = f"eq.{alias[:96]}"
+        query = urllib.parse.urlencode(params)
+        data = self._request("GET", f"/rest/v1/llm_usage_hourly?{query}")
+        return data if isinstance(data, list) else []
+
+    def sync_agent_runs(self, runs: List[Dict[str, Any]]) -> bool:
+        """Persiste metadatos de ejecuciones dsh / orchestrate-feature.py."""
+        if not self.is_enabled() or not runs:
+            return False
+        now_iso = datetime.now(timezone.utc).isoformat()
+        rows: List[Dict[str, Any]] = []
+        for item in runs[:100]:
+            run_id = str(item.get("run_id") or "").strip()[:96]
+            if not run_id:
+                continue
+            changed = item.get("changed_files") or []
+            if not isinstance(changed, list):
+                changed = []
+            rows.append(
+                {
+                    "run_id": run_id,
+                    "source": str(item.get("source") or "dsh")[:32],
+                    "repo": str(item.get("repo") or "unknown")[:128],
+                    "task_id": str(item["task_id"])[:64] if item.get("task_id") else None,
+                    "status": str(item.get("status") or "unknown")[:32],
+                    "elapsed_s": float(item["elapsed_s"]) if item.get("elapsed_s") is not None else None,
+                    "changed_files": [str(f)[:160] for f in changed[:50]],
+                    "model": str(item["model"])[:96] if item.get("model") else None,
+                    "started_at": item.get("started_at") or None,
+                    "updated_at": now_iso,
+                }
+            )
+        if not rows:
+            return False
+        try:
+            self._request(
+                "POST",
+                "/rest/v1/agent_runs?on_conflict=run_id",
+                body=rows,
+                prefer="resolution=merge-duplicates,return=minimal",
+            )
+            return True
+        except Exception as exc:
+            print(f"[SUPABASE] error sync agent_runs: {type(exc).__name__}", file=sys.stderr)
+            return False
+
+    def get_agent_runs(self, limit: int = 20) -> List[Dict[str, Any]]:
+        if not self.is_enabled():
+            return []
+        bounded = max(1, min(int(limit), 100))
+        params = {
+            "select": "run_id,source,repo,task_id,status,elapsed_s,changed_files,model,started_at,updated_at",
+            "order": "started_at.desc.nullslast,updated_at.desc",
+            "limit": str(bounded),
+        }
+        query = urllib.parse.urlencode(params)
+        data = self._request("GET", f"/rest/v1/agent_runs?{query}")
+        return data if isinstance(data, list) else []
+
 
 supabase_client = SupabaseTelemetryClient()

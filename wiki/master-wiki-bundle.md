@@ -1,9 +1,9 @@
 # XEON-NEXUS-SENTINEL-LLM-WIKI-MASTER.md — Compendio Maestro de Conocimiento Xeon-Nexus-Sentinel
 - **Notebook URL:** https://notebook.google.com/notebook/1bd607be-628c-4228-a1f5-5b4f5dd59093
 - **Arquitectura:** Google OKF v0.2 + Karpathy 3-Layer LLM Wiki (`raw/`, `wiki/`, `SPEC.md`)
-- **Archivos Compilados:** 49
-- **SHA-256:** `fbf4a51786e383f5750c0a4695c85d223b2ed917eeaff6ee278ec6bfa5cc4d67`
-- **Fecha de Compilación:** 2026-12-19T16:39:51.100Z
+- **Archivos Compilados:** 58
+- **SHA-256:** `24fac4218a72dde3a119c3518fbbc478084ad9f214d97e19cddedff8740b5369`
+- **Fecha de Compilación:** 2026-12-19T17:41:22.515Z
 
 
 ================================================================================
@@ -223,6 +223,13 @@ Bienvenido a la memoria central de **Xeon-Nexus-Sentinel**. Este índice es la r
 * [local-autonomous-agent-stack-vixl-litellm.md](file:///wiki/systems/local-autonomous-agent-stack-vixl-litellm.md) — Stack de agente autónomo local con Vixl IDE, Aider CLI, LiteLLM Proxy, Ollama y servidores MCP.
 * [litellm-opentelemetry-jaeger-observability.md](file:///wiki/systems/litellm-opentelemetry-jaeger-observability.md) — Trazado distribuido de LiteLLM con OpenTelemetry (`otlp_http` `:4318`) y Jaeger All-in-One (`:16686`).
 * [LiteLLM multi-provider runbook](file:///wiki/runbooks/dsh-litellm-multi-provider.md) — Routing config for Ollama, NIM, Groq, optional OpenRouter
+* [deepseek-harness-dsh.md](wiki/systems/deepseek-harness-dsh.md) — Instalación `@deepseek-ai/dsh@0.3.0-rc.4` en WSL2, aislamiento `web-0.3-test`, composición Cordis, advertencias `allowScripts` y catálogo LiteLLM.
+* [dsh-orchestrator-plugin.md](wiki/systems/dsh-orchestrator-plugin.md) — Arquitectura planner-executor-review (`@aiwayds/dsh-orchestrator@1.8.1`), sincronización dual de config y riesgos en capas gratuitas.
+* [dsh-local-scripts-and-automation.md](wiki/systems/dsh-local-scripts-and-automation.md) — Auditoría de `~/.dsh/`: `start-dsh-clean.sh`, `orchestrate-feature.py`, `migrate_dsh_llm_pi_ai.py`, perfiles y discrepancias detectadas.
+* [agent-orchestration-bench.md](wiki/systems/agent-orchestration-bench.md) — Banco paralelo: LiteLLM nativo Windows (`custom_callbacks.py`, puente `:4001`), 6 alias, límites gratuitos, Codebase Memory `0.9.0` y resultados empíricos `n=10`.
+* [ai-usage-observability-pipeline.md](wiki/systems/ai-usage-observability-pipeline.md) — Fase P1: `ai_usage_collector.py`, tabla `llm_usage_hourly`, `/api/ai/usage` + `/api/ai/summary` y panel `AiUsagePanel.tsx`.
+* [ollama-agent-litellm-cbm-bridge.md](wiki/systems/ollama-agent-litellm-cbm-bridge.md) — Fase P2: prefijo `litellm:<alias>` (fail-closed a Ollama) y bridge read-only `/api/cbm/*` para Codebase Memory.
+* [dsh-remote-control-plane.md](wiki/systems/dsh-remote-control-plane.md) — Fase P3: cola secuencial de 1 worker (`dsh_runner.py`), tabla `agent_runs`, `sync_dsh_runs.py` y panel `AgentRunsPanel.tsx`.
 * [hybrid-cloud-inference-nvidia-nim.md](file:///wiki/systems/hybrid-cloud-inference-nvidia-nim.md) — Topología de inferencia híbrida con NVIDIA NIM, Moonshot Kimi K3 Pro (1M contexto) y LiteLLM Proxy.
 * [github-copilot-byok-nvidia-groq.md](file:///wiki/systems/github-copilot-byok-nvidia-groq.md) — Diferencia entre el catálogo de Copilot y BYOK de VS Code para enrutar modelos NVIDIA NIM/Groq por LiteLLM; incluye resultados de validación local.
 * [gemini-notebook-authentication.md](file:///wiki/systems/gemini-notebook-authentication.md) — Autenticación del MCP de NotebookLM y diferencias entre ejecutar la sincronización en Windows y WSL.
@@ -241,6 +248,8 @@ Bienvenido a la memoria central de **Xeon-Nexus-Sentinel**. Este índice es la r
 * [dual-mcp-governance-ollama-and-nvidia.md](file:///wiki/concepts/dual-mcp-governance-ollama-and-nvidia.md) — Gobernanza dual de inferencia secundaria (Ollama Local vs NVIDIA NIM) y mandato de auto-indexación en Codebase Memory.
 * [vixl-agent-no-response-troubleshooting.md](file:///wiki/concepts/vixl-agent-no-response-troubleshooting.md) — Diagnóstico de turnos agénticos sin respuesta, tool calls ausentes y fallos de sandbox en Vixl.
 * [token-orchestration-and-budget.md](file:///wiki/concepts/token-orchestration-and-budget.md) — Matriz de asignación por categoría, bloques de contexto por stack, telemetría JSONL (alerta 20%) y extracción granular `#L<inicio>-L<fin>`.
+* [dsh-remote-connection-and-security.md](wiki/concepts/dsh-remote-connection-and-security.md) — Diagnóstico de la advertencia loopback (`127.0.0.1:3080`) en `dsh web`, rechazo de wildcards (`--host`) y acceso multi-dispositivo seguro con Tailscale.
+* [unified-remote-ai-agent-stack.md](wiki/concepts/unified-remote-ai-agent-stack.md) — Arquitectura en 3 planos (Zero Trust) y hoja de ruta P0–P3 para conectar Next.js con `dsh`, Codebase Memory, LiteLLM, Supabase, Render, NVIDIA NIM, Groq y Ollama.
 
 ### 2.1. Guías y Síntesis (`wiki/guides/`, `wiki/synthesis/`)
 * [wiki/guides/README.md](file:///wiki/guides/README.md) — Índice de guías operativas paso a paso.
@@ -2062,6 +2071,184 @@ Siguiendo el estándar de DevSecOps del proyecto:
 
 
 ================================================================================
+# FILE: wiki/systems/dsh-local-scripts-and-automation.md
+================================================================================
+
+---
+type: system
+title: "Scripts Locales, Automatización Headless y Perfiles en ~/.dsh/"
+description: "Auditoría técnica de ~/.dsh/scripts/start-dsh-clean.sh, orchestrate-feature.py, migrate_dsh_llm_pi_ai.py, perfiles Cordis y discrepancias detectadas respecto a los runbooks."
+tags: [dsh, deepseek-harness, scripts, automation, start-dsh-clean, headless, orchestrator, wsl2]
+created: 2026-12-19
+updated: 2026-12-19
+status: active
+---
+
+# Scripts Locales, Automatización Headless y Perfiles en `~/.dsh/`
+
+Inventario y análisis operativo de la configuración global de **DeepSeek Harness** bajo `/home/merolhack/.dsh/`, con foco en `start-dsh-clean.sh` y la tubería de orquestación desatendida `orchestrate-feature.py`.
+
+> Documentación relacionada:
+> - DeepSeek Harness (`0.3.0-rc.4`): [deepseek-harness-dsh.md](deepseek-harness-dsh.md)
+> - Plugin `@aiwayds/dsh-orchestrator`: [dsh-orchestrator-plugin.md](dsh-orchestrator-plugin.md)
+> - Proyecto paralelo `agent-orchestration-bench`: [agent-orchestration-bench.md](agent-orchestration-bench.md)
+> - Integración remota con Next.js: [unified-remote-ai-agent-stack.md](../concepts/unified-remote-ai-agent-stack.md)
+
+---
+
+## 1. Estructura relevante de `/home/merolhack/.dsh/`
+
+| Ruta | Permisos / Tipo | Función |
+| :--- | :--- | :--- |
+| `.credentials.yaml` | `600` (archivo) | Credenciales locales de `dsh` (**no leer ni versionar**). |
+| `cordis.patch.yml` | `600` (archivo) | Parche global (`home`): fija `sandbox-policy` (`mode: workspace-write`, `workspaceRoot: /home/merolhack/fl/dqro.mx`). |
+| `orchestrator-config.yaml` | `600` (archivo) | Config del orquestador Python headless (`planner_model: qwen3-agent-no-think`, `max_tasks: 5`, `max_tool_calls: 15`, timeouts `900s`/`600s`). |
+| `prompts/planner.md` | Texto | Prompt estricto de planificación JSON (reglas deterministas para `verify_cmd`, sin `|| echo`/`|| true`). |
+| `prompts/task.md` | Texto | Plantilla por tarea atómica (allowlist de archivos, uso prioritario de `cbm_*`, límite de tool calls, cero secretos/LaTeX). |
+| `scripts/start-dsh-clean.sh` | Shell (`bash`) | Wrapper de arranque limpio para `dsh web` con guardas sobre puerto `9749` y LiteLLM `:4000`. |
+| `scripts/orchestrate-feature.py` | Python 3 | Orquestador headless: `brief` → plan JSON (LiteLLM) → ejecución por tarea (`dsh headless`) → `verify_cmd` → commit local. |
+| `scripts/migrate_dsh_llm_pi_ai.py` | Python 3 | Script utilitario para sincronizar el bloque `llm-pi-ai` (6 modelos) entre perfiles, generando respaldo `.bak3`. |
+| `orchestrator-reports/` | Directorio | Bitácora JSONL + logs de ejecuciones headless (ejemplo verificado: `20261218-081231.jsonl`, `t1` `ok`, `220.5 s`, archivo `README.md`). |
+| `profiles/{headless,web,web-0.3-test}/` | Directorios | Perfiles aislados con su propio `cordis.patch.yml` y `package.json`. |
+| `sessions/` y `sessions.bak/` | Directorios (`700`) | Historial de sesiones y respaldo previo a `0.3.0-rc.4`. |
+
+---
+
+## 2. Análisis detallado de `~/.dsh/scripts/start-dsh-clean.sh`
+
+El script ejecuta 4 pasos secuenciales con `set -euo pipefail`:
+
+1. **Liberación del puerto `9749` (Codebase Memory UI):**
+   Si `lsof -i :9749` detecta un proceso escuchando, ejecuta `kill $(lsof -t -i :9749)` y espera `1 s`. Evita colisiones cuando el servidor UI HTTP de `codebase-memory-mcp` queda huérfano.
+2. **Health check de LiteLLM (5 reintentos × `2 s`):**
+   Consulta **`http://127.0.0.1:4000/health/liveliness`** buscando HTTP `200`. Si no responde `200`, imprime `[ERROR] LiteLLM no responde 200 en /health/liveliness. Arranca LiteLLM-Proxy en Windows.` y aborta (`exit 1`).
+3. **Advertencia de repositorio sucio (no bloqueante):**
+   Revisa `git -C /home/merolhack/fl/agent-orchestration-bench status --short`. Si hay cambios sin commitear, emite `[WARN]` porque el watcher de Codebase Memory puede reindexar en bucle.
+4. **Lanzamiento final:**
+   Ejecuta `exec dsh web "$@"` (hereda los argumentos adicionales del usuario, por ejemplo `--no-open` o `--port`).
+
+### Estado tras endurecimiento P0 (2026-12-19)
+
+Todas las discrepancias anteriores quedaron resueltas en `~/.dsh/scripts/start-dsh-clean.sh` (respaldo en `start-dsh-clean.sh.bak`) y versionadas en `scripts/start-dsh-clean.sh` (`bash -n` OK):
+
+- **Perfil configurable:** `DSH_PROFILE="${DSH_PROFILE:-web}"` (ej. `DSH_PROFILE=web-0.3-test ~/.dsh/scripts/start-dsh-clean.sh --no-open`; respeta `--profile` explícito si se pasa por CLI).
+- **Anti-hang:** `curl --max-time "${CURL_TIMEOUT:-5}"` contra `LITELLM_URL` (`http://127.0.0.1:4000/health/liveliness`).
+- **Limpieza NTFS:** `CLEAN_ZONES="${CLEAN_ZONES:-1}"` invoca `scripts/clean_ntfs_zones.py` si existe en `CHECK_REPO`, o `find` acotado excluyendo `.git` y `node_modules`.
+- **Repo configurable:** `CHECK_REPO="${CHECK_REPO:-/home/merolhack/fl/agent-orchestration-bench}"`.
+- **Pendiente deliberado (sin alterar flujo `dqro.mx`):** el `sandbox-policy` global en `~/.dsh/cordis.patch.yml` y la reincorporación opcional de `dsh-codebase-memory-mcp` en `web-0.3-test` quedan documentados para cambio explícito del usuario.
+
+---
+
+## 3. Orquestador headless (`orchestrate-feature.py`)
+
+Pipeline automatizado reusable para ejecución remota desatendida (sin abrir UI web):
+
+```text
+[Brief + repo]
+     │
+     ▼
+1. call_llm() -> LiteLLM (:4000/v1/chat/completions)
+   Modelo planner: qwen3-agent-no-think (orchestrator-config.yaml)
+   Plantilla: prompts/planner.md -> JSON estricto (máx. 5 tareas)
+     │
+     ▼
+2. Por cada tarea atómica:
+   - Renderiza prompts/task.md (archivos allowlisted, máx. 15 tool calls, cbm_* primero)
+   - Ejecuta dsh headless (timeout 900 s)
+   - Valida allowed_path() contra git_status_paths()
+   - Limpia *:Zone.Identifier
+   - Corre verify_cmd determinista (timeout 600 s; prohibido || echo / || true)
+     │
+     ▼
+3. Registro estructurado en ~/.dsh/orchestrator-reports/<timestamp>.jsonl
+   + log completo por tarea en logs/<timestamp>-<id>.log
+```
+
+**Observación de seguridad y robustez:** `orchestrator-reports/*.jsonl` es una fuente ideal para exponer el estado de tareas de agentes de forma segura hacia el dashboard Next.js (metadatos: `ts`, `task`, `status`, `elapsed_s`, `changed`, sin necesidad de transmitir `.env` ni prompts sensibles).
+
+---
+
+## 4. Comparativa consolidada de perfiles (`~/.dsh/profiles/`)
+
+| Perfil | Modelo por defecto (`agent-default-model`) | Catálogo `llm-pi-ai` | Plugins / Bundles extra |
+| :--- | :--- | :--- | :--- |
+| `headless` | Heredado / CLI | 6 alias (`qwen3` `8192`, 3 NIM, `groq`, `cohere` `436K`) | Base mínima para `orchestrate-feature.py` |
+| `web` | `litellm` → `nemotron-lightning-nvidia` | 6 alias (`qwen3` `8192`, 3 NIM, `groq`, `cohere` `436K`) | `@lovedolove/dsh-codebase-memory-mcp`, `dsh-at-file`, `dsh-browser`, `dsh-hud` |
+| `web-0.3-test` | `dsh-orchestrator` → `orchestrator` | 6 alias (`qwen3` `8192`, 3 NIM, `groq`, `cohere` `436K`, `timeoutMs: 1200000`) | `@aiwayds/dsh-orchestrator@1.8.1` |
+
+*Nota:* `migrate_dsh_llm_pi_ai.py` explica por qué los 3 perfiles mantienen alineado `qwen3-agent-no-think` en `8192` tokens y `cohere-command-a-plus` en `436,000`.
+
+
+================================================================================
+# FILE: wiki/systems/ai-usage-observability-pipeline.md
+================================================================================
+
+---
+type: system
+title: "Pipeline de Observabilidad IA (LiteLLM → Render → Supabase → Next.js)"
+description: "Implementación P1: colector incremental scripts/ai_usage_collector.py, tabla llm_usage_hourly (RLS service_role), endpoints /api/ai/usage y /api/ai/summary en Cloud Relay y panel AiUsagePanel.tsx en Next.js."
+tags: [observability, litellm, supabase, render, nextjs, telemetry, p1, zero-secrets]
+created: 2026-12-19
+updated: 2026-12-19
+status: active
+---
+
+# Pipeline de Observabilidad IA (Fase P1)
+
+Conecta los registros JSONL reales del proxy **LiteLLM** (`llm_calls.jsonl` en Windows/WSL) con **Render**, **Supabase Postgres** y el dashboard **Next.js** sin exponer prompts, respuestas ni credenciales.
+
+> Relacionado:
+> - Arquitectura objetivo en 3 planos: [unified-remote-ai-agent-stack.md](../concepts/unified-remote-ai-agent-stack.md)
+> - Banco LiteLLM y `custom_callbacks.py`: [agent-orchestration-bench.md](agent-orchestration-bench.md)
+> - Cloud Relay API: [cloud-relay-api.md](cloud-relay-api.md)
+
+---
+
+## 1. Componentes implementados
+
+| Capa | Archivo | Función |
+| :--- | :--- | :--- |
+| **Migración Supabase** | `supabase/migrations/20261219173500_add_llm_usage_hourly.sql` | Tabla `public.llm_usage_hourly` (`PK (hour_bucket, alias)`), RLS habilitado, solo `service_role`. |
+| **Cloud Relay store** | `cloud-relay/app/store.py` | `AiUsageStore` en memoria acotado (`MAX_BUCKETS = 400`) para operar incluso sin Supabase. |
+| **Cliente Supabase** | `cloud-relay/app/supabase_client.py` | `sync_llm_usage()` (upsert idempotente) y `get_llm_usage_history(hours, alias)`. |
+| **API Relay** | `cloud-relay/app/main.py` | `POST /api/ai/usage` (Bearer `METRICS_API_TOKEN`, `hmac.compare_digest`) y `GET /api/ai/summary` (JWT, `Cache-Control: private, max-age=30`). |
+| **Colector stdlib** | `scripts/ai_usage_collector.py` | Lee `llm_calls.jsonl` (Python 3.8+ stdlib), agrupa por `(hour_bucket, alias)` con `P50`/`P95` y `count_429`, envía en lotes ≤ 100 (`timeout=10 s`). |
+| **Dashboard Next.js** | `dashboard/src/lib/api.ts` + `dashboard/src/components/AiUsagePanel.tsx` | Tarjetas de peticiones, Prompt Cache Hit %, HTTP `429`, tokens de salida y tabla por alias. |
+
+---
+
+## 2. Validación en vivo (`--dry-run` sobre `llm_calls.jsonl`)
+
+Ejecución real: `python3 scripts/ai_usage_collector.py --hours 720 --dry-run`
+
+- **Log detectado:** `/mnt/c/Users/lenin/Documents/AIDevelopment/ollama/qwen3-8b-8k/logs/llm_calls.jsonl`
+- **Cubetas horarias extraídas:** `70`
+- **Hallazgo operativo real (2026-12-19 02:00–04:00 UTC):**
+  - `nemotron-lightning-nvidia`: `98` OK (`0` errores, `~58%` cache hit, `P50 ~5.6–5.9 s`, `P95 ~13.6 s`).
+  - `cohere-command-a-plus`: `30` OK (`0` errores, `~30.7%` cache hit, `P50 4.29 s`, `P95 8.60 s`).
+  - **`kimi-k3-pro-nvidia`:** `8` fallos de `8` peticiones (`0` OK, `0` HTTP 429) con latencia **`~6,000,160 ms`** (~100 min), evidenciando timeouts excesivos en el cliente/proveedor cuando ese modelo queda colgado.
+
+---
+
+## 3. Uso operativo
+
+```bash
+# Vista previa local sin enviar datos
+python3 scripts/ai_usage_collector.py --hours 48 --dry-run
+
+# Envío hacia Cloud Relay (requiere CLOUD_RELAY_URL y METRICS_API_TOKEN)
+CLOUD_RELAY_URL=https://xeon-nexus-cloud-relay.onrender.com \
+METRICS_API_TOKEN="$METRICS_API_TOKEN" \
+python3 scripts/ai_usage_collector.py --hours 48
+```
+
+### Pendientes de despliegue manual
+1. Aplicar `supabase/migrations/20261219173500_add_llm_usage_hourly.sql` en el proyecto Supabase.
+2. Desplegar el Cloud Relay actualizado en Render (ya reutiliza `METRICS_API_TOKEN`, `SUPABASE_URL` y `SUPABASE_SECRET_KEY`).
+3. Programar `scripts/ai_usage_collector.py` cada `5 min` (cron WSL o Task Scheduler) para poblar `AiUsagePanel` automáticamente.
+
+
+================================================================================
 # FILE: wiki/systems/nextjs-dashboard.md
 ================================================================================
 
@@ -2425,6 +2612,66 @@ La documentación del bundle no contiene los archivos de aprovisionamiento que a
 
 
 ================================================================================
+# FILE: wiki/systems/dsh-remote-control-plane.md
+================================================================================
+
+---
+type: system
+title: "Plano de Control Remoto de dsh (Cola Secuencial + Supabase + Next.js)"
+description: "Implementación P3: runner secuencial de 1 worker para orchestrate-feature.py en ollama-agent, migración agent_runs en Supabase, endpoints /api/agents/runs en Cloud Relay, sincronizador y panel AgentRunsPanel.tsx."
+tags: [dsh, remote-control, supabase, render, nextjs, tailscale, p3, orchestration]
+created: 2026-12-19
+updated: 2026-12-19
+status: active
+---
+
+# Plano de Control Remoto de `dsh` (Fase P3)
+
+Habilita monitoreo y disparo controlado de tareas headless (`orchestrate-feature.py` / `dsh headless`) desde el ecosistema **Xeon-Nexus-Sentinel** sin exponer shells ni puertos locales a Internet público y evitando tormentas de HTTP `429` en NVIDIA NIM.
+
+> Relacionado:
+> - Arquitectura en 3 planos: [unified-remote-ai-agent-stack.md](../concepts/unified-remote-ai-agent-stack.md)
+> - Scripts `~/.dsh/`: [dsh-local-scripts-and-automation.md](dsh-local-scripts-and-automation.md)
+> - Observabilidad IA (P1): [ai-usage-observability-pipeline.md](ai-usage-observability-pipeline.md)
+> - `ollama-agent` LiteLLM + CBM (P2): [ollama-agent-litellm-cbm-bridge.md](ollama-agent-litellm-cbm-bridge.md)
+
+---
+
+## 1. Componentes implementados
+
+| Capa | Archivo | Función |
+| :--- | :--- | :--- |
+| **Migración Supabase** | `supabase/migrations/20261219174000_add_agent_runs.sql` | Tabla `public.agent_runs` (`PK run_id`), RLS habilitado, solo `service_role`. |
+| **Cloud Relay store** | `cloud-relay/app/store.py` | `AgentRunsStore` acotado (`MAX_RUNS = 200`). |
+| **Cliente Supabase** | `cloud-relay/app/supabase_client.py` | `sync_agent_runs()` y `get_agent_runs(limit)`. |
+| **API Relay** | `cloud-relay/app/main.py` | `POST /api/agents/runs` (Bearer `METRICS_API_TOKEN`) y `GET /api/agents/runs` (JWT). |
+| **Runner secuencial** | `ollama-agent/app/dsh_runner.py` | `DshSequentialRunner`: allowlist `DSH_ALLOWED_REPOS`, **máx. 1 worker** (`409 Conflict` si ocupado), sin `shell=True`, sin `git push`, timeout `900 s`. |
+| **Endpoints `ollama-agent`** | `ollama-agent/app/main.py` | `GET /api/agents/runs`, `GET /api/agents/jobs`, `POST /api/agents/jobs` (`202 Accepted`). |
+| **Sincronizador stdlib** | `scripts/sync_dsh_runs.py` | Lee `~/.dsh/orchestrator-reports/*.jsonl` y publica metadatos a `/api/agents/runs` (`timeout=10 s`, `--dry-run`). |
+| **Dashboard Next.js** | `dashboard/src/components/AgentRunsPanel.tsx` + `page.tsx` | Lista ejecuciones sincronizadas y permite vincular la URL privada Tailscale de `dsh web` (almacenada solo en `localStorage`, **sin `?token=`**). |
+
+---
+
+## 2. Garantías de seguridad
+
+- **Cero ejecución pública desde Render:** `Render` solo almacena y muestra metadatos (`agent_runs`). El disparo real de `orchestrate-feature.py` ocurre exclusivamente a través de `ollama-agent` en la red privada **Tailscale Serve**.
+- **Allowlist cerrada por defecto:** si `DSH_ALLOWED_REPOS` no está definida, `POST /api/agents/jobs` rechaza cualquier solicitud con `403 Forbidden`.
+- **Concurrencia = 1:** previene saturación de cuota compartida (~40 RPM NIM) evidenciada en `agent-orchestration-bench` (`api-health`, `refactor-codebase-memory`).
+- **Higiene de tokens:** el campo de enlace Tailscale en `AgentRunsPanel.tsx` advierte no incluir `?token=` en la URL guardada en `localStorage`.
+
+---
+
+## 3. Publicación recomendada de `dsh web` en Tailscale Serve
+
+```bash
+DSH_PROFILE=web-0.3-test ~/.dsh/scripts/start-dsh-clean.sh \
+  --no-open \
+  --public-url https://<tu-nodo>.<tailnet>.ts.net \
+  --trusted-host <tu-nodo>.<tailnet>.ts.net
+```
+
+
+================================================================================
 # FILE: wiki/systems/cloud-relay-api.md
 ================================================================================
 
@@ -2640,6 +2887,446 @@ El flujo de login del frontend envía un SHA-256 determinista, que funciona como
 
 
 ================================================================================
+# FILE: wiki/systems/ollama-agent-litellm-cbm-bridge.md
+================================================================================
+
+---
+type: system
+title: "ollama-agent: Modo LiteLLM Unificado y Bridge Codebase Memory Read-Only"
+description: "Implementación P2 en ollama-agent: prefijo litellm:<alias> sobre 127.0.0.1:4000/v1 (fail-closed a Ollama para secretos) y endpoints read-only /api/cbm/* envolviendo codebase-memory-mcp cli."
+tags: [ollama-agent, litellm, codebase-memory, tailscale, security, p2, fastapi]
+created: 2026-12-19
+updated: 2026-12-19
+status: active
+---
+
+# `ollama-agent`: Modo LiteLLM y Bridge Codebase Memory (Fase P2)
+
+Extiende el agente privado publicado por **Tailscale Serve** (`ollama-agent`) para consumir **LiteLLM** como backend unificado (`Ollama` + `NVIDIA NIM` + `Groq` + `Cohere`) y exponer consultas de **solo lectura** del grafo semántico **Codebase Memory** sin abrir el puerto `9749` ni aceptar rutas UNC.
+
+> Relacionado:
+> - Arquitectura objetivo en 3 planos: [unified-remote-ai-agent-stack.md](../concepts/unified-remote-ai-agent-stack.md)
+> - Banco paralelo LiteLLM + CBM: [agent-orchestration-bench.md](agent-orchestration-bench.md)
+> - Observabilidad IA (P1): [ai-usage-observability-pipeline.md](ai-usage-observability-pipeline.md)
+
+---
+
+## 1. Modo LiteLLM (`litellm:<alias>`)
+
+| Variable de entorno | Validación | Comportamiento |
+| :--- | :--- | :--- |
+| `LITELLM_BASE_URL` | Opcional; si se define debe ser HTTP loopback (`127.0.0.1` / `localhost` / `::1`) con puerto explícito | Habilita el bloque `providers.litellm` en `GET /api/models` (`orchestration.litellm_enabled: true`). |
+| `LITELLM_MASTER_KEY` | Solo entorno (nunca en código/VCS) | Enviada como `Authorization: Bearer` hacia LiteLLM `/v1/chat/completions`. |
+| `LITELLM_ALLOWED_MODELS` | CSV opcional | Default: los 6 alias (`qwen3-agent-no-think`, `nemotron-lightning-nvidia`, `nemotron-super-vl-nvidia`, `kimi-k3-pro-nvidia`, `groq-gpt-oss-120b`, `cohere-command-a-plus`). |
+
+- **Fail-closed intacto:** si `contains_sensitive_material()` detecta secretos o `task_category == "secretos_offline"`, `plan_execution_candidates()` continúa forzando exclusivamente **Ollama local** sin pasar por LiteLLM ni APIs en la nube.
+- **Fallback controlado:** cualquier ruta `litellm:<alias>` mantiene respaldo hacia Ollama local si LiteLLM falla o excede timeout.
+- **100% retrocompatible:** cuando `LITELLM_BASE_URL` no está definida, el comportamiento previo (`Ollama`/`NVIDIA`/`Groq` directo) no cambia.
+
+---
+
+## 2. Bridge Codebase Memory read-only (`ollama-agent/app/cbm.py`)
+
+Todos los endpoints exigen el token de nodo (`require_agent_token`) y ejecutan `codebase-memory-mcp cli <tool> <json>` mediante `asyncio.create_subprocess_exec` (sin `shell=True`, timeout estricto de `10 s` con `kill()` si expira).
+
+| Endpoint | Herramienta CBM | Validación / Límite |
+| :--- | :--- | :--- |
+| `GET /api/cbm/projects` | `list_projects` | Lista proyectos indexados (rutas POSIX). |
+| `GET /api/cbm/status?project=<nombre>` | `index_status` | Regex `^[A-Za-z0-9._-]{1,160}$`, rechaza `..`, `/`, `\`. |
+| `GET /api/cbm/architecture?project=<nombre>` | `get_architecture` | Igual validación de proyecto. |
+| `POST /api/cbm/search` | `search_graph` | `name_pattern` ≤ 128 chars sin NUL/saltos; `limit` `1–100`. |
+
+**Operaciones excluidas por seguridad:** `delete_project`, `index_repository` no restringido y `query_graph` (Cypher arbitrario) permanecen deshabilitados en este bridge.
+
+
+================================================================================
+# FILE: wiki/systems/agent-orchestration-bench.md
+================================================================================
+
+---
+type: system
+title: "Banco de Pruebas agent-orchestration-bench (LiteLLM + Codebase Memory)"
+description: "Análisis modular del proyecto paralelo /home/merolhack/fl/agent-orchestration-bench: proxy LiteLLM nativo en Windows, catálogo de 6 alias, límites gratuitos, Codebase Memory MCP, puente :4001 y resultados empíricos n=10."
+tags: [agent-orchestration-bench, litellm, codebase-memory, ollama, nvidia-nim, groq, cohere, benchmark, dsh, opencode]
+created: 2026-12-19
+updated: 2026-12-19
+status: active
+---
+
+# `agent-orchestration-bench` (LiteLLM + Codebase Memory + Benchmarks)
+
+Proyecto paralelo en `/home/merolhack/fl/agent-orchestration-bench` diseñado para comparar orquestadores de agentes (`dsh`, `opencode`, `antigravity`) en tasa de éxito, consumo de cuota, caché de prompts, latencia y recursos locales bajo aislamiento `BENCH_RUN_AS=bench`.
+
+> Documentación relacionada:
+> - Scripts y automatizaciones en `~/.dsh/`: [dsh-local-scripts-and-automation.md](dsh-local-scripts-and-automation.md)
+> - DeepSeek Harness (`0.3.0-rc.4`): [deepseek-harness-dsh.md](deepseek-harness-dsh.md)
+> - Arquitectura unificada objetivo (Next.js + 8 componentes): [unified-remote-ai-agent-stack.md](../concepts/unified-remote-ai-agent-stack.md)
+> - Observabilidad OpenTelemetry / Jaeger: [litellm-opentelemetry-jaeger-observability.md](litellm-opentelemetry-jaeger-observability.md)
+
+---
+
+## 1. Arquitectura de LiteLLM Proxy (Windows nativo vs Docker)
+
+| Modalidad | Ubicación / Comando | Estado | Notas clave |
+| :--- | :--- | :--- | :--- |
+| **Windows nativo (principal)** | `C:\Users\lenin\Documents\AIDevelopment\ollama\qwen3-8b-8k\` (`127.0.0.1:4000`) | Activo | Plantillas en `scripts/windows/start-litellm.ps1` (interactivo) y `run-litellm-daemon.ps1` (Task Scheduler `LiteLLM-Proxy`). No consume los `15 GiB` de RAM de WSL2. |
+| **Docker Compose (opcional)** | `docker compose --profile docker-proxy up -d` | Alternativa | Contenedor `bench-litellm` (`ghcr.io/berriai/litellm:main-stable`). **No levantar simultáneamente** con el nativo (conflicto en puerto `4000`). |
+| **Puente auth SDK (`:4001`)** | `scripts/litellm_auth_bridge.py` (`ThreadingHTTPServer`, stdlib) | POC validado | Inyecta `Authorization: Bearer <LITELLM_MASTER_KEY>` porque `LocalOpenAIAgentConfig` de `google-antigravity 0.1.24` ignora `api_key` y `http_headers`. |
+
+### Telemetría y callbacks (`custom_callbacks.py`)
+- Registra cada llamada en `logs/llm_calls.jsonl` (ruta configurable vía `BENCH_LOG_PATH` / `BENCH_CALLS_LOG`).
+- Campos capturados: `ts`, `alias`, `model`, `status`, `error`, `http_status`, `prompt_tokens`, `completion_tokens`, `cached_tokens`, `latency_s`.
+- Coexiste con OpenTelemetry (`callbacks: ["otel", "custom_callbacks.proxy_handler_instance"]`) enviando trazas a `http://127.0.0.1:4318/v1/traces` (`OTEL_SERVICE_NAME=litellm-proxy`).
+- `num_retries: 0` en `litellm_settings` para exponer los HTTP `429` reales en los logs en vez de ocultarlos.
+- **Regla de red:** usar siempre `127.0.0.1`, nunca `localhost` (evita fallos IPv6 `::1` desde Node/Python en Windows y WSL2).
+
+---
+
+## 2. Catálogo de 6 alias LiteLLM y límites (`limits.yaml` + `RESEARCH.md`)
+
+| Alias en proxy | Proveedor / Modelo real | Límite clave | Observaciones técnicas |
+| :--- | :--- | :--- | :--- |
+| `qwen3-agent-no-think` | `ollama_chat/qwen3:8b-agent` (`11434`) | Local (`8,188 MiB` VRAM) | **Regla crítica:** fijar `PARAMETER num_ctx 8192` en `Modelfile` (`6.2 GB`, `100% GPU`) y `think: false`. Con `16384` ocurre offload híbrido (`7.8 GB`, `20%/80% CPU/GPU`) y `cudaMalloc OOM`; LiteLLM con `drop_params: true` ignora `extra_body.options.num_ctx`. |
+| `kimi-k3-pro-nvidia` | `openai/moonshotai/kimi-k3.1-pro` (NIM) | ~40 RPM compartido | Contexto largo vía `https://integrate.api.nvidia.com/v1`. |
+| `nemotron-super-vl-nvidia` | `openai/nvidia/nemotron-3.5-super-vl-120b-a12b` (NIM) | ~40 RPM compartido | Multimodal / visión. |
+| `nemotron-lightning-nvidia` | `openai/nvidia/nemotron-3.5-lightning-30b-a3b` (NIM) | ~40 RPM compartido | Alias por defecto de benchmark (`BENCH_MODEL`). |
+| `groq-gpt-oss-120b` | `groq/openai/gpt-oss-120b` | 30 RPM, `1,000` RPD*, `200K` TPD, **`8K` TPM** | **Adaptador nativo `groq/` obligatorio** (evita HTTP `400` por `reasoning_content`). `8K TPM` es cuello de botella real en prompts agénticos. *Posible baja a `100` RPD sin confirmar. |
+| `cohere-command-a-plus` | `openai/command-a-plus-05-2026` (Cohere) | Free tier (`limits.yaml`) | `436,000` tokens de contexto vía `https://api.cohere.ai/compatibility/v1`. |
+| `openrouter-free` *(opcional)* | `openrouter/openai/gpt-oss-120b:free` | 20 RPM, `50` RPD | Comentado en `litellm_config.yaml`; los intentos fallidos cuentan contra cuota. |
+
+> **Entorno medido:** Windows 11 (`i9-13900HX`, `31.7 GB` RAM, `RTX 4060 Laptop` `8,188 MiB` VRAM), WSL2 (`Ubuntu 20.04`, `15 GiB` RAM, `networkingMode=mirrored`, Python `3.8.10`, Docker `29.9.3`, `codebase-memory-mcp 0.9.0`). Todos los scripts del repo mantienen compatibilidad con Python 3.8+.
+
+---
+
+## 3. Integración con Codebase Memory MCP (`0.9.0`)
+
+- **Proyecto original:** `DeusData/codebase-memory-mcp` (binario local con tree-sitter, 0 consumo de tokens para indexar).
+- **Ruta binaria en WSL:** `/home/merolhack/.local/bin/codebase-memory-mcp`.
+- **Nombre de grafo en bench:** `home-merolhack-fl-agent-orchestration-bench`.
+- **Modo `stdio` (MCP):** `wsl.exe -d Ubuntu-20.04 -- /home/merolhack/.local/bin/codebase-memory-mcp`.
+- **Modo UI HTTP opcional:** `--ui=true --port=9749` (puerto limpiado por `start-dsh-clean.sh` cuando queda ocupado).
+- **Pre-indexado CLI sin gastar cuota:**
+  ```bash
+  /home/merolhack/.local/bin/codebase-memory-mcp cli index_repository '{"repo_path":"/ruta/al/repo"}'
+  ```
+- **Hallazgo A/B en benchmark:** solo OpenCode permite alternar `cbm on/off` vía `OPENCODE_CONFIG`. `dsh` y `antigravity` corren como `unmanaged` porque su config MCP es global. Además, dejar repos con cambios sin commitear puede hacer que el watcher de Codebase Memory reindexe en bucle.
+
+---
+
+## 4. Resumen de resultados empíricos (`results/REPORT*.md`)
+
+### 4.1 `component-test` (`n = 10` por herramienta, `0` escapes, usuario `bench`)
+
+| Reporte / Grupo | Modelo | `passed` | `clean_exit` | Mediana tiempo (s) | Mediana reqs LLM | Mediana input nuevo | `%` caché |
+| :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: |
+| `dsh` (`REPORT-3way`, `unmanaged`) | `nemotron-lightning-nvidia` | **10/10** | **10/10** | **52.05** | **16.5** | **38,652** | — |
+| `opencode` (`REPORT-3way`, `cbm: off`) | `nemotron-lightning-nvidia` | **10/10** | 8/10 (2 `EPIPE`) | 100.0 | 26.0 | 127,775 | — |
+| `antigravity` (`REPORT-3way`, lote aparte) | `gemini-4-neon-high` | **10/10** | **10/10** | 152.9 | N/A (directo) | N/A (cuota 5h) | — |
+| `dsh` (`REPORT.md`, intercalado) | `nemotron-lightning-nvidia` | 9/10 | **10/10** | **55.60** | **17.5** | **35,892** | **91.4%** |
+| `opencode` (`REPORT.md`, intercalado) | `nemotron-lightning-nvidia` | 9/10 | 8/10 (2 `EPIPE`) | 111.0 | 26.0 | 118,359 | 83.1% |
+
+*En `REPORT.md`, `dsh` consumió significativamente menos input nuevo por corrida (`p Holm = 0.0090`, Cliff δ = `+0.80`) y menor input nuevo por petición (`2,251` vs `4,307`).*
+
+### 4.2 Tareas con alta contención de cuota (`429` reales en NIM)
+
+| Tarea (`n = 10`) | Herramienta | `passed` | `clean_exit` | Errores `429` | Mediana tiempo (s) |
+| :--- | :--- | :---: | :---: | :---: | :---: |
+| `api-health` | `opencode` | 3/10 | 7/10 | 189 | 301.0 |
+| `api-health` | `dsh` | 0/10 | 4/10 | 104 | 67.5 (`p Holm = 0.0005`, δ `+0.94`) |
+| `refactor-codebase-memory` | `opencode` | 5/10 | 4/10 | 345 | 529.0 |
+| `refactor-codebase-memory` | `dsh` | 2/10 | 3/10 | 124 | 142.0 |
+
+**Lección arquitectónica:** con `num_retries: 0` en LiteLLM, las pruebas revelan que el cuello de botella real para ejecución multi-agente sobre NIM son los **HTTP `429`** (~40 RPM compartidos). Un stack remoto robusto necesita cola/serialización de tareas, lectura de `limits.yaml` y fallback controlado (1 salto) entre proveedores.
+
+---
+
+## 5. Runbooks y scripts clave reutilizables
+
+- `scripts/windows/start-litellm.ps1` y `run-litellm-daemon.ps1` (gestión de LiteLLM en Windows).
+- `custom_callbacks.py` (logger JSONL reusable en `xeon-nexus-sentinel` o un colector hacia Render/Supabase).
+- `scripts/analyze.py` (estadística reproducible Mann-Whitney + Holm + bootstrap, solo stdlib Python 3.8+).
+- `scripts/preflight.sh`, `scripts/bench_user_setup.sh`, `scripts/isolation_check.sh`.
+- Runbooks en `agent-orchestration-bench/wiki/runbooks/`: `full-stack-startup-guide.md`, `dsh-anti-loop-and-boundaries.md`, `dsh-all-models-litellm.md`, `cohere-litellm-provider.md`, `antigravity-sdk-litellm-bridge.md`.
+
+
+================================================================================
+# FILE: wiki/systems/deepseek-harness-dsh.md
+================================================================================
+
+---
+type: system
+title: "DeepSeek Harness (dsh) 0.3.0-rc.4 en WSL2"
+description: "Análisis modular de instalación, aislamiento de perfiles Cordis, integración LiteLLM y operación de DeepSeek Harness (@deepseek-ai/dsh@0.3.0-rc.4) en WSL2."
+tags: [deepseek-harness, dsh, wsl2, node-24, cordis, litellm, profiles, ai-agents]
+created: 2026-12-19
+updated: 2026-12-19
+status: active
+---
+
+# DeepSeek Harness (`dsh`) `0.3.0-rc.4` en WSL2
+
+Análisis técnico y operativo del despliegue de **DeepSeek Harness** (`@deepseek-ai/dsh@0.3.0-rc.4`) como entorno web de orquestación agéntica en WSL2 (Ubuntu), aislado mediante el perfil de pruebas `web-0.3-test`.
+
+> Documentación relacionada:
+> - Plugin orquestador: [dsh-orchestrator-plugin.md](dsh-orchestrator-plugin.md)
+> - Acceso remoto, pairing y seguridad: [dsh-remote-connection-and-security.md](../concepts/dsh-remote-connection-and-security.md)
+> - Enrutamiento LiteLLM multi-provider: [dsh-litellm-multi-provider.md](../runbooks/dsh-litellm-multi-provider.md)
+> - Consumo de telemetría externa desde `dsh`: [telemetry-evolution-and-external-consumers.md](../synthesis/telemetry-evolution-and-external-consumers.md)
+
+---
+
+## 1. Entorno de ejecución e instalación
+
+| Componente | Valor verificado |
+| :--- | :--- |
+| Runtime | Node.js `v24.24.0` (`nvm use 24`, `nvm alias default 24`) |
+| Gestor de paquetes | `npm v11.21.3` |
+| Paquete global | `@deepseek-ai/dsh@0.3.0-rc.4` (`665` paquetes agregados en `46 s`) |
+| Binario en WSL | `/home/merolhack/.nvm/versions/node/v24.24.0/bin/dsh` |
+| Comando de inicio | `dsh --profile web-0.3-test` |
+| Directorio de estado | `~/.dsh/` (`profiles/`, `sessions/`, `attachments/`, `storages/`) |
+
+### Advertencias relevantes durante `npm install -g`
+
+1. **Bloqueo de scripts post-instalación (`allowScripts` en npm 11):**
+   Al instalar `0.3.0-rc.4`, npm 11 no ejecutó automáticamente los scripts de 4 dependencias:
+   - `@deepseek-ai/dsh-subprocess-local@0.3.0-rc.4` (`postinstall: node scripts/ensure-spawn-helper.mjs`)
+   - `koffi@3.1.1` (`install: node ./cnoke.cjs -P . -D src/koffi --prebuild --release`)
+   - `node-pty@1.2.0-beta.15` (`install: node scripts/prebuild.js || node-gyp rebuild; postinstall: node scripts/post-install.js`)
+   - `protobufjs@7.6.6` (`postinstall: node scripts/postinstall`)
+
+   **Impacto operativo:** si fallan terminales interactivas (PTY) o el arranque de subprocesos locales en WSL, ejecutar la reinstalación autorizando explícitamente esos paquetes:
+
+   ```bash
+   npm install -g @deepseek-ai/dsh@0.3.0-rc.4 \
+     --allow-scripts=@deepseek-ai/dsh-subprocess-local,koffi,node-pty,protobufjs
+   ```
+
+2. **Deprecación menor:** `node-domexception@1.0.0` (inofensiva; sugiere usar `DOMException` nativo de Node.js).
+
+3. **Shells no interactivas:** en llamadas directas desde Windows PowerShell hacia WSL (`wsl.exe -- which dsh`), el shim de `nvm` no se carga en `PATH`; para automatización usar la ruta absoluta de Node 24 o invocar dentro de shell de login.
+
+---
+
+## 2. Estrategia de aislamiento de perfiles y respaldos
+
+Antes de actualizar a la versión release candidate (`0.3.0-rc.4`), se clonó el perfil productivo y se respaldaron las sesiones:
+
+```bash
+cp -r ~/.dsh/profiles/web ~/.dsh/profiles/web-0.3-test
+cp -r ~/.dsh/sessions ~/.dsh/sessions.bak
+```
+
+### Comparativa entre perfiles (`~/.dsh/profiles/`)
+
+| Atributo | `web` (base previa) | `web-0.3-test` (`0.3.0-rc.4`) |
+| :--- | :--- | :--- |
+| Bundles en `package.json` | `@deepseek-ai/dsh-base`, `@deepseek-ai/dsh-web-app`, `@lovedolove/dsh-codebase-memory-mcp` | `@deepseek-ai/dsh-base`, `@deepseek-ai/dsh-web-app`, `@aiwayds/dsh-orchestrator` (`1.8.1`) |
+| Dependencias extra | `dsh-at-file`, `dsh-browser`, `dsh-hud`, `@lovedolove/dsh-codebase-memory-mcp` | Solo `@aiwayds/dsh-orchestrator` |
+| Modelo por defecto | `litellm` → `nemotron-lightning-nvidia` (según runbook 2026-12-15) | `dsh-orchestrator` → `orchestrator` (planner/executor) |
+| Catálogo LiteLLM | 5 modelos (`qwen3`, 3 NIM, `groq-gpt-oss-120b`) | 6 modelos (agrega `cohere-command-a-plus`) |
+
+**Deriva detectada:** `web-0.3-test` no hereda actualmente `@lovedolove/dsh-codebase-memory-mcp`, `dsh-at-file`, `dsh-browser` ni `dsh-hud`. Si se promueve `web-0.3-test` a perfil principal, conviene evaluar la reincorporación de `dsh-codebase-memory-mcp` para mantener alineación con el grafo semántico del repositorio.
+
+---
+
+## 3. Arquitectura de composición Cordis
+
+En `dsh`, `~/.dsh/profiles/web-0.3-test/cordis.yml` permanece vacío (`[]`) de forma intencional. El árbol efectivo de configuración se compone en capas ordenadas:
+
+```text
+[package.json -> dsh.profile.bundles]
+   1. @deepseek-ai/dsh-base
+   2. @deepseek-ai/dsh-web-app
+   3. @aiwayds/dsh-orchestrator
+            │
+            ▼
+[~/.dsh/profiles/web-0.3-test/cordis.patch.yml]   (override del perfil)
+            │
+            ▼
+[--patch <ruta>.yml]                              (overlays opcionales CLI)
+```
+
+### Observación crítica sobre política global de sandbox
+
+El archivo global `~/.dsh/cordis.patch.yml` (fuera del perfil) define actualmente:
+
+```yaml
+- id: sandbox-policy
+  name: '@deepseek-ai/dsh-sandbox-policy'
+  config:
+    mode: workspace-write
+    workspaceRoot: /home/merolhack/fl/dqro.mx
+```
+
+**Implicación:** aunque la UI muestra múltiples workspaces (`merolhack`, `freelancemexico`, `agent-orchestration-bench`, `xeon-nexus-sentinel`, `dqro.mx`, `Ungrouped`), la política global fija `workspaceRoot` en `/home/merolhack/fl/dqro.mx`. Al trabajar en `xeon-nexus-sentinel` u otros repositorios, validar con `--dump-config` que las escrituras respeten el workspace activo y no queden bloqueadas o mal acotadas.
+
+---
+
+## 4. Integración con LiteLLM en `web-0.3-test`
+
+La entrada `id: llm-pi-ai` (`@deepseek-ai/dsh-llm-pi-ai`) en `~/.dsh/profiles/web-0.3-test/cordis.patch.yml` apunta al gateway local LiteLLM:
+
+- `displayName`: `LiteLLM bench`
+- `api`: `openai-completions`
+- `baseURL`: `http://127.0.0.1:4000/v1`
+- Autenticación: referenciada vía variable de entorno (`apiKeyEnv`), **nunca** escrita en texto plano.
+- Timeouts: `streamIdleTimeoutMs: 1200000` y `timeoutMs: 1200000` (20 min).
+
+| Model ID | Nombre visible | `contextWindow` | Notas |
+| :--- | :--- | ---: | :--- |
+| `qwen3-agent-no-think` | Qwen3 8B local | `8192` | Alineado con `Modelfile.8k` / RTX 4060 8 GB |
+| `kimi-k3-pro-nvidia` | Kimi K3 Pro (NIM) | `131072` | Contexto largo vía NVIDIA NIM |
+| `nemotron-super-vl-nvidia` | Nemotron Super VL (NIM) | `131072` | Multimodal / visión |
+| `nemotron-lightning-nvidia` | Nemotron Lightning (NIM) | `131072` | Executor activo en `dsh-orchestrator` |
+| `groq-gpt-oss-120b` | Groq gpt-oss-120b | `131072` | Capa gratuita con rate limits estrictos |
+| `cohere-command-a-plus` | Cohere Command A+ free tier | `436000` | Nuevo en `web-0.3-test`; planner activo |
+
+---
+
+## 5. Referencia rápida de CLI y diagnóstico
+
+```bash
+# Iniciar UI web (por defecto abre navegador en Windows vía WSL2)
+dsh --profile web-0.3-test
+
+# Iniciar sin abrir navegador (ideal en sesiones SSH/automatizadas)
+dsh --profile web-0.3-test --no-open
+
+# Inspeccionar árbol compuesto efectivo (sin exponer secretos en commits)
+dsh --profile web-0.3-test --dump-config
+
+# Inspeccionar esquema JSON de configuración sin montar plugins
+dsh --profile web-0.3-test --dump-config-schema
+
+# Inspeccionar configuración por defecto sin cordis.patch.yml
+dsh --profile web-0.3-test --dump-default-config
+
+# Instalar/actualizar plugins en un perfil específico
+dsh plugin --profile web-0.3-test add <paquete>
+```
+
+### Controles de higiene y seguridad
+- Permisos `chmod 600` (`-rw-------`) ya aplicados en `~/.dsh/.credentials.yaml` y `~/.dsh/profiles/web-0.3-test/cordis.patch.yml`.
+- **Nunca** versionar ni pegar en la wiki la URL con token efímero que imprime el arranque (`http://127.0.0.1:3080/?token=<REDACTED>`).
+- Si se requiere exponer la UI más allá de `127.0.0.1`, seguir la guía [dsh-remote-connection-and-security.md](../concepts/dsh-remote-connection-and-security.md).
+
+
+================================================================================
+# FILE: wiki/systems/dsh-orchestrator-plugin.md
+================================================================================
+
+---
+type: system
+title: "Plugin dsh-orchestrator (@aiwayds/dsh-orchestrator 1.8.1)"
+description: "Configuración, arquitectura planner-executor-review y riesgos operativos del plugin @aiwayds/dsh-orchestrator en el perfil web-0.3-test de DeepSeek Harness."
+tags: [dsh-orchestrator, deepseek-harness, dsh, multi-agent, planner-executor, litellm, cordis]
+created: 2026-12-19
+updated: 2026-12-19
+status: active
+---
+
+# Plugin `dsh-orchestrator` (`@aiwayds/dsh-orchestrator@1.8.1`)
+
+Componente de orquestación multi-rol instalado en el perfil `web-0.3-test` de **DeepSeek Harness** (`0.3.0-rc.4`). Implementa un ciclo **planner → executor → review** con cambio de rol en la capa de loop, activable desde el selector de modelo (`dsh-orchestrator / orchestrator`) o con el comando `/orchestrator on`.
+
+> Relacionado:
+> - Entorno host y perfiles `dsh`: [deepseek-harness-dsh.md](deepseek-harness-dsh.md)
+> - Runbook LiteLLM: [dsh-litellm-multi-provider.md](../runbooks/dsh-litellm-multi-provider.md)
+> - Acceso remoto y seguridad: [dsh-remote-connection-and-security.md](../concepts/dsh-remote-connection-and-security.md)
+
+---
+
+## 1. Ficha técnica y dependencias
+
+| Propiedad | Valor |
+| :--- | :--- |
+| Paquete | `@aiwayds/dsh-orchestrator` |
+| Versión instalada | `1.8.1` |
+| Repositorio upstream | `https://github.com/fan56/dsh-orchestrator` |
+| ID de entrada Cordis | `dsh-orchestrator` |
+| Visibilidad en UI | Menú lateral `Orchestrator` (plataforma `web`) |
+| Inyección cliente | `dsh-client-ui-plugin-manager`, `dsh-client-ui-settings`, `dsh-client-connection`, `dsh-api-remotes` |
+| Compatibilidad peer | `@deepseek-ai/cordis ~4.2.0`, `@deepseek-ai/dsh-* >=0.3.0-rc.1 <0.4.0`, `schemastery ^3.20.0` |
+
+En `web-0.3-test`, la entrada `agent-default-model` redirige automáticamente las sesiones nuevas hacia este plugin:
+
+```yaml
+- id: agent-default-model
+  name: "@deepseek-ai/dsh-agent-default-model"
+  config:
+    provider: dsh-orchestrator
+    model: orchestrator
+```
+
+---
+
+## 2. Arquitectura planner → executor → review
+
+```text
+[Prompt del usuario en Workspace]
+            │
+            ▼
+  [Planner: litellm / cohere-command-a-plus]   (436K contextWindow)
+  Descompone objetivos, genera plan y criterios
+            │
+            ▼
+  [Executor: litellm / nemotron-lightning-nvidia]  (131K contextWindow)
+  Ejecuta pasos/tool calls hasta completar tarea
+            │
+            ▼ (hasta maxReviewRounds: 2)
+  [Review Loop]
+  Evalúa resultados, errores (toolFailThreshold: 2) y cierre
+```
+
+### Persistencia dual observada
+
+La configuración activa existe simultáneamente en dos archivos del perfil `web-0.3-test`:
+1. `~/.dsh/profiles/web-0.3-test/cordis.patch.yml` (bloque `- id: dsh-orchestrator`, fuente autoritativa del árbol Cordis).
+2. `~/.dsh/profiles/web-0.3-test/dsh-orchestrator.config.json` (espejo serializado JSON generado por la interfaz del plugin).
+
+**Regla operativa:** si se edita manualmente `cordis.patch.yml`, verificar después que `dsh-orchestrator.config.json` y `dsh --profile web-0.3-test --dump-config` reflejen los mismos valores para evitar desincronización.
+
+---
+
+## 3. Parámetros configurados en `web-0.3-test`
+
+| Parámetro | Valor actual | Significado y evaluación |
+| :--- | :--- | :--- |
+| `enabled` | `true` | Plugin activo al arrancar el perfil |
+| `planner.provider` / `model` | `litellm` / `cohere-command-a-plus` | Ventana de `436,000` tokens (free tier); adecuado para planificación larga |
+| `executor.provider` / `model` | `litellm` / `nemotron-lightning-nvidia` | Ventana de `131,072` tokens vía NIM; buena latencia para iteración |
+| `combos` | `{}` | Sin combinaciones alternativas definidas |
+| `executorStepCap` | `0` | Sin límite máximo de pasos por ejecución |
+| `toolFailThreshold` | `2` | Umbral de fallos de herramienta antes de escalar/detener |
+| `maxReviewRounds` | `2` | Máximo 2 rondas de revisión automática |
+| `workspaceScoped` | `false` | Configuración global compartida entre todos los workspaces |
+| `workspaces` | `{}` | Sin overrides específicos por repositorio |
+| `plannerSkills` / `plannerExtraTools` | `[]` / `[]` | Sin skills ni tools extra asignados al planner |
+| `quotaEnabled` | `false` | Control interno de cuotas desactivado |
+| `askStyle` | `none` | Sin pausas interactivas de estilo pregunta |
+| `parallelEnabled` | `false` | Ejecución estrictamente secuencial |
+| `maxParallelTasks` | `3` | Tope reservado si se activa paralelismo |
+| `taskTimeoutMs` | `300000` | Timeout de 5 minutos por tarea |
+| `parallelFailurePolicy` | `continue` | Política prevista ante fallo en tareas paralelas |
+
+---
+
+## 4. Riesgos operativos y recomendaciones
+
+1. **`executorStepCap: 0` + `quotaEnabled: false` con proveedores gratuitos:**
+   Un bucle anómalo del ejecutor puede agotar rápidamente los límites diarios/minuto de capas gratuitas (Cohere free tier, NVIDIA NIM o Groq). Recomendación: evaluar un tope prudente (por ejemplo, `15–25` pasos) o activar seguimiento de cuotas en LiteLLM/observabilidad (ver [litellm-opentelemetry-jaeger-observability.md](litellm-opentelemetry-jaeger-observability.md)).
+2. **`workspaceScoped: false` en entorno multi-repo:**
+   Dado que `dsh` gestiona varios workspaces (`xeon-nexus-sentinel`, `freelancemexico`, `dqro.mx`, `agent-orchestration-bench`), habilitar `workspaceScoped: true` en el futuro permitiría asignar modelos o límites distintos según criticidad del repositorio.
+3. **Paralelismo desactivado (`parallelEnabled: false`):**
+   Correcto mientras se comparta cuota free-tier y se ejecute en modo de prueba `0.3.0-rc.4`; activar paralelismo incrementaría el riesgo de errores HTTP `429`.
+4. **Cobertura de `toolFailThreshold: 2` y `taskTimeoutMs: 300000`:**
+   Alineado con la política anti-hang del repositorio; ante fallos repetidos de herramientas (por ejemplo, `node-pty` sin script postinstall autorizado en npm 11), el ciclo corta tras 2 intentos en lugar de entrar en bucle indefinido.
+5. **Dependencia de LiteLLM local:**
+   Tanto planner como executor apuntan a `http://127.0.0.1:4000/v1`. Si LiteLLM no responde `200` en `/health/liveliness`, el orquestador fallará al iniciar turnos.
+
+
+================================================================================
 # FILE: wiki/systems/headless-pxe-netboot.md
 ================================================================================
 
@@ -2802,6 +3489,138 @@ La arquitectura en dos fases (Vía B con `inst.stage2` oficial) resolvió de for
 1. **Fase de Instalación:** Anaconda completó el particionado de discos SAS de 15,000 RPM, descargó 1.4 GB de paquetes RPM base por Gigabit y configuró OpenSSH y NTP antes del reinicio.
 2. **Fase de Producción:** Con la opción predeterminada `local_sas` (`sanboot --no-describe --drive 0x80`) en `boot.ipxe`, el servidor arranca de forma autónoma desde el almacenamiento SAS local.
 3. **Acceso Operativo:** Puerto SSH 22 disponible en `192.168.137.50` con credencial `root` / `[REDACTED]`.
+
+
+================================================================================
+# FILE: wiki/concepts/unified-remote-ai-agent-stack.md
+================================================================================
+
+---
+type: concept
+title: "Arquitectura Unificada: Administración Remota de Agentes IA desde Next.js"
+description: "Mapa de integración en 3 planos para conectar el dashboard Next.js (GitHub Pages) con dsh, Codebase Memory, LiteLLM, Supabase, Render, NVIDIA NIM, Groq y Ollama sin exponer secretos ni puertos locales."
+tags: [architecture, nextjs, dsh, codebase-memory, litellm, supabase, render, nvidia-nim, groq, ollama, tailscale, roadmap]
+created: 2026-12-19
+updated: 2026-12-19
+status: active
+---
+
+# Arquitectura Unificada: Administración Remota de Agentes IA
+
+Diseño modular para conectar el frontend estático **Next.js (`output: 'export'`, GitHub Pages)** con los 8 componentes del ecosistema: **`dsh`**, **`codebase-memory`**, **`LiteLLM`**, **`Supabase`**, **`Render`**, **`NVIDIA NIM`**, **`Groq`** y **`Ollama`** (+ **`Cohere`** ya configurado en LiteLLM).
+
+> Documentación base:
+> - Proyecto bench / LiteLLM / CBM: [agent-orchestration-bench.md](../systems/agent-orchestration-bench.md)
+> - Scripts y orquestador headless `~/.dsh/`: [dsh-local-scripts-and-automation.md](../systems/dsh-local-scripts-and-automation.md)
+> - Acceso remoto seguro de `dsh`: [dsh-remote-connection-and-security.md](dsh-remote-connection-and-security.md)
+> - Telemetría actual e interoperabilidad: [telemetry-evolution-and-external-consumers.md](../synthesis/telemetry-evolution-and-external-consumers.md)
+> - Publicación privada por Tailscale Serve: [remote-mcp-over-tailscale.md](../systems/remote-mcp-over-tailscale.md)
+
+---
+
+## 1. Matriz de estado real (al 2026-12-19)
+
+| Componente | Estado en Next.js | Cómo se integra hoy | Qué falta conectar |
+| :--- | :---: | :--- | :--- |
+| **Render (`Cloud Relay`)** | ✅ Conectado | `dashboard/src/lib/api.ts` → `https://xeon-nexus-cloud-relay.onrender.com` (JWT, `/api/snapshot`, históricos) | Endpoints de agregados IA (`POST /api/ai/usage`, `GET /api/ai/summary`) y estado de jobs (`POST/GET /api/agents/runs`). |
+| **Supabase (Postgres 17)** | ✅ Conectado (vía Render) | 3 tablas (`container_traffic_daily`, `server_telemetry_hourly`, `myst_node_daily`), RLS `service_role` only | Nuevas tablas de agregados: `llm_usage_hourly` (tokens, caché, `429`, latencia por alias) y `agent_runs` (resumen de `dsh`/`orchestrate-feature.py`). |
+| **Ollama (`11434`)** | 🟡 Parcial | `OllamaConsole.tsx` → `ollama-agent` (Tailscale) → Ollama directo | Unificar tras **LiteLLM (`:4000`)** para evitar doble camino y asegurar `num_ctx 8192` + `think: false` en un solo sitio. |
+| **NVIDIA NIM** | 🟡 Parcial | `ollama-agent` lo llama directo con su propia lógica de fallback | Enrutar vía **LiteLLM** (comparte ~40 RPM entre 3 alias; requiere lectura centralizada de `429`). |
+| **Groq** | 🟡 Parcial | `ollama-agent` lo llama directo | Enrutar vía **LiteLLM** con adaptador nativo `groq/` y control del cuello **`8K TPM`**. |
+| **LiteLLM (`:4000`, Windows)** | ❌ Desconectado de Next.js | Sirve a `dsh`, Aider, Vixl y bench; escribe `logs/llm_calls.jsonl` + OTel Jaeger `:16686` | Conectar **colector** (`llm_calls.jsonl` → Render → Supabase) y hacer que `ollama-agent` consuma `:4000/v1` como backend único. |
+| **Codebase Memory (`0.9.0`)** | ❌ Desconectado de Next.js | MCP `stdio` local / UI `:9749` (usado por IDE y `dsh` perfil `web`) | Añadir endpoints de **solo lectura** en `ollama-agent` que envuelvan `codebase-memory-mcp cli` (`list_projects`, `index_status`, `get_architecture`, `search_graph`, `detect_changes`). |
+| **`dsh` (`:3080` + headless)** | ❌ Desconectado de Next.js | Se arranca manualmente en WSL (`start-dsh-clean.sh` / `dsh --profile web-0.3-test`) | 1) Enlace privado por Tailscale Serve (`--public-url` + `--trusted-host`) para UI interactiva. 2) Cola allowlisted en `ollama-agent` para lanzar `orchestrate-feature.py` / `dsh headless` y leer `orchestrator-reports/*.jsonl`. |
+
+---
+
+## 2. Arquitectura objetivo en 3 planos (Zero Trust)
+
+Al ser Next.js un export estático público (GitHub Pages), **jamás debe almacenar `LITELLM_MASTER_KEY`, `SUPABASE_SECRET_KEY`, `NVIDIA_API_KEY`, `GROQ_API_KEY` ni exponer `127.0.0.1` al Internet público**.
+
+```text
+┌────────────────────────────────────────────────────────────────────────────┐
+│ PLANO 1: CONTROL & OBSERVABILIDAD (Público autenticado con JWT)           │
+│                                                                            │
+│   [Next.js Dashboard (GitHub Pages)]                                       │
+│          │  HTTPS + JWT (24h)                                              │
+│          ▼                                                                 │
+│   [Render: Cloud Relay FastAPI]  ──(service_role)──▶  [Supabase Postgres]  │
+│     • /api/snapshot (infra + passive)                 • traffic / myst     │
+│     • /api/ai/summary  (NUEVO)                        • llm_usage_hourly   │
+│     • /api/agents/runs (NUEVO)                        • agent_runs         │
+└────────────────────────────────────────────────────────────────────────────┘
+           ▲ (push periódico sin prompts ni secretos)
+           │
+┌────────────────────────────────────────────────────────────────────────────┐
+│ PLANO 2: EJECUCIÓN PRIVADA (Solo Tailscale Serve / HTTPS interno)          │
+│                                                                            │
+│   [Next.js Dashboard en dispositivo con Tailscale]                         │
+│          │  HTTPS privado (*.ts.net) + Token de nodo                       │
+│          ▼                                                                 │
+│   [ollama-agent / Agent Control Plane (WSL2)]                              │
+│     • Proxy chat / diff  ──▶  LiteLLM (:4000)                              │
+│     • Bridge CBM read-only ─▶ codebase-memory-mcp cli (rutas POSIX)        │
+│     • Runner allowlisted  ──▶ orchestrate-feature.py / dsh headless        │
+│     • Sync telemetría     ──▶ lee llm_calls.jsonl + orchestrator-reports/  │
+│                                                                            │
+│   [dsh Web UI (:3080)] publicada vía Tailscale Serve                       │
+│     (--public-url https://<host>.ts.net --trusted-host <host>.ts.net)      │
+└────────────────────────────────────────────────────────────────────────────┘
+           │  127.0.0.1 (solo loopback local)
+           ▼
+┌────────────────────────────────────────────────────────────────────────────┐
+│ PLANO 3: INFERENCIA UNIFICADA (Windows nativo + Cloud APIs)                │
+│                                                                            │
+│   [LiteLLM Proxy (:4000) + custom_callbacks.py + OTel -> Jaeger (:16686)]  │
+│     ├─ Ollama local (:11434)  -> qwen3:8b-agent (num_ctx 8192, 100% GPU)   │
+│     ├─ NVIDIA NIM             -> kimi-k3-pro, nemotron-vl, lightning (~40RPM)│
+│     ├─ Groq (nativo groq/)    -> gpt-oss-120b (8K TPM cuello real)         │
+│     └─ Cohere                 -> command-a-plus (436K ctx, planner)        │
+└────────────────────────────────────────────────────────────────────────────┘
+```
+
+---
+
+## 3. Contratos mínimos para conectar las piezas faltantes
+
+### 3.1 `LiteLLM` → `Render` → `Supabase` (telemetría IA agregada)
+- **Colector ligero (Python stdlib, cron/timer cada `120–300 s`):** lee incrementalmente `llm_calls.jsonl` (offset guardado en disco) y calcula agregados por `(hour_bucket, alias)`: `requests`, `ok_count`, `error_count`, `count_429`, `prompt_tokens`, `cached_tokens`, `completion_tokens`, `p50_latency_ms`, `p95_latency_ms`.
+- **Privacidad:** cero texto de prompts, cero respuestas, cero API keys.
+- **Render:** `POST /api/ai/usage` (token Bearer de ingesta) y `GET /api/ai/summary?hours=24` (JWT).
+- **Supabase:** tabla `llm_usage_hourly` con RLS `service_role` only.
+- **Valor en Next.js:** tarjeta en vivo de cuota consumida, tasa de caché (`cached_tokens / prompt_tokens`), alertas de `429` por proveedor y salud de LiteLLM.
+
+### 3.2 `ollama-agent` → `LiteLLM (:4000)` (unificación de proveedores)
+- Agregar modo `provider_backend: litellm` en `ollama-agent/app/providers.py` apuntando a `http://127.0.0.1:4000/v1` con `LITELLM_MASTER_KEY` desde entorno.
+- **Beneficio:** elimina duplicación de adaptadores (`Ollama`, `NIM`, `Groq`, `Cohere`), respeta `think: false` y `num_ctx 8192` en un solo lugar, y registra **todas** las llamadas (dashboard + `dsh` + IDE + CLI) en `llm_calls.jsonl` y Jaeger.
+- Mantener fallback directo a Ollama (`11434`) únicamente para modo offline/secretos cuando LiteLLM esté caído.
+
+### 3.3 `codebase-memory` → `ollama-agent` → `Next.js`
+- Nuevos endpoints read-only bajo token de nodo en Tailscale:
+  - `GET /api/cbm/projects` → `codebase-memory-mcp cli list_projects`
+  - `GET /api/cbm/status?project=<nombre>` → `index_status`
+  - `GET /api/cbm/architecture?project=<nombre>` → `get_architecture`
+  - `POST /api/cbm/search` → `search_graph` (con `name_pattern` validado y límite de resultados)
+  - `POST /api/cbm/reindex` *(opcional, solo allowlist de repos POSIX)* → `index_repository`
+- **No** exponer `:9749` directamente ni aceptar rutas UNC (`\\wsl.localhost\...`).
+
+### 3.4 `dsh` → `ollama-agent` + `Tailscale Serve` → `Next.js`
+- **Canal interactivo (UI):** iniciar `dsh --profile web-0.3-test --no-open --public-url https://<host>.ts.net --trusted-host <host>.ts.net` detrás de Tailscale Serve; mostrar botón de acceso y estado `ONLINE/OFFLINE` en Next.js.
+- **Canal desatendido (jobs headless):**
+  - `POST /api/agents/jobs` con `{ repo, brief, max_tasks, profile }` (allowlist estricta de repos, sin `git push` automático).
+  - Encola un único job concurrente (evita `429` masivos en NIM como se midió en `api-health` y `refactor-codebase-memory`).
+  - Ejecuta `orchestrate-feature.py` / `dsh headless`, y publica avances desde `~/.dsh/orchestrator-reports/*.jsonl` hacia Render (`POST /api/agents/runs`) y Supabase (`agent_runs`).
+
+---
+
+## 4. Hoja de ruta priorizada (P0 → P3)
+
+| Fase | Entregable | Esfuerzo | Riesgo reducido |
+| :--- | :--- | :---: | :--- |
+| **P0 (Base segura)** | Unificar `start-dsh-clean.sh` (flag `DSH_PROFILE`, `curl --max-time 5`, limpieza NTFS) y unificar `sandbox-policy` por workspace. Reincorporar `dsh-codebase-memory-mcp` en `web-0.3-test` si se promueve. | Bajo | Evita drift entre perfiles y bucles de `Zone.Identifier`/hangs. |
+| **P1 (Observabilidad IA en Next.js)** | Colector incremental `llm_calls.jsonl` → Render (`POST /api/ai/usage`) → Supabase (`llm_usage_hourly`) + panel de cuota/caché/`429` en `AiStatus.tsx`. | Medio | Visibilidad real de Ollama/NIM/Groq/Cohere desde Android sin abrir puertos locales. |
+| **P2 (Backend único + CBM)** | Conectar `ollama-agent` a LiteLLM (`127.0.0.1:4000/v1`) y añadir endpoints read-only `/api/cbm/*` (envueltos por Tailscale Serve). | Medio | Un solo punto de gobierno para 4 proveedores + inspección del grafo de código desde web. |
+| **P3 (Control remoto de `dsh`)** | Publicar `dsh web` vía Tailscale Serve y añadir cola secuencial de 1 worker para `orchestrate-feature.py` / `dsh headless` con registro en `agent_runs` (Supabase). | Medio-Alto | Ejecución remota segura desde móvil/web sin `429` por concurrencia ni exposición pública. |
 
 
 ================================================================================
@@ -3039,6 +3858,92 @@ El ecosistema combina dos perfiles de hardware complementarios unidos por un **e
 1. **Compartición de Ancho de Banda (Grass Network):** El servidor corre el nodo Docker de Grass 24/7 conectado al enlace ICS de la laptop o router, generando puntos continuos.
 2. **Bots de Trading y Arbitraje DeFi:** Scripts en Python en el servidor HP monitorizan pares de liquidez o ejecutan órdenes de compra/venta programadas las 24 horas del día.
 3. **Proxy RPC Privado:** El servidor cachea llamadas RPC hacia redes EVM y Solana, proporcionando a la laptop consultas instantáneas sin sufrir bloqueos por límites de peticiones (*rate-limits*) de proveedores públicos.
+
+
+================================================================================
+# FILE: wiki/concepts/dsh-remote-connection-and-security.md
+================================================================================
+
+---
+type: concept
+title: "Conexión Remota, Pairing y Seguridad en DeepSeek Harness Web"
+description: "Diagnóstico de la advertencia de dirección loopback en dsh web (127.0.0.1:3080), rechazo de wildcards (--host) y opciones seguras de acceso multi-dispositivo con Tailscale."
+tags: [deepseek-harness, dsh, remote-access, security, tailscale, wsl2, pairing, tls]
+created: 2026-12-19
+updated: 2026-12-19
+status: active
+---
+
+# Conexión Remota, Pairing y Seguridad en DeepSeek Harness Web
+
+Análisis del mensaje de advertencia en **Settings → Remote connection** al iniciar `dsh --profile web-0.3-test` en WSL2, basado en la captura de UI verificada el 2026-12-19 y los flags reales de `@deepseek-ai/dsh@0.3.0-rc.4`.
+
+> Relacionado:
+> - Sistema principal: [deepseek-harness-dsh.md](../systems/deepseek-harness-dsh.md)
+> - Publicación privada con Tailscale Serve: [remote-mcp-over-tailscale.md](../systems/remote-mcp-over-tailscale.md)
+> - Enrolamiento Tailscale y OpenSSH: [remote-admin-setup-scripts.md](../systems/remote-admin-setup-scripts.md)
+
+---
+
+## 1. Hallazgos observados al iniciar `dsh web`
+
+Al ejecutar `dsh --profile web-0.3-test` en WSL2, la CLI reporta:
+
+```text
+dsh web: http://127.0.0.1:3080/?token=<REDACTED>
+dsh web: opening the default browser; pass --no-open to disable
+```
+
+En la interfaz **Settings → Remote connection** (navegador Chrome en Windows):
+- **Advertencia amarilla:** *"This address cannot be used to sign in from another device; configure a reachable address, such as a LAN address or an already configured public or VPN address."*
+- **Access address:** `http://127.0.0.1:3080/?token=<REDACTED>` (botón `Copy link`).
+- **Pairing requests:** flujo de emparejamiento por comparación de códigos antes de aprobar otro dispositivo.
+- **Device management:** `Chrome on Windows • Online • This device`.
+
+> **Higiene de secretos:** tanto la salida de consola como la captura muestran un token de acceso en el query string (`?token=...`). Nunca debe almacenarse sin redactar en la wiki, commits, issues ni capturas públicas.
+
+---
+
+## 2. Por qué funciona en Windows Chrome pero no en otros dispositivos
+
+1. **Loopback aislado (`127.0.0.1`):** el servidor web de `dsh` escucha por defecto exclusivamente en la interfaz loopback local.
+2. **Reenvío WSL2 → Windows host:** Windows Chrome alcanza `http://127.0.0.1:3080` gracias al forwarding de localhost entre WSL2 y el host Windows (`Chrome on Windows • Online • This device`), por lo que la sesión local opera sin configuración adicional.
+3. **Bloqueo intencional de wildcards:** según `dsh --profile web-0.3-test --help`, el parámetro `--host` **rechaza direcciones comodín** (`0.0.0.0` o `::`). Exige una única literal IPv4 o IPv6 concreta de una interfaz local para evitar exposición accidental en todas las redes.
+4. **Inalcanzable para LAN/móvil:** cualquier otro equipo (Android, laptop secundaria o servidor AlmaLinux) interpreta `127.0.0.1` como su propia máquina, no como la estación WSL2.
+
+---
+
+## 3. Flags relevantes de red y confianza en `dsh web`
+
+| Flag | Comportamiento verificado (`0.3.0-rc.4`) |
+| :--- | :--- |
+| `--host <host>` | Dirección de bind concreta IPv4/IPv6 de una interfaz local (rechaza wildcards) |
+| `--port <port>` | Puerto de escucha (default `3080`; `0` elige puerto libre) |
+| `--no-open` | No abre el navegador por defecto |
+| `--public-url <url>` | Anuncia la raíz HTTP(S) pública/VPN en salida, `runtime-context` y `DSH_WEB_URL`; **no otorga confianza por sí sola** |
+| `--trusted-host <authority...>` | Autoridades extra (`host` o `host:port`, repetible) aceptadas por el filtro de confianza `/api` |
+| `--tls-cert <file>` / `--tls-key <file>` | Habilita HTTPS nativo con certificado PEM y llave privada sin cifrar |
+
+---
+
+## 4. Matriz de opciones según escenario
+
+| Opción | Configuración | Seguridad | Cuándo usarla |
+| :--- | :--- | :--- | :--- |
+| **A. Solo local (actual)** | `dsh --profile web-0.3-test` (`127.0.0.1:3080`) | Muy alta (mínima superficie) | Desarrollo diario desde Windows Chrome |
+| **B. VPN privada Tailscale (recomendada para móvil/remoto)** | `dsh --profile web-0.3-test --host <TAILSCALE_IP> --no-open` (o con `--tls-cert`/`--tls-key`) | Alta (tráfico cifrado WireGuard dentro del tailnet) | Acceso ocasional desde Android o equipo remoto ya enrolado |
+| **C. Tailscale Serve / Reverse proxy HTTPS** | Mantener bind loopback + `--public-url https://<HOST>.ts.net --trusted-host <HOST>.ts.net --no-open` | Alta (TLS automático + control de autoridad en `/api`) | Acceso multi-dispositivo persistente sin exponer puertos LAN |
+| **D. IP LAN directa** | `--host <IP_LAN>` (HTTP plano) | Baja/media (token viaja sin TLS en red local) | **No recomendada** salvo pruebas breves en red aislada |
+
+---
+
+## 5. Checklist de seguridad al habilitar acceso remoto
+
+1. Preferir **Opción A** mientras no exista necesidad real de operar `dsh` desde Android u otro host.
+2. Si se habilita acceso remoto, usar **Tailscale** (ya desplegado en el ecosistema Xeon-Nexus-Sentinel) y **nunca** abrir el puerto `3080` hacia Internet público en el router.
+3. No confundir `--public-url` con autenticación: siempre combinar proxy HTTPS con `--trusted-host <authority>` explícito.
+4. Revisar periódicamente **Settings → Remote connection → Device management** y aprobar **Pairing requests** solo tras comparar el código entre ambos dispositivos.
+5. Mantener `dsh` en versión `0.3.0-rc.4` bajo perfil de prueba hasta validar que los cambios de red y plugins (`dsh-orchestrator`) sean estables.
 
 
 ================================================================================
@@ -4768,24 +5673,6 @@ sudo docker pull mysteriumnetwork/myst:latest
 # FILE: log.md (HISTORIAL Y BITÁCORA RECIENTE)
 ================================================================================
 
-   - **Frontend (`dashboard/`):** Se verificó que `OllamaConsole.tsx`, `ollama.ts` y `page.tsx` están listos e integrados en el código local; se ejecutó `npm run build` en WSL regenerando `dashboard/out/` con éxito y se levantó `npm run dev` en `http://localhost:3000`. Queda pendiente únicamente `git commit` + `git push` a `main` para publicarlo en GitHub Pages (`merolhack.github.io`).
-   - **Paso A (`ollama-agent` en Windows 11):** Se detectó ausencia del lanzador `py` y se utilizó `python -m venv` (Python 3.12.4) en `%LOCALAPPDATA%\Xeon-Nexus-Sentinel\ollama-agent-venv`. Se añadió `think: false` automático para modelos `qwen3*` no-VL en `ollama-agent/app/main.py` para evitar que el razonamiento consuma los 256 tokens de `num_predict` (8/8 tests unitarios en `0.395 s`). Se generó token CSPRNG de 32 bytes protegido por ACL en `%LOCALAPPDATA%\Xeon-Nexus-Sentinel\ollama-agent.token` (copiado al portapapeles sin imprimirlo en consola) y se levantó `uvicorn` en `127.0.0.1:8765`.
-   - **Paso B (`tailscale serve`):** La ejecución de `tailscale.exe serve --bg --https=443 http://127.0.0.1:8765` devolvió `Serve is not enabled on your tailnet` con URL de habilitación en `login.tailscale.com/f/serve` (`node=[REDACTED]`), requiriendo activación única en la consola de administración de Tailscale.
-   - **Paso C (Validación End-to-End):** Se verificaron `GET /api/models` (HTTP 200, `qwen3:8b-8k` y `qwen3:8b-agent`, CORS validado para `https://merolhack.github.io` y `http://localhost:3000`) y `POST /api/chat` con streaming SSE UTF-8 real contra `qwen3:8b-8k`.
-
-71. **Reanudación tras reinicio de servidor y validación dual de modelos + frontend local (2026-11-30 16:47):**
-   - **Paso A:** Se reinició `ollama-agent` en `127.0.0.1:8765` tras el reinicio de servidor que detuvo las tareas en segundo plano, recargando el token protegido en `%LOCALAPPDATA%\Xeon-Nexus-Sentinel\ollama-agent.token` (copiado al portapapeles).
-   - **Paso B:** Se reintentó `tailscale serve --bg --https=443 http://127.0.0.1:8765` con timeout de 5 s; la tailnet sigue requiriendo activación única de Serve/HTTPS (`Serve is not enabled on your tailnet`).
-   - **Paso C y Frontend:** Se validó streaming SSE completo (`[done=True]`) tanto en `qwen3:8b-8k` como en `qwen3:8b-agent`. Se levantó `next dev` en `http://localhost:3000`, confirmando el chunk de `OllamaConsole` y `/login/` (HTTP 200). Se constató que los archivos de `OllamaConsole` y `ollama-agent/` siguen sin commit/push en Git, por lo que aún no están publicados en GitHub Pages.
-
-72. **Commit, push y despliegue en vivo del frontend `OllamaConsole` en GitHub Pages (2026-11-30 16:56):**
-   - **Validación pre-commit:** Limpieza de `Zone.Identifier`, `npx tsc --noEmit`, `npm run build` en WSL y `scripts/scan-secrets.sh staged` superados con 0 secretos expuestos.
-   - **Commit y Push:** Commit `28136c5` (`feat(dashboard): add OllamaConsole component for private Tailscale prompt dispatch`) con `dashboard/src/app/page.tsx`, `dashboard/src/components/OllamaConsole.tsx` y `dashboard/src/lib/ollama.ts`, enviado a `origin/main`.
-   - **Despliegue GitHub Pages:** Workflow `Deploy Next.js Dashboard to GitHub Pages` (run `46531737881`) ejecutado; se verificó en vivo el nuevo chunk `page-478a3d36d2720357.js` en `https://merolhack.github.io/xeon-nexus-sentinel/` incluyendo `OllamaConsole`.
-
-73. **Activación de Tailscale Serve HTTPS, respaldo en `.env` y verificación end-to-end por MagicDNS (2026-11-30 17:06):**
-   - **Variables de entorno:** Se registró `OLLAMA_AGENT_TOKEN`, `OLLAMA_ALLOWED_MODELS` y `DASHBOARD_ORIGINS` en `.env` (ignorado por Git, validado con `git status --short .env` vacío) y se añadieron marcadores públicos sin secretos en `.env.example`.
-   - **Tailscale Serve HTTPS (`tailnet only`):** Tras habilitar **HTTPS Certificates** junto a **MagicDNS** en la consola de Tailscale, `tailscale serve --bg --https=443 http://127.0.0.1:8765` quedó configurado y activo en segundo plano.
    - **Validación HTTPS real:** Se comprobó el proxy privado de Tailscale Serve con `GET /api/models` (HTTP `200`, TLS `0.147 s`, `Access-Control-Allow-Origin: https://merolhack.github.io`) y `POST /api/chat` con streaming SSE completo (`[done=True]`) contra `qwen3:8b-8k`.
 
 74. **Diagnóstico de acceso móvil Android (DERP + permiso Local Network Access) y ampliación de timeouts (2026-11-30 21:09):**
@@ -4917,4 +5804,22 @@ sudo docker pull mysteriumnetwork/myst:latest
 - [2026-12-19] Ingesta modular de evolución de telemetría e interoperabilidad con `dsh`:
    - **Autor / Agente:** Antigravity IDE
    - **Cambios:** creada `wiki/synthesis/telemetry-evolution-and-external-consumers.md` (comparativa antes/después, línea base `904b60e`, hitos de métricas y contrato API/seguridad para DeepSeek harness); actualizados `wiki/systems/almalinux-daemon.md`, `wiki/systems/nextjs-dashboard.md`, `wiki/synthesis/README.md` e `index.md`.
+
+- [2026-12-19] Ingesta modular de DeepSeek Harness (`dsh@0.3.0-rc.4`) y `dsh-orchestrator`:
+   - **Autor / Agente:** Antigravity IDE
+   - **Cambios:** creados `wiki/systems/deepseek-harness-dsh.md` (instalación Node `v24.24.0`, advertencia `allowScripts` de npm 11, respaldo/clonación `web` → `web-0.3-test`, composición Cordis, `sandbox-policy` global y deriva del catálogo LiteLLM con `cohere-command-a-plus`), `wiki/systems/dsh-orchestrator-plugin.md` (`@aiwayds/dsh-orchestrator@1.8.1`, loop planner-executor-review, persistencia dual y riesgos operativos) y `wiki/concepts/dsh-remote-connection-and-security.md` (diagnóstico de la advertencia loopback `127.0.0.1:3080`, rechazo de wildcards `--host`, pairing y opciones Tailscale/HTTPS). Actualizados `index.md` y `log.md`.
+   - **Seguridad:** todos los tokens de sesión (`?token=<REDACTED>`) y claves API (`apiKeyEnv`) fueron omitidos/redactados; cero secretos en VCS.
+
+- [2026-12-19] Ingesta modular de `agent-orchestration-bench`, `~/.dsh/scripts/` y arquitectura unificada Next.js:
+   - **Autor / Agente:** Antigravity IDE
+   - **Cambios:** creados `wiki/systems/agent-orchestration-bench.md` (LiteLLM nativo Windows vs Docker, `custom_callbacks.py`, puente `:4001`, 6 alias y límites reales, Codebase Memory `0.9.0`, `num_ctx 8192` `100% GPU` y resultados `n=10`), `wiki/systems/dsh-local-scripts-and-automation.md` (auditoría de `start-dsh-clean.sh` y discrepancias vs runbook, `orchestrate-feature.py`, `migrate_dsh_llm_pi_ai.py`, perfiles `headless`/`web`/`web-0.3-test`) y `wiki/concepts/unified-remote-ai-agent-stack.md` (mapa de estado actual, arquitectura Zero Trust en 3 planos y roadmap P0–P3 para conectar Next.js con `dsh`, Codebase Memory, LiteLLM, Supabase, Render, NVIDIA NIM, Groq y Ollama). Actualizados `index.md` y `log.md`.
+   - **Seguridad:** inspección realizada con redacción automática de claves/tokens; cero secretos escritos en la wiki.
+
+- [2026-12-19] Implementación integral P0 → P3 + ingesta modular en LLM Wiki:
+   - **Autor / Agente:** Antigravity IDE
+   - **P0 (Base segura):** endurecido `~/.dsh/scripts/start-dsh-clean.sh` (respaldo `.bak`, `DSH_PROFILE`, `curl --max-time 5`, `CLEAN_ZONES`, `CHECK_REPO`, `bash -n` OK) y versionado en `scripts/start-dsh-clean.sh`; actualizado `wiki/systems/dsh-local-scripts-and-automation.md`.
+   - **P1 (Observabilidad IA):** migración `supabase/migrations/20261219173500_add_llm_usage_hourly.sql`, `AiUsageStore`, `POST /api/ai/usage` + `GET /api/ai/summary` en Cloud Relay, `scripts/ai_usage_collector.py` (probado en vivo: `70` cubetas horarias reales, detectando `8/8` timeouts `~6,000,160 ms` en `kimi-k3-pro-nvidia`) y `dashboard/src/components/AiUsagePanel.tsx`; documentado en `wiki/systems/ai-usage-observability-pipeline.md`.
+   - **P2 (LiteLLM + CBM bridge):** `ollama-agent/app/cbm.py`, soporte `litellm:<alias>` (loopback HTTP + fail-closed a Ollama) y endpoints read-only `/api/cbm/*`; documentado en `wiki/systems/ollama-agent-litellm-cbm-bridge.md`.
+   - **P3 (Control remoto `dsh`):** migración `supabase/migrations/20261219174000_add_agent_runs.sql`, `AgentRunsStore`, `POST/GET /api/agents/runs` en Cloud Relay, `ollama-agent/app/dsh_runner.py` (1 worker, allowlist `DSH_ALLOWED_REPOS`), `scripts/sync_dsh_runs.py` (`--dry-run` OK: `1` run) y `dashboard/src/components/AgentRunsPanel.tsx`; documentado en `wiki/systems/dsh-remote-control-plane.md`.
+   - **Validaciones:** `py_compile` OK, `ollama-agent` `29/29` unit tests OK (`0.806 s`), `next build` OK (`5/5` rutas estáticas, `/` `19.6 kB`).
 

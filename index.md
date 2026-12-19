@@ -41,6 +41,13 @@ Bienvenido a la memoria central de **Xeon-Nexus-Sentinel**. Este índice es la r
 * [local-autonomous-agent-stack-vixl-litellm.md](file:///wiki/systems/local-autonomous-agent-stack-vixl-litellm.md) — Stack de agente autónomo local con Vixl IDE, Aider CLI, LiteLLM Proxy, Ollama y servidores MCP.
 * [litellm-opentelemetry-jaeger-observability.md](file:///wiki/systems/litellm-opentelemetry-jaeger-observability.md) — Trazado distribuido de LiteLLM con OpenTelemetry (`otlp_http` `:4318`) y Jaeger All-in-One (`:16686`).
 * [LiteLLM multi-provider runbook](file:///wiki/runbooks/dsh-litellm-multi-provider.md) — Routing config for Ollama, NIM, Groq, optional OpenRouter
+* [deepseek-harness-dsh.md](wiki/systems/deepseek-harness-dsh.md) — Instalación `@deepseek-ai/dsh@0.3.0-rc.4` en WSL2, aislamiento `web-0.3-test`, composición Cordis, advertencias `allowScripts` y catálogo LiteLLM.
+* [dsh-orchestrator-plugin.md](wiki/systems/dsh-orchestrator-plugin.md) — Arquitectura planner-executor-review (`@aiwayds/dsh-orchestrator@1.8.1`), sincronización dual de config y riesgos en capas gratuitas.
+* [dsh-local-scripts-and-automation.md](wiki/systems/dsh-local-scripts-and-automation.md) — Auditoría de `~/.dsh/`: `start-dsh-clean.sh`, `orchestrate-feature.py`, `migrate_dsh_llm_pi_ai.py`, perfiles y discrepancias detectadas.
+* [agent-orchestration-bench.md](wiki/systems/agent-orchestration-bench.md) — Banco paralelo: LiteLLM nativo Windows (`custom_callbacks.py`, puente `:4001`), 6 alias, límites gratuitos, Codebase Memory `0.9.0` y resultados empíricos `n=10`.
+* [ai-usage-observability-pipeline.md](wiki/systems/ai-usage-observability-pipeline.md) — Fase P1: `ai_usage_collector.py`, tabla `llm_usage_hourly`, `/api/ai/usage` + `/api/ai/summary` y panel `AiUsagePanel.tsx`.
+* [ollama-agent-litellm-cbm-bridge.md](wiki/systems/ollama-agent-litellm-cbm-bridge.md) — Fase P2: prefijo `litellm:<alias>` (fail-closed a Ollama) y bridge read-only `/api/cbm/*` para Codebase Memory.
+* [dsh-remote-control-plane.md](wiki/systems/dsh-remote-control-plane.md) — Fase P3: cola secuencial de 1 worker (`dsh_runner.py`), tabla `agent_runs`, `sync_dsh_runs.py` y panel `AgentRunsPanel.tsx`.
 * [hybrid-cloud-inference-nvidia-nim.md](file:///wiki/systems/hybrid-cloud-inference-nvidia-nim.md) — Topología de inferencia híbrida con NVIDIA NIM, Moonshot Kimi K3 Pro (1M contexto) y LiteLLM Proxy.
 * [github-copilot-byok-nvidia-groq.md](file:///wiki/systems/github-copilot-byok-nvidia-groq.md) — Diferencia entre el catálogo de Copilot y BYOK de VS Code para enrutar modelos NVIDIA NIM/Groq por LiteLLM; incluye resultados de validación local.
 * [gemini-notebook-authentication.md](file:///wiki/systems/gemini-notebook-authentication.md) — Autenticación del MCP de NotebookLM y diferencias entre ejecutar la sincronización en Windows y WSL.
@@ -59,6 +66,8 @@ Bienvenido a la memoria central de **Xeon-Nexus-Sentinel**. Este índice es la r
 * [dual-mcp-governance-ollama-and-nvidia.md](file:///wiki/concepts/dual-mcp-governance-ollama-and-nvidia.md) — Gobernanza dual de inferencia secundaria (Ollama Local vs NVIDIA NIM) y mandato de auto-indexación en Codebase Memory.
 * [vixl-agent-no-response-troubleshooting.md](file:///wiki/concepts/vixl-agent-no-response-troubleshooting.md) — Diagnóstico de turnos agénticos sin respuesta, tool calls ausentes y fallos de sandbox en Vixl.
 * [token-orchestration-and-budget.md](file:///wiki/concepts/token-orchestration-and-budget.md) — Matriz de asignación por categoría, bloques de contexto por stack, telemetría JSONL (alerta 20%) y extracción granular `#L<inicio>-L<fin>`.
+* [dsh-remote-connection-and-security.md](wiki/concepts/dsh-remote-connection-and-security.md) — Diagnóstico de la advertencia loopback (`127.0.0.1:3080`) en `dsh web`, rechazo de wildcards (`--host`) y acceso multi-dispositivo seguro con Tailscale.
+* [unified-remote-ai-agent-stack.md](wiki/concepts/unified-remote-ai-agent-stack.md) — Arquitectura en 3 planos (Zero Trust) y hoja de ruta P0–P3 para conectar Next.js con `dsh`, Codebase Memory, LiteLLM, Supabase, Render, NVIDIA NIM, Groq y Ollama.
 
 ### 2.1. Guías y Síntesis (`wiki/guides/`, `wiki/synthesis/`)
 * [wiki/guides/README.md](file:///wiki/guides/README.md) — Índice de guías operativas paso a paso.

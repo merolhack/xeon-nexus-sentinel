@@ -7,12 +7,12 @@ from contextlib import asynccontextmanager
 from datetime import datetime, timezone
 import hmac
 import os
-from typing import Any, Dict, Optional
+from typing import Any, Dict, List, Optional
 
 from fastapi import Depends, FastAPI, Header, HTTPException, Query, Response, status
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.middleware.gzip import GZipMiddleware
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 
 from app.auth import (
     SERVER_INGEST_TOKEN,
@@ -20,7 +20,7 @@ from app.auth import (
     get_current_user,
     verify_admin_credentials,
 )
-from app.store import metrics_store, store
+from app.store import agent_runs_store, ai_usage_store, metrics_store, store
 from app.supabase_client import supabase_client
 
 NODE_ONLINE_MAX_AGE_SEC = int(os.environ.get("NODE_ONLINE_MAX_AGE_SEC", "120"))
@@ -324,3 +324,207 @@ def get_server_hourly_history(
 def get_telemetry_history(_: str = Depends(get_current_user)):
     """Obtiene las últimas 100 muestras de telemetría (Ruta protegida)."""
     return {"history": store.get_history()}
+
+
+class LlmUsageBucket(BaseModel):
+    hour_bucket: str = Field(min_length=10, max_length=40)
+    alias: str = Field(min_length=1, max_length=96)
+    requests: int = Field(default=0, ge=0)
+    ok_count: int = Field(default=0, ge=0)
+    error_count: int = Field(default=0, ge=0)
+    count_429: int = Field(default=0, ge=0)
+    prompt_tokens: int = Field(default=0, ge=0)
+    cached_tokens: int = Field(default=0, ge=0)
+    completion_tokens: int = Field(default=0, ge=0)
+    p50_latency_ms: int = Field(default=0, ge=0)
+    p95_latency_ms: int = Field(default=0, ge=0)
+
+
+class LlmUsagePayload(BaseModel):
+    buckets: List[LlmUsageBucket] = Field(default_factory=list, max_length=100)
+
+
+def _require_metrics_bearer(authorization: Optional[str]) -> None:
+    expected = os.environ.get("METRICS_API_TOKEN")
+    if not expected:
+        raise HTTPException(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            detail="METRICS_API_TOKEN no configurado en el relay",
+        )
+    supplied = authorization[7:] if authorization and authorization.startswith("Bearer ") else ""
+    if not hmac.compare_digest(supplied.encode(), expected.encode()):
+        raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Unauthorized")
+
+
+def _summarize_ai_buckets(rows: List[Dict[str, Any]]) -> Dict[str, Any]:
+    totals = {
+        "requests": 0,
+        "ok_count": 0,
+        "error_count": 0,
+        "count_429": 0,
+        "prompt_tokens": 0,
+        "cached_tokens": 0,
+        "completion_tokens": 0,
+        "cache_hit_pct": 0.0,
+    }
+    by_alias: Dict[str, Dict[str, Any]] = {}
+    for r in rows:
+        alias = str(r.get("alias") or "unknown")
+        req = int(r.get("requests") or 0)
+        ok_c = int(r.get("ok_count") or 0)
+        err_c = int(r.get("error_count") or 0)
+        c429 = int(r.get("count_429") or 0)
+        ptok = int(r.get("prompt_tokens") or 0)
+        ctok = int(r.get("cached_tokens") or 0)
+        otok = int(r.get("completion_tokens") or 0)
+        p50 = int(r.get("p50_latency_ms") or 0)
+        p95 = int(r.get("p95_latency_ms") or 0)
+
+        totals["requests"] += req
+        totals["ok_count"] += ok_c
+        totals["error_count"] += err_c
+        totals["count_429"] += c429
+        totals["prompt_tokens"] += ptok
+        totals["cached_tokens"] += ctok
+        totals["completion_tokens"] += otok
+
+        agg = by_alias.setdefault(
+            alias,
+            {
+                "alias": alias,
+                "requests": 0,
+                "ok_count": 0,
+                "error_count": 0,
+                "count_429": 0,
+                "prompt_tokens": 0,
+                "cached_tokens": 0,
+                "completion_tokens": 0,
+                "cache_hit_pct": 0.0,
+                "p50_latency_ms": 0,
+                "p95_latency_ms": 0,
+            },
+        )
+        agg["requests"] += req
+        agg["ok_count"] += ok_c
+        agg["error_count"] += err_c
+        agg["count_429"] += c429
+        agg["prompt_tokens"] += ptok
+        agg["cached_tokens"] += ctok
+        agg["completion_tokens"] += otok
+        agg["p50_latency_ms"] = max(agg["p50_latency_ms"], p50)
+        agg["p95_latency_ms"] = max(agg["p95_latency_ms"], p95)
+
+    if totals["prompt_tokens"] > 0:
+        totals["cache_hit_pct"] = round(
+            (totals["cached_tokens"] / totals["prompt_tokens"]) * 100.0, 1
+        )
+    alias_list: List[Dict[str, Any]] = []
+    for agg in by_alias.values():
+        if agg["prompt_tokens"] > 0:
+            agg["cache_hit_pct"] = round(
+                (agg["cached_tokens"] / agg["prompt_tokens"]) * 100.0, 1
+            )
+        alias_list.append(agg)
+    alias_list.sort(key=lambda x: x["requests"], reverse=True)
+    return {"totals": totals, "by_alias": alias_list}
+
+
+@app.post("/api/ai/usage")
+def ingest_ai_usage(
+    payload: LlmUsagePayload,
+    authorization: str = Header(None),
+):
+    """Ingestión de agregados horarios de LiteLLM (sin prompts ni secretos)."""
+    _require_metrics_bearer(authorization)
+    rows = [b.model_dump() for b in payload.buckets]
+    for row in rows:
+        ai_usage_store.upsert(row)
+    persisted = supabase_client.sync_llm_usage(rows)
+    return {"ok": True, "buckets": len(rows), "persisted": persisted}
+
+
+@app.get("/api/ai/summary")
+def get_ai_summary(
+    response: Response,
+    hours: int = Query(default=24, ge=1, le=24 * 90),
+    alias: Optional[str] = Query(default=None, max_length=96),
+    _: str = Depends(get_current_user),
+):
+    """Resumen agregado de llamadas LLM por alias (Supabase o memoria)."""
+    response.headers["Cache-Control"] = "private, max-age=30"
+    source = "memory"
+    rows: List[Dict[str, Any]] = []
+    if supabase_client.is_enabled():
+        try:
+            rows = supabase_client.get_llm_usage_history(hours=hours, alias=alias)
+            source = "supabase"
+        except Exception:
+            rows = ai_usage_store.recent(alias=alias, limit=200)
+            source = "memory_fallback"
+    else:
+        rows = ai_usage_store.recent(alias=alias, limit=200)
+    summary = _summarize_ai_buckets(rows)
+    return {
+        "source": source,
+        "supabase_enabled": supabase_client.is_enabled(),
+        "hours": hours,
+        "totals": summary["totals"],
+        "by_alias": summary["by_alias"],
+        "buckets": rows[:100],
+    }
+
+
+class AgentRunItem(BaseModel):
+    run_id: str = Field(min_length=1, max_length=96)
+    source: str = Field(default="dsh", max_length=32)
+    repo: str = Field(default="unknown", max_length=128)
+    task_id: Optional[str] = Field(default=None, max_length=64)
+    status: str = Field(min_length=1, max_length=32)
+    elapsed_s: Optional[float] = Field(default=None, ge=0.0)
+    changed_files: List[str] = Field(default_factory=list, max_length=50)
+    model: Optional[str] = Field(default=None, max_length=96)
+    started_at: Optional[str] = Field(default=None, max_length=40)
+
+
+class AgentRunsPayload(BaseModel):
+    runs: List[AgentRunItem] = Field(default_factory=list, max_length=100)
+
+
+@app.post("/api/agents/runs")
+def ingest_agent_runs(
+    payload: AgentRunsPayload,
+    authorization: str = Header(None),
+):
+    """Ingestión de resúmenes de ejecuciones dsh / orchestrate-feature.py."""
+    _require_metrics_bearer(authorization)
+    rows = [r.model_dump() for r in payload.runs]
+    for row in rows:
+        agent_runs_store.upsert(row)
+    persisted = supabase_client.sync_agent_runs(rows)
+    return {"ok": True, "runs": len(rows), "persisted": persisted}
+
+
+@app.get("/api/agents/runs")
+def list_agent_runs(
+    response: Response,
+    limit: int = Query(default=20, ge=1, le=100),
+    _: str = Depends(get_current_user),
+):
+    """Lista ejecuciones recientes de agentes (Supabase o memoria)."""
+    response.headers["Cache-Control"] = "private, max-age=15"
+    source = "memory"
+    rows: List[Dict[str, Any]] = []
+    if supabase_client.is_enabled():
+        try:
+            rows = supabase_client.get_agent_runs(limit=limit)
+            source = "supabase"
+        except Exception:
+            rows = agent_runs_store.recent(limit=limit)
+            source = "memory_fallback"
+    else:
+        rows = agent_runs_store.recent(limit=limit)
+    return {
+        "source": source,
+        "supabase_enabled": supabase_client.is_enabled(),
+        "runs": rows,
+    }

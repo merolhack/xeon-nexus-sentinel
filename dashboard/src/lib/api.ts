@@ -218,3 +218,91 @@ export async function fetchLatestTelemetry(): Promise<TelemetryData> {
 
   return res.json();
 }
+
+export interface AiAliasSummary {
+  alias: string;
+  requests: number;
+  ok_count: number;
+  error_count: number;
+  count_429: number;
+  prompt_tokens: number;
+  cached_tokens: number;
+  completion_tokens: number;
+  cache_hit_pct: number;
+  p50_latency_ms: number;
+  p95_latency_ms: number;
+}
+
+export interface AiUsageSummaryResponse {
+  source: string;
+  supabase_enabled: boolean;
+  hours: number;
+  totals: {
+    requests: number;
+    ok_count: number;
+    error_count: number;
+    count_429: number;
+    prompt_tokens: number;
+    cached_tokens: number;
+    completion_tokens: number;
+    cache_hit_pct: number;
+  };
+  by_alias: AiAliasSummary[];
+}
+
+export async function fetchAiSummary(hours: number = 24): Promise<AiUsageSummaryResponse> {
+  const token = getSessionToken();
+  const baseUrl = getCloudRelayBaseUrl();
+  const res = await fetch(`${baseUrl}/api/ai/summary?hours=${hours}`, {
+    headers: { Authorization: `Bearer ${token}` },
+  });
+  if (res.status === 401) {
+    clearSessionToken();
+    if (typeof window !== "undefined") {
+      window.location.href = "./login/";
+    }
+    throw new Error("Sesión expirada");
+  }
+  if (!res.ok) {
+    throw new Error(`Error HTTP ${res.status} al consultar resumen IA`);
+  }
+  return res.json();
+}
+
+export interface AgentRunRow {
+  run_id: string;
+  source: string;
+  repo: string;
+  task_id?: string | null;
+  status: string;
+  elapsed_s?: number | null;
+  changed_files?: string[];
+  model?: string | null;
+  started_at?: string | null;
+  updated_at?: string | null;
+}
+
+export interface AgentRunsResponse {
+  source: string;
+  supabase_enabled: boolean;
+  runs: AgentRunRow[];
+}
+
+export async function fetchAgentRuns(limit: number = 20): Promise<AgentRunsResponse> {
+  const token = getSessionToken();
+  const baseUrl = getCloudRelayBaseUrl();
+  const res = await fetch(`${baseUrl}/api/agents/runs?limit=${limit}`, {
+    headers: { Authorization: `Bearer ${token}` },
+  });
+  if (res.status === 401) {
+    clearSessionToken();
+    if (typeof window !== "undefined") {
+      window.location.href = "./login/";
+    }
+    throw new Error("Sesión expirada");
+  }
+  if (!res.ok) {
+    throw new Error(`Error HTTP ${res.status} al consultar ejecuciones de agentes`);
+  }
+  return res.json();
+}
