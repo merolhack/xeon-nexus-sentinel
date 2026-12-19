@@ -65,6 +65,7 @@ Bienvenido a la memoria central de **Xeon-Nexus-Sentinel**. Este índice es la r
 * [tailscale-proliant-enrollment.md](file:///wiki/guides/tailscale-proliant-enrollment.md) — Guía reproducible y rollback para enrolar el HP ProLiant ML150 G6 en Tailscale.
 * [wiki/synthesis/README.md](file:///wiki/synthesis/README.md) — Índice de síntesis transversales del ecosistema.
 * [weekly-telemetry-audit-2026-w49.md](file:///wiki/synthesis/weekly-telemetry-audit-2026-w49.md) — Auditoría semanal de telemetría JSONL (2026 W49): consumo por proveedor, latencias y tasa de fallback.
+* [telemetry-evolution-and-external-consumers.md](file:///wiki/synthesis/telemetry-evolution-and-external-consumers.md) — Indicadores antes/después (colectores, relay, Supabase, dashboard) y contrato de lectura para DeepSeek harness (`dsh`) y otros servicios externos.
 
 ### 3. Entidades de Hardware e Infraestructura (`wiki/entities/`)
 * [hp-server-node.md](file:///wiki/entities/hp-server-node.md) — Servidor empresarial HP ProLiant ML150 G6 en modo headless con AlmaLinux 9 Minimal.

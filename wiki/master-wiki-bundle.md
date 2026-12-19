@@ -1,9 +1,9 @@
 # XEON-NEXUS-SENTINEL-LLM-WIKI-MASTER.md — Compendio Maestro de Conocimiento Xeon-Nexus-Sentinel
 - **Notebook URL:** https://notebook.google.com/notebook/1bd607be-628c-4228-a1f5-5b4f5dd59093
 - **Arquitectura:** Google OKF v0.2 + Karpathy 3-Layer LLM Wiki (`raw/`, `wiki/`, `SPEC.md`)
-- **Archivos Compilados:** 48
-- **SHA-256:** `850becc294fa28736ccb960207ffe346bcab3424017a24a5cc10a5bae5efa563`
-- **Fecha de Compilación:** 2026-12-19T15:49:27.553Z
+- **Archivos Compilados:** 49
+- **SHA-256:** `fbf4a51786e383f5750c0a4695c85d223b2ed917eeaff6ee278ec6bfa5cc4d67`
+- **Fecha de Compilación:** 2026-12-19T16:39:51.100Z
 
 
 ================================================================================
@@ -247,6 +247,7 @@ Bienvenido a la memoria central de **Xeon-Nexus-Sentinel**. Este índice es la r
 * [tailscale-proliant-enrollment.md](file:///wiki/guides/tailscale-proliant-enrollment.md) — Guía reproducible y rollback para enrolar el HP ProLiant ML150 G6 en Tailscale.
 * [wiki/synthesis/README.md](file:///wiki/synthesis/README.md) — Índice de síntesis transversales del ecosistema.
 * [weekly-telemetry-audit-2026-w49.md](file:///wiki/synthesis/weekly-telemetry-audit-2026-w49.md) — Auditoría semanal de telemetría JSONL (2026 W49): consumo por proveedor, latencias y tasa de fallback.
+* [telemetry-evolution-and-external-consumers.md](file:///wiki/synthesis/telemetry-evolution-and-external-consumers.md) — Indicadores antes/después (colectores, relay, Supabase, dashboard) y contrato de lectura para DeepSeek harness (`dsh`) y otros servicios externos.
 
 ### 3. Entidades de Hardware e Infraestructura (`wiki/entities/`)
 * [hp-server-node.md](file:///wiki/entities/hp-server-node.md) — Servidor empresarial HP ProLiant ML150 G6 en modo headless con AlmaLinux 9 Minimal.
@@ -1790,6 +1791,26 @@ Decisiones de seguridad frente al diseño inicial propuesto:
 
 **Prueba local (2026-12-19):** relay en `:8000` + `docker compose up -d telemetry-watcher` → `[OK 200]`, `GET /api/metrics` con JWT devolvió `packetstream` y `earnapp` en `running` con RX/TX; sin token → 401. `tsc --noEmit` sin errores. En producción falta redeploy del relay en Render y apuntar `METRICS_API_URL` a `https://xeon-nexus-cloud-relay.onrender.com/api/metrics`.
 
+### 3.0.3 Persistencia histórica en Supabase (2026-12-19)
+
+- **Proyecto Supabase:** `xeon-nexus-sentinel` (`rjnjdkkwsoxhgievxnjn`, `us-east-2`, Postgres 17.12).
+- **Migraciones en Git:** `supabase/migrations/20261219160600_init_telemetry_aggregates.sql` y `supabase/migrations/20261219160643_revoke_rls_auto_enable_public_exec.sql`.
+- **Tablas (solo agregados para caber en 500 MB Free):**
+  - `public.container_traffic_daily` — PK `(day, device, container)`, índice `(device, day desc)`.
+  - `public.server_telemetry_hourly` — PK `(hour_bucket, node_name)`, índice `(node_name, hour_bucket desc)`.
+- **Seguridad:** RLS activo, `revoke all` para `public, anon, authenticated`, `grant select, insert, update` solo a `service_role`. Se revocó `EXECUTE` público sobre `public.rls_auto_enable()`. Security Advisor: `0 WARN`.
+- **Integración Cloud Relay (`cloud-relay/app/supabase_client.py`):** cliente REST stdlib (sin `supabase-py`), throttling cada `SUPABASE_SYNC_INTERVAL_SEC` (default `300` s) y soporte para `sb_secret_...` (solo header `apikey`, sin `Authorization: Bearer`) y legacy JWT `service_role`. Variables requeridas en Render: `SUPABASE_URL`, `SUPABASE_SECRET_KEY` (o `SUPABASE_SERVICE_ROLE_KEY`).
+- **Dashboard (`TrafficPanel.tsx`):** tabla compacta de últimos 7 días vía `GET /api/metrics/history?days=7` (refresco cada 5 min).
+
+### 3.0.4 Optimización multi-nodo e integración MystNodes (A+B+C, 2026-12-19)
+
+- **Multi-nodo + hidratación + `/api/snapshot` (A):** `TelemetryStore` almacena por `node_name` (máx. 20); Render hidrata últimos estados de `container_traffic_daily`, `myst_node_daily` y `server_telemetry_hourly` al iniciar; `GET /api/snapshot` consolida nodos + dispositivos + `online`/`age_seconds` en 1 sola llamada (con `GZipMiddleware` y `Cache-Control`). Se eliminó la plantilla ficticia de 24 GB / 8 cores.
+- **MystNodes vía TequilAPI (B):** `watcher.py` consulta `MYST_API_URL` (`http://host.docker.internal:4050` con header `Host: 127.0.0.1:4050` para pasar la protección anti-DNS-rebinding de Mysterium, y Basic Auth opcional vía `MYST_AUTH_USER`/`MYST_AUTH_PASS`). Extrae salud, versión, uptime, servicios, `monitoring_status`, `earnings_total_myst`, `earnings_claimable_myst`, `earnings_30d_myst`, `sessions_count_30d` y bytes 30d **sin exponer nunca direcciones `0x` ni `channel_address`**. Persistido en `public.myst_node_daily` (`20261219163332_add_myst_node_daily.sql`, RLS solo `service_role`).
+- **Intervalos optimizados (C):**
+  - `watcher.py`: revisa estado local cada `30 s` (`CHECK_INTERVAL_SEC`), envía `POST` inmediato ante cambio de estado o cada `120 s` (`INTERVAL_SEC`).
+  - `server/daemon/config.yaml` (AlmaLinux 9): `interval_seconds: 30` (baja de 17,280 → 2,880 POST/día).
+  - Dashboard (`page.tsx` + `TrafficPanel.tsx`): 1 solo polling a `/api/snapshot` cada `20 s`, **pausado cuando `document.hidden`**, selector de nodo si hay > 1 nodo y refresco del histórico Supabase cada `5 min` solo en pestaña visible.
+
 ### 3.0.1 Diseño original (referencia)
 
 Reutiliza el pipeline existente (ver [almalinux-daemon.md](almalinux-daemon.md), [cloud-relay-api.md](cloud-relay-api.md), [nextjs-dashboard.md](nextjs-dashboard.md)); no requiere servicios nuevos.
@@ -2050,7 +2071,7 @@ title: "Frontend Next.js en GitHub Pages"
 description: "Panel de control estático con autenticación en cliente para monitoreo de telemetría y estado de servidores"
 tags: [nextjs, react, tailwindcss, typescript, github-pages, ssg]
 created: 2026-11-22
-updated: 2026-11-22
+updated: 2026-12-19
 ---
 
 # Frontend Next.js en GitHub Pages (`dashboard`)
@@ -2067,7 +2088,7 @@ La aplicación está construida sobre **Next.js 14+** con App Router y configura
 4. **`MiningStatus.tsx`**: Panel de telemetría de XMRig con hashrate instantáneo (H/s), hilos asignados, shares validados y estado del semáforo de gobernanza de recursos.
 5. **`lib/crypto.ts`**: Utilidad criptográfica cliente que calcula el resumen SHA-256 o PBKDF2 de la contraseña antes de su transmisión a la API.
 
-> Extensión planificada: panel `PassiveIncome.tsx` (contenedores PacketStream/EarnApp y ganancias); ver [passive-income-bandwidth-sharing.md](passive-income-bandwidth-sharing.md).
+> **Actualización 2026-12-19:** `page.tsx` usa un único polling consolidado a `GET /api/snapshot` cada `20 s` (pausado cuando `document.hidden`), `ServerMetrics.tsx` muestra estado multi-nodo `ONLINE/OFFLINE` real y `TrafficPanel.tsx` renderiza PacketStream, EarnApp, MystNodes e histórico de 7 días desde Supabase. Ver [passive-income-bandwidth-sharing.md](passive-income-bandwidth-sharing.md) y [telemetry-evolution-and-external-consumers.md](../synthesis/telemetry-evolution-and-external-consumers.md).
 
 ## 3. Parámetros de Configuración (`next.config.mjs`)
 - `basePath`: `'/xeon-nexus-sentinel'`
@@ -2429,8 +2450,12 @@ Debido a que el servidor HP ProLiant se encuentra tras una conexión de banda an
 | `POST` | `/api/telemetry` | Encabezado `X-Server-Token` | Recibe payload JSON del daemon en AlmaLinux y lo almacena en RAM circular |
 | `GET` | `/api/telemetry/latest` | `Bearer <JWT_TOKEN>` | Devuelve la instantánea más reciente de métricas al frontend |
 | `GET` | `/api/telemetry/history` | `Bearer <JWT_TOKEN>` | Devuelve una serie temporal con las últimas 100 muestras |
-| `POST` | `/api/metrics` | `Bearer <METRICS_API_TOKEN>` | Recibe tráfico/estado de contenedores del `telemetry-watcher` (1 muestra por dispositivo, máx. 20) |
+| `POST` | `/api/metrics` | `Bearer <METRICS_API_TOKEN>` | Recibe tráfico/estado de contenedores y MystNodes (`myst`) del `telemetry-watcher` (1 muestra por dispositivo, máx. 20) y persiste rollups diarios en Supabase |
+| `GET` | `/api/snapshot` | `Bearer <JWT_TOKEN>` | Snapshot consolidado multi-nodo (`telemetry_latest`, `telemetry_by_node`, `metrics_by_device`, `supabase_enabled`) con `online`/`age_seconds` y `Cache-Control: no-store` |
 | `GET` | `/api/metrics` | `Bearer <JWT_TOKEN>` | Devuelve la última métrica por dispositivo; ver [passive-income-bandwidth-sharing.md](passive-income-bandwidth-sharing.md) |
+| `GET` | `/api/metrics/history` | `Bearer <JWT_TOKEN>` | Histórico diario de tráfico desde Supabase (`container_traffic_daily`, parámetro `days`) |
+| `GET` | `/api/myst/history` | `Bearer <JWT_TOKEN>` | Histórico diario de MystNodes desde Supabase (`myst_node_daily`, parámetro `days`) |
+| `GET` | `/api/telemetry/hourly` | `Bearer <JWT_TOKEN>` | Histórico horario de servidor desde Supabase (`server_telemetry_hourly`, parámetro `hours`) |
 | `POST` | `/api/auth/login` | Público (Body JSON) | Valida usuario y contraseña cifrada emitiendo un JWT firmado |
 | `GET` | `/api/health` | Público | Comprobación de estado para keep-alive y monitorización de uptime |
 
@@ -2450,7 +2475,7 @@ title: "Daemon de Telemetría en AlmaLinux 9"
 description: "Servicio en segundo plano para recolección de métricas de CPU, RAM, temperatura, IA y minería en AlmaLinux 9"
 tags: [almalinux, daemon, python, telemetria, systemd]
 created: 2026-11-22
-updated: 2026-11-22
+updated: 2026-12-19
 ---
 
 # Daemon de Telemetría en AlmaLinux 9 (`xeon-sentinel`)
@@ -2471,7 +2496,8 @@ El daemon de telemetría reside en el servidor HP ProLiant ML150 G6 operando sob
 
 - **Archivo de Configuración:** `server/daemon/config.yaml`
 - **Servicio Systemd:** `server/systemd/xeon-sentinel.service`
-- **Cadencia de Publicación:** Cada 5 segundos en condiciones normales, con reintentos exponenciales ante fallos de red.
+- **Cadencia de Publicación:** Cada `30` segundos en condiciones normales (`interval_seconds: 30`, reducido desde `5 s` → -83% POST/día), con reintentos exponenciales ante fallos de red.
+- **Trazabilidad de mejoras y consumo externo:** véase [telemetry-evolution-and-external-consumers.md](../synthesis/telemetry-evolution-and-external-consumers.md).
 
 
 ================================================================================
@@ -4061,7 +4087,7 @@ title: "Síntesis Transversales del Proyecto (wiki/synthesis/)"
 description: "Índice de síntesis comparativas y análisis transversales entre hardware, nube y modelos de IA"
 tags: [synthesis, architecture, index]
 created: 2026-12-02
-updated: 2026-12-02
+updated: 2026-12-19
 ---
 
 # Síntesis Transversales (`wiki/synthesis/`)
@@ -4071,6 +4097,7 @@ Este directorio concentra comparativas entre múltiples sistemas y decisiones de
 - Para gobernanza de tokens y cuotas entre proveedores, véase [token-orchestration-and-budget.md](../concepts/token-orchestration-and-budget.md).
 - Para evaluación de ejecución Docker y Fase 2, véase [remote-workspace-jobs-and-docker-testing.md](../systems/remote-workspace-jobs-and-docker-testing.md).
 - Para auditoría semanal de telemetría JSONL (2026 W49), véase [weekly-telemetry-audit-2026-w49.md](weekly-telemetry-audit-2026-w49.md).
+- Para evolución e indicadores de telemetría e integración con DeepSeek harness (`dsh`), véase [telemetry-evolution-and-external-consumers.md](telemetry-evolution-and-external-consumers.md).
 
 
 ================================================================================
@@ -4125,6 +4152,112 @@ Generado en modo solo lectura con `scripts/audit-telemetry.py --days 7 --format 
 
 - Política y matriz: [token-orchestration-and-budget.md](../concepts/token-orchestration-and-budget.md)
 - Índice maestro: [index.md](../../index.md)
+
+
+================================================================================
+# FILE: wiki/synthesis/telemetry-evolution-and-external-consumers.md
+================================================================================
+
+---
+type: synthesis
+title: "Evolución de Telemetría, Indicadores de Mejora e Integración con DeepSeek Harness"
+description: "Comparativa antes/después del ecosistema Xeon-Nexus-Sentinel (colectores, relay, Supabase, dashboard) y contrato de interoperabilidad para consumidores externos como DeepSeek harness (dsh)"
+tags: [synthesis, telemetry, metrics, supabase, mystnodes, deepseek-harness, dsh, performance, kpi]
+created: 2026-12-19
+updated: 2026-12-19
+status: stable
+stale_after: 2027-06-19
+sources:
+  - resource: cloud-relay/app/main.py
+    title: Cloud Relay API v1.2.0
+  - resource: passive-income/watcher.py
+    title: Colector unificado Docker + MystNodes TequilAPI
+  - resource: wiki/systems/passive-income-bandwidth-sharing.md
+    title: Stack passive-income y persistencia Supabase
+  - resource: wiki/runbooks/dsh-litellm-multi-provider.md
+    title: Runbook LiteLLM multi-provider para DeepSeek harness
+---
+
+# Evolución de Telemetría, Indicadores e Integración con Consumidores Externos
+
+Síntesis modular para medir cómo ha mejorado la observabilidad de **Xeon-Nexus-Sentinel** y definir cómo compartir métricas con consumidores externos como **DeepSeek harness (`dsh`)**.
+
+> Detalles operativos por componente:
+> - Colector Docker/MystNodes: [passive-income-bandwidth-sharing.md](../systems/passive-income-bandwidth-sharing.md) y [passive-income/README.md](../../passive-income/README.md)
+> - API Relay: [cloud-relay-api.md](../systems/cloud-relay-api.md)
+> - Dashboard: [nextjs-dashboard.md](../systems/nextjs-dashboard.md)
+> - Daemon AlmaLinux 9: [almalinux-daemon.md](../systems/almalinux-daemon.md)
+> - Configuración de inferencia en `dsh`: [dsh-litellm-multi-provider.md](../runbooks/dsh-litellm-multi-provider.md)
+
+---
+
+## 1. Evolución de arquitectura e indicadores (Antes → Después)
+
+| Dimensión | Estado inicial (2026-12-19 AM) | Estado actual (`904b60e`) | Mejora medible |
+| :--- | :--- | :--- | :--- |
+| **Ingesta daemon AlmaLinux (`collector.py`)** | `POST /api/telemetry` cada `5 s` | `interval_seconds: 30` | **17,280 → 2,880 POST/día (-83%)** |
+| **Ingesta `telemetry-watcher` (`watcher.py`)** | Sin watcher; luego `60 s` fijo | Chequeo local `30 s`; `POST` cada `120 s` o inmediato en `status_changed` | **1,440 → 720 POST/día (-50%)** y alerta de caída en **≤ 30 s** |
+| **Polling del dashboard (por pestaña)** | `5 s` (`/telemetry/latest`) + `10 s` (`/metrics`) siempre activos | **1 sola llamada** `GET /api/snapshot` cada `20 s`, pausada si `document.hidden` | **~18 req/min → 3 req/min (-83%)**; **0 req/min** en segundo plano |
+| **Modelo multi-nodo (`TelemetryStore`)** | Un solo `_latest` global + plantilla falsa (`24 GB RAM / 8 cores`) | Mapa por `node_name` (máx. 20) + `online`/`age_seconds` real | Sin sobreescritura entre Windows 11 y AlmaLinux 9 |
+| **Cobertura de servicios pasivos** | Sin monitoreo | `packetstream`, `earnapp` (deltas diarios persistentes) + `mystnodes` (TequilAPI `4050`, salud + MYST + sesiones 30d) | **0 → 3 plataformas** en un único POST |
+| **Persistencia e históricos** | RAM volátil en Render (~8 min) | Supabase Postgres 17.12 (3 tablas de agregados, RLS solo `service_role`) + hidratación al arrancar | **0 min → histórico persistente** (365+ días en Free tier 500 MB) |
+| **Dependencias añadidas** | — | Solo Python stdlib (`urllib`, `gzip` nativo en FastAPI) y React/Tailwind existentes | **0 paquetes nuevos**; RAM del relay < 70 MB |
+| **Seguridad** | Riesgo de plantilla/borrador público en `route.ts` | `GET` con JWT, `hmac.compare_digest`, `sb_secret_...` solo en header `apikey`, `0` direcciones `0x` enviadas, `0 WARN` en Security Advisor | Superficie mínima verificada |
+
+---
+
+## 2. Línea base verificada en producción (2026-12-19 16:38 UTC)
+
+| Indicador | Valor de referencia |
+| :--- | :--- |
+| Commit desplegado | `904b60e` (Render + GitHub Pages `1m3s` `success`) |
+| `GET /api/health` | `healthy`, `supabase_enabled: true`, `devices_tracked: 1` hidratado al arrancar |
+| `packetstream` (RX / TX hoy) | `866,035` / `937,246` bytes (`running`) |
+| `earnapp` (RX / TX hoy) | `9,270,980` / `8,373,456` bytes (`running`) |
+| `mystnodes` (`v1.42.0`, `running`) | uptime `378,399 s` (~4d 9h), servicios `5/5`, `15.118694 MYST` total, `3.959776` reclamable, `+11.166872` (30d), `130` sesiones |
+| Migraciones Supabase (`schema_migrations`) | 3 exactas (`20261219160600`, `20261219160643`, `20261219163332`) |
+| Codebase Memory | `2,241` nodos, `3,819` aristas |
+
+### Progreso de obtención de métricas (hitos)
+1. **Docker nativo + `state.json`:** paso de contadores acumulados volátiles a deltas diarios (`rx_today`/`tx_today`) con detección de recreación del contenedor y zona `UTC-6`.
+2. **TequilAPI local de MystNodes:** hallazgo de `http://host.docker.internal:4050` accesible desde Docker enviando `Host: 127.0.0.1:4050` (anti-DNS-rebinding), obteniendo ganancias reales en **~0.27 s** sin scraping ni navegador.
+3. **Hidratación en arranque:** ante reinicio de Render, el relay precarga el último estado desde Supabase para que el dashboard nunca quede vacío.
+
+---
+
+## 3. Contrato para enviar/exponer métricas a DeepSeek harness (`dsh`) y otros servicios
+
+Los servicios externos (incluyendo **DeepSeek harness / `dsh`**, scripts de auditoría, alertas o futuros MCPs) **NO deben conectarse directo a Supabase ni recibir `SUPABASE_SECRET_KEY` / `METRICS_API_TOKEN`**. El único punto de lectura autorizado es el **Cloud Relay**.
+
+### 3.1 Canal de lectura recomendado (pull autenticado)
+
+```text
+[DeepSeek harness (dsh) / Agente / Script]
+   ├─ 1. POST https://xeon-nexus-cloud-relay.onrender.com/api/auth/login  → JWT (24h)
+   ├─ 2. GET  /api/snapshot                 (estado en vivo multi-nodo + myst + contenedores)
+   ├─ 3. GET  /api/metrics/history?days=7   (tráfico diario PacketStream / EarnApp)
+   ├─ 4. GET  /api/myst/history?days=30     (evolución MYST, sesiones, tráfico 30d)
+   └─ 5. GET  /api/telemetry/hourly?hours=168 (CPU, RAM, temp, IA vs minería)
+```
+
+### 3.2 Garantías del contrato JSON para agentes/LLMs
+- **Compacto y cacheable:** respuestas gzipped (`≥ 500 B`); `Cache-Control: no-store` en `/api/snapshot` y `private, max-age=60` en históricos.
+- **Sin datos sensibles:** nunca incluye direcciones `0x`, `channel_address`, `hermes_id`, `.env` ni tokens de sesión.
+- **Semántica clara de disponibilidad:** cada nodo y dispositivo expone `online` (`bool`), `age_seconds` (`int | null`) y `hydrated` (`bool`), evitando que un agente alucine que un nodo apagado (ej. AlmaLinux 9) está activo.
+
+### 3.3 Reglas operativas al consumir desde `dsh`
+- Usar timeout explícito corto (`≤ 10 s`) y respetar el enfriamiento de Render Free (si ambos nodos estuvieran apagados, la primera petición puede tardar ~50 s).
+- Cachear el JWT en memoria mientras no expire (no hacer login en cada llamada).
+- Frecuencia recomendada para contexto agéntico: **bajo demanda** o `≤ 1` consulta cada `5 min` (suficiente para resúmenes y diagnóstico sin consumir egress).
+
+### 3.4 Evolución futura (push / MCP)
+1. **Tool MCP de solo lectura (`get_xeon_snapshot`):** envolver `/api/snapshot` para que `dsh` o Antigravity consulten el estado real del servidor e ingresos pasivos en una sola tool call.
+2. **Webhook por transición de estado (`status_changed`):** reutilizar el disparador inmediato ya implementado en `watcher.py` para notificar caídas (`running → exited/offline`) a Telegram/Discord o a una cola de tareas de `dsh`.
+3. **KPIs analíticos derivados (script sobre Supabase / API):**
+   - `MYST / GB` diario en MystNodes (`delta earnings_total_myst / delta bytes`).
+   - Tasa de disponibilidad real por dispositivo y por servicio (% de horas en `running`).
+   - Alerta cuando `mystnodes.monitoring_status != "success"` durante > 24 h.
+   - Relación `% tiempo IA activa` vs `% tiempo minería pausada` cuando AlmaLinux 9 esté en línea.
 
 
 ================================================================================
@@ -4635,21 +4768,6 @@ sudo docker pull mysteriumnetwork/myst:latest
 # FILE: log.md (HISTORIAL Y BITÁCORA RECIENTE)
 ================================================================================
 
-   - La revisión previa detectó y redactó credenciales históricas en documentación y en la copia local del bundle. La nueva compilación no mostró firmas conocidas de credenciales, asignaciones activas, correos ni identificadores/IP Tailscale. Se conservaron las IP privadas LAN documentadas; la IP del teléfono no está en la Wiki.
-   - `add_source` expiró con el límite de 10 segundos. `--verify-only` encontró 161 fuentes totales y seis fuentes Xeon, incluyendo dos con el título `XEON-NEXUS-SENTINEL-LLM-WIKI-MASTER.md`. Se registró una fuente adicional, pero no se leyó el contenido remoto ni se eliminó la fuente anterior; no repetir ni borrar a ciegas.
-   - El bundle no incluye los archivos `server/pxe/ks.cfg`, `scripts/diagnose-server.py` ni `scripts/setup-pxe-environment.ps1`; siguen pendientes de revisión y rotación local, y no se incluyeron en `ff66c01`. Revisarlos antes de cualquier cambio que los incorpore.
-68. **Consola web para enviar prompts a Ollama por Tailscale:**
-   - Se completó la integración de `OllamaConsole` en el dashboard estático y el servicio independiente `ollama-agent/`, limitado a inferencia textual hacia Ollama en loopback. El flujo requiere bearer token por nodo, allowlist de modelos, CORS por origen exacto y Tailscale Serve; no acepta comandos, herramientas ni destinos arbitrarios.
-   - Se documentó el uso desde Android y el setup inicial de Windows en `wiki/systems/remote-prompt-dispatch.md`. El token se copia localmente al portapapeles y se mantiene solo en memoria de la página; la guía indica limpiar el portapapeles después de pegarlo.
-   - Validación: `npm run build` del dashboard pasó; las ocho pruebas del agente pasaron, incluyendo rechazo de campos de comando y de URLs Ollama no loopback. Se actualizó el contrato API para reflejar el agente implementado.
-   - La Wiki confirma capturas históricas del 2026-11-30 con Android y Windows en la misma tailnet, pero el estado actual no se comprobó en vivo. El agente, Tailscale Serve y la interacción desde Android siguen sin configurarse ni verificarse en hosts reales. La sincronización selectiva con Gemini Notebook se documentará según el resultado de esta ejecución.
-
-69. **Revisión integral de Tailscale, administración remota y preparación de envío de prompts locales (2026-11-30 14:57):**
-   - **Verificación en vivo en Windows 11:** Tras la captura de conexión de Tailscale en Windows, se comprobó que el servicio `Tailscale` está `Running`, el CLI existe en `C:\Program Files\Tailscale\tailscale.exe` y la tailnet reporta `windows` (`Online=True`) junto con `android` (`Online=True`), omitiendo IPs privadas, correos y claves de nodo. El nodo HP ProLiant (AlmaLinux 9) todavía no está enrolado.
-   - **Estado de SSH y Agente de Prompts:** El servicio `sshd` en Windows sigue como `NotInstalled`. Ollama local está activo en `127.0.0.1:11434` (`qwen3:8b-agent`, `qwen3:8b-8k`, `qwen3-vl:8b-instruct`), mientras que el entorno `ollama-agent/.venv` y la publicación HTTPS con `tailscale serve` siguen pendientes de inicialización (`ServeConfigured=False`).
-   - **Documentación:** Se actualizaron `wiki/systems/remote-admin-setup-scripts.md` y `wiki/systems/remote-prompt-dispatch.md` con el estado verificado en vivo.
-
-70. **Ejecución de Pasos A, B y C: puesta en marcha de `ollama-agent`, ajuste `think: false` en Qwen3 y auditoría de Frontend (2026-11-30 15:55):**
    - **Frontend (`dashboard/`):** Se verificó que `OllamaConsole.tsx`, `ollama.ts` y `page.tsx` están listos e integrados en el código local; se ejecutó `npm run build` en WSL regenerando `dashboard/out/` con éxito y se levantó `npm run dev` en `http://localhost:3000`. Queda pendiente únicamente `git commit` + `git push` a `main` para publicarlo en GitHub Pages (`merolhack.github.io`).
    - **Paso A (`ollama-agent` en Windows 11):** Se detectó ausencia del lanzador `py` y se utilizó `python -m venv` (Python 3.12.4) en `%LOCALAPPDATA%\Xeon-Nexus-Sentinel\ollama-agent-venv`. Se añadió `think: false` automático para modelos `qwen3*` no-VL en `ollama-agent/app/main.py` para evitar que el razonamiento consuma los 256 tokens de `num_predict` (8/8 tests unitarios en `0.395 s`). Se generó token CSPRNG de 32 bytes protegido por ACL en `%LOCALAPPDATA%\Xeon-Nexus-Sentinel\ollama-agent.token` (copiado al portapapeles sin imprimirlo en consola) y se levantó `uvicorn` en `127.0.0.1:8765`.
    - **Paso B (`tailscale serve`):** La ejecución de `tailscale.exe serve --bg --https=443 http://127.0.0.1:8765` devolvió `Serve is not enabled on your tailnet` con URL de habilitación en `login.tailscale.com/f/serve` (`node=[REDACTED]`), requiriendo activación única en la consola de administración de Tailscale.
@@ -4784,4 +4902,19 @@ sudo docker pull mysteriumnetwork/myst:latest
    - **Decisión:** ganancias = **solo tráfico** (sin colector de saldos; saldos en los paneles oficiales).
    - **Cambios:** `watcher.py` calcula `rx_today`/`tx_today` por deltas (maneja recreación de contenedor y cambio de día, estado en `passive-income/watcher-state/`); `TrafficPanel.tsx` muestra "Hoy" y total. Prueba local: segundo ciclo `rx_today` 1538 / 4013 bytes; test unitario de deltas OK.
    - **Despliegue:** commit `11a3de0` en `main` (autoDeploy Render + GitHub Pages). Pendiente manual: definir `METRICS_API_TOKEN` en Render, copiarlo a `passive-income/.env` y apuntar `METRICS_API_URL` a producción; el sondeo de `/api/metrics` agotó timeout (relay free dormido o desplegando).
+
+- [2026-12-19] Persistencia de agregados en Supabase (`xeon-nexus-sentinel` / `rjnjdkkwsoxhgievxnjn`):
+   - **Autor / Agente:** Antigravity IDE (vía Supabase MCP)
+   - **Migraciones:** `supabase/migrations/20261219160600_init_telemetry_aggregates.sql` (`container_traffic_daily`, `server_telemetry_hourly`, RLS + `service_role` only) y `20261219160643_revoke_rls_auto_enable_public_exec.sql` (`0 WARN` en Security Advisor).
+   - **Backend & Frontend:** `cloud-relay/app/supabase_client.py` (REST stdlib, throttling 300 s, soporte `sb_secret_...` solo vía `apikey` y legacy JWT), endpoints `GET /api/metrics/history` y `GET /api/telemetry/hourly`, tabla de 7 días en `TrafficPanel.tsx`, variables en `render.yaml` y `.env.example`.
+   - **Pendiente manual:** agregar `SUPABASE_URL` y `SUPABASE_SECRET_KEY` en Render (Environment), desplegar (commit/push) y verificar filas reales en Supabase.
+
+- [2026-12-19] Optimización multi-nodo A+B+C e integración MystNodes (TequilAPI):
+   - **Autor / Agente:** Antigravity IDE
+   - **Cambios:** `TelemetryStore` multi-nodo + hidratación desde Supabase + `GET /api/snapshot` + `GZip` + `Cache-Control` en Cloud Relay (`main.py`, `store.py`, `supabase_client.py`); migración `20261219163332_add_myst_node_daily.sql` (RLS `service_role`); `watcher.py` con TequilAPI `4050` (header `Host: 127.0.0.1:4050`, sin exponer `0x`), chequeo `30 s`, POST `120 s` o cambio de estado; `server/daemon/config.yaml` `interval_seconds: 30`; dashboard con 1 solo polling `/api/snapshot` cada `20 s` pausado en `document.hidden`, badge `ONLINE/OFFLINE` real y tarjeta MystNodes.
+   - **Validación:** `py_compile`, tests unitarios (`test_abc.py`, `test_supabase_client.py`), `tsc --noEmit` y lectura en vivo desde `telemetry-watcher` (`0.27 s`, `15.118373 MYST` total, `3.959455` reclamable, `5/5` servicios, 0 direcciones `0x`).
+
+- [2026-12-19] Ingesta modular de evolución de telemetría e interoperabilidad con `dsh`:
+   - **Autor / Agente:** Antigravity IDE
+   - **Cambios:** creada `wiki/synthesis/telemetry-evolution-and-external-consumers.md` (comparativa antes/después, línea base `904b60e`, hitos de métricas y contrato API/seguridad para DeepSeek harness); actualizados `wiki/systems/almalinux-daemon.md`, `wiki/systems/nextjs-dashboard.md`, `wiki/synthesis/README.md` e `index.md`.
 

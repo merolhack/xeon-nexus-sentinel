@@ -4,7 +4,7 @@ title: "Daemon de Telemetría en AlmaLinux 9"
 description: "Servicio en segundo plano para recolección de métricas de CPU, RAM, temperatura, IA y minería en AlmaLinux 9"
 tags: [almalinux, daemon, python, telemetria, systemd]
 created: 2026-11-22
-updated: 2026-11-22
+updated: 2026-12-19
 ---
 
 # Daemon de Telemetría en AlmaLinux 9 (`xeon-sentinel`)
@@ -25,4 +25,5 @@ El daemon de telemetría reside en el servidor HP ProLiant ML150 G6 operando sob
 
 - **Archivo de Configuración:** `server/daemon/config.yaml`
 - **Servicio Systemd:** `server/systemd/xeon-sentinel.service`
-- **Cadencia de Publicación:** Cada 5 segundos en condiciones normales, con reintentos exponenciales ante fallos de red.
+- **Cadencia de Publicación:** Cada `30` segundos en condiciones normales (`interval_seconds: 30`, reducido desde `5 s` → -83% POST/día), con reintentos exponenciales ante fallos de red.
+- **Trazabilidad de mejoras y consumo externo:** véase [telemetry-evolution-and-external-consumers.md](../synthesis/telemetry-evolution-and-external-consumers.md).

@@ -453,3 +453,7 @@ Registro cronológico acumulativo (append-only) de decisiones de diseño, tareas
    - **Autor / Agente:** Antigravity IDE
    - **Cambios:** `TelemetryStore` multi-nodo + hidratación desde Supabase + `GET /api/snapshot` + `GZip` + `Cache-Control` en Cloud Relay (`main.py`, `store.py`, `supabase_client.py`); migración `20261219163332_add_myst_node_daily.sql` (RLS `service_role`); `watcher.py` con TequilAPI `4050` (header `Host: 127.0.0.1:4050`, sin exponer `0x`), chequeo `30 s`, POST `120 s` o cambio de estado; `server/daemon/config.yaml` `interval_seconds: 30`; dashboard con 1 solo polling `/api/snapshot` cada `20 s` pausado en `document.hidden`, badge `ONLINE/OFFLINE` real y tarjeta MystNodes.
    - **Validación:** `py_compile`, tests unitarios (`test_abc.py`, `test_supabase_client.py`), `tsc --noEmit` y lectura en vivo desde `telemetry-watcher` (`0.27 s`, `15.118373 MYST` total, `3.959455` reclamable, `5/5` servicios, 0 direcciones `0x`).
+
+- [2026-12-19] Ingesta modular de evolución de telemetría e interoperabilidad con `dsh`:
+   - **Autor / Agente:** Antigravity IDE
+   - **Cambios:** creada `wiki/synthesis/telemetry-evolution-and-external-consumers.md` (comparativa antes/después, línea base `904b60e`, hitos de métricas y contrato API/seguridad para DeepSeek harness); actualizados `wiki/systems/almalinux-daemon.md`, `wiki/systems/nextjs-dashboard.md`, `wiki/synthesis/README.md` e `index.md`.
