@@ -475,3 +475,8 @@ Registro cronológico acumulativo (append-only) de decisiones de diseño, tareas
    - **P2 (LiteLLM + CBM bridge):** `ollama-agent/app/cbm.py`, soporte `litellm:<alias>` (loopback HTTP + fail-closed a Ollama) y endpoints read-only `/api/cbm/*`; documentado en `wiki/systems/ollama-agent-litellm-cbm-bridge.md`.
    - **P3 (Control remoto `dsh`):** migración `supabase/migrations/20261219174000_add_agent_runs.sql`, `AgentRunsStore`, `POST/GET /api/agents/runs` en Cloud Relay, `ollama-agent/app/dsh_runner.py` (1 worker, allowlist `DSH_ALLOWED_REPOS`), `scripts/sync_dsh_runs.py` (`--dry-run` OK: `1` run) y `dashboard/src/components/AgentRunsPanel.tsx`; documentado en `wiki/systems/dsh-remote-control-plane.md`.
    - **Validaciones:** `py_compile` OK, `ollama-agent` `29/29` unit tests OK (`0.806 s`), `next build` OK (`5/5` rutas estáticas, `/` `19.6 kB`).
+
+- [2026-12-19] Despliegue en producción (GitHub + Render + Supabase) y carga inicial P1/P3:
+   - **GitHub / Render / CI:** commit `c8fb393` en `main`; `Deploy Next.js Dashboard to GitHub Pages` (`50519223235`, `1m2s` `success`), `CI Ollama Agent` (`50519223209`, `12s` `success`), Render auto-deploy verificado (`GET /api/ai/summary` y `GET /api/agents/runs` → `401` sin JWT).
+   - **Supabase (`rjnjdkkwsoxhgievxnjn`):** aplicadas vía MCP `20261219174808_add_llm_usage_hourly` y `20261219174809_add_agent_runs` (5 migraciones totales, Security Advisor `0 WARN / 0 ERROR`). Nota: `.github/workflows/` no incluye auto-migración de Supabase.
+   - **Carga inicial verificada:** `ai_usage_collector.py` → `70` cubetas (`3,554` reqs, `28` HTTP `429`) en `public.llm_usage_hourly`; `sync_dsh_runs.py` → `1` run (`20261218-081231-t1`) en `public.agent_runs`.

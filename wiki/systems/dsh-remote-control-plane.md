@@ -44,7 +44,13 @@ Habilita monitoreo y disparo controlado de tareas headless (`orchestrate-feature
 
 ---
 
-## 3. Publicación recomendada de `dsh web` en Tailscale Serve
+## 3. Estado desplegado en producción (2026-12-19)
+
+- **Supabase (`rjnjdkkwsoxhgievxnjn`):** migración `20261219174809_add_agent_runs` aplicada (`0 WARN / 0 ERROR`).
+- **Render Cloud Relay:** `GET /api/agents/runs` desplegado (`401` sin JWT).
+- **Carga inicial verificada en `public.agent_runs`:** `1` fila (`20261218-081231-t1`, `dsh-orchestrator`, `status: ok`, `elapsed_s: 220.5`, `changed_files: ["README.md"]`).
+
+## 4. Publicación recomendada de `dsh web` en Tailscale Serve
 
 ```bash
 DSH_PROFILE=web-0.3-test ~/.dsh/scripts/start-dsh-clean.sh \

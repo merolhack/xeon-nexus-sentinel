@@ -57,7 +57,21 @@ METRICS_API_TOKEN="$METRICS_API_TOKEN" \
 python3 scripts/ai_usage_collector.py --hours 48
 ```
 
-### Pendientes de despliegue manual
-1. Aplicar `supabase/migrations/20261219173500_add_llm_usage_hourly.sql` en el proyecto Supabase.
-2. Desplegar el Cloud Relay actualizado en Render (ya reutiliza `METRICS_API_TOKEN`, `SUPABASE_URL` y `SUPABASE_SECRET_KEY`).
-3. Programar `scripts/ai_usage_collector.py` cada `5 min` (cron WSL o Task Scheduler) para poblar `AiUsagePanel` automáticamente.
+### Estado desplegado en producción (2026-12-19)
+- **Supabase (`rjnjdkkwsoxhgievxnjn`):** migración aplicada (`20261219174808_add_llm_usage_hourly`), Security Advisor `0 WARN / 0 ERROR` (5 avisos `INFO` esperados por RLS `service_role` only).
+- **Render Cloud Relay:** desplegado vía commit `c8fb393` (`GET /api/ai/summary` responde `401` sin JWT).
+- **GitHub Pages + CI:** `deploy.yml` (`50519223235`, `1m2s` `success`) y `ollama-agent-ci.yml` (`50519223209`, `12s` `success`).
+- **Carga inicial verificada en `public.llm_usage_hourly`:** `70` cubetas, **`3,554` peticiones**, **`28` HTTP `429`** (`2026-12-09 23:00Z` → `2026-12-19 04:00Z`):
+
+| Alias | Reqs | OK / Err | `429` | Prompt / Cached tokens |
+| :--- | ---: | :---: | ---: | :--- |
+| `nemotron-lightning-nvidia` | `3,396` | `3,362 / 34` | `28` | `127.68M` / `80.20M` (`62.8%`) |
+| `cohere-command-a-plus` | `86` | `71 / 15` | `0` | `3.70M` / `1.40M` (`37.7%`) |
+| `qwen3-agent-no-think` | `45` | `43 / 2` | `0` | `188.8k` / `0` |
+| `unknown` | `16` | `0 / 16` | `0` | `0` / `0` |
+| `kimi-k3-pro-nvidia` | `9` | `1 / 8` | `0` | `89` / `0` |
+| `nemotron-super-vl-nvidia` | `1` | `1 / 0` | `0` | `19` / `0` |
+| `groq-gpt-oss-120b` | `1` | `1 / 0` | `0` | `74` / `0` |
+
+### Pendiente operativo opcional
+- Programar `scripts/ai_usage_collector.py --hours 48` y `scripts/sync_dsh_runs.py` cada `5 min` (cron WSL o Task Scheduler) leyendo `METRICS_API_TOKEN` desde `.env` (no existe workflow en GitHub Actions que aplique migraciones `supabase/migrations/` automáticamente; se aplican vía Supabase MCP).

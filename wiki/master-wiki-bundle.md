@@ -2,8 +2,8 @@
 - **Notebook URL:** https://notebook.google.com/notebook/1bd607be-628c-4228-a1f5-5b4f5dd59093
 - **Arquitectura:** Google OKF v0.2 + Karpathy 3-Layer LLM Wiki (`raw/`, `wiki/`, `SPEC.md`)
 - **Archivos Compilados:** 58
-- **SHA-256:** `24fac4218a72dde3a119c3518fbbc478084ad9f214d97e19cddedff8740b5369`
-- **Fecha de Compilación:** 2026-12-19T17:41:22.515Z
+- **SHA-256:** `21627b365ca634698666d86d5ab60a8f7dfc030812f8fc5486d1f7d605887999`
+- **Fecha de Compilación:** 2026-12-19T17:49:20.295Z
 
 
 ================================================================================
@@ -2242,10 +2242,24 @@ METRICS_API_TOKEN="$METRICS_API_TOKEN" \
 python3 scripts/ai_usage_collector.py --hours 48
 ```
 
-### Pendientes de despliegue manual
-1. Aplicar `supabase/migrations/20261219173500_add_llm_usage_hourly.sql` en el proyecto Supabase.
-2. Desplegar el Cloud Relay actualizado en Render (ya reutiliza `METRICS_API_TOKEN`, `SUPABASE_URL` y `SUPABASE_SECRET_KEY`).
-3. Programar `scripts/ai_usage_collector.py` cada `5 min` (cron WSL o Task Scheduler) para poblar `AiUsagePanel` automáticamente.
+### Estado desplegado en producción (2026-12-19)
+- **Supabase (`rjnjdkkwsoxhgievxnjn`):** migración aplicada (`20261219174808_add_llm_usage_hourly`), Security Advisor `0 WARN / 0 ERROR` (5 avisos `INFO` esperados por RLS `service_role` only).
+- **Render Cloud Relay:** desplegado vía commit `c8fb393` (`GET /api/ai/summary` responde `401` sin JWT).
+- **GitHub Pages + CI:** `deploy.yml` (`50519223235`, `1m2s` `success`) y `ollama-agent-ci.yml` (`50519223209`, `12s` `success`).
+- **Carga inicial verificada en `public.llm_usage_hourly`:** `70` cubetas, **`3,554` peticiones**, **`28` HTTP `429`** (`2026-12-09 23:00Z` → `2026-12-19 04:00Z`):
+
+| Alias | Reqs | OK / Err | `429` | Prompt / Cached tokens |
+| :--- | ---: | :---: | ---: | :--- |
+| `nemotron-lightning-nvidia` | `3,396` | `3,362 / 34` | `28` | `127.68M` / `80.20M` (`62.8%`) |
+| `cohere-command-a-plus` | `86` | `71 / 15` | `0` | `3.70M` / `1.40M` (`37.7%`) |
+| `qwen3-agent-no-think` | `45` | `43 / 2` | `0` | `188.8k` / `0` |
+| `unknown` | `16` | `0 / 16` | `0` | `0` / `0` |
+| `kimi-k3-pro-nvidia` | `9` | `1 / 8` | `0` | `89` / `0` |
+| `nemotron-super-vl-nvidia` | `1` | `1 / 0` | `0` | `19` / `0` |
+| `groq-gpt-oss-120b` | `1` | `1 / 0` | `0` | `74` / `0` |
+
+### Pendiente operativo opcional
+- Programar `scripts/ai_usage_collector.py --hours 48` y `scripts/sync_dsh_runs.py` cada `5 min` (cron WSL o Task Scheduler) leyendo `METRICS_API_TOKEN` desde `.env` (no existe workflow en GitHub Actions que aplique migraciones `supabase/migrations/` automáticamente; se aplican vía Supabase MCP).
 
 
 ================================================================================
@@ -2661,7 +2675,13 @@ Habilita monitoreo y disparo controlado de tareas headless (`orchestrate-feature
 
 ---
 
-## 3. Publicación recomendada de `dsh web` en Tailscale Serve
+## 3. Estado desplegado en producción (2026-12-19)
+
+- **Supabase (`rjnjdkkwsoxhgievxnjn`):** migración `20261219174809_add_agent_runs` aplicada (`0 WARN / 0 ERROR`).
+- **Render Cloud Relay:** `GET /api/agents/runs` desplegado (`401` sin JWT).
+- **Carga inicial verificada en `public.agent_runs`:** `1` fila (`20261218-081231-t1`, `dsh-orchestrator`, `status: ok`, `elapsed_s: 220.5`, `changed_files: ["README.md"]`).
+
+## 4. Publicación recomendada de `dsh web` en Tailscale Serve
 
 ```bash
 DSH_PROFILE=web-0.3-test ~/.dsh/scripts/start-dsh-clean.sh \
@@ -5673,11 +5693,6 @@ sudo docker pull mysteriumnetwork/myst:latest
 # FILE: log.md (HISTORIAL Y BITÁCORA RECIENTE)
 ================================================================================
 
-   - **Validación HTTPS real:** Se comprobó el proxy privado de Tailscale Serve con `GET /api/models` (HTTP `200`, TLS `0.147 s`, `Access-Control-Allow-Origin: https://merolhack.github.io`) y `POST /api/chat` con streaming SSE completo (`[done=True]`) contra `qwen3:8b-8k`.
-
-74. **Diagnóstico de acceso móvil Android (DERP + permiso Local Network Access) y ampliación de timeouts (2026-11-30 21:09):**
-   - **Diagnóstico de logs y estado:** Se verificó `ollama-agent` activo en `127.0.0.1:8765`, Tailscale Serve operativo (`tailnet only`) y Android conectado en red móvil 4G vía relé DERP (`dfw`, `CurAddr=False`). El log registró tráfico proveniente de la tailnet (incluido un `GET / 404` desde una IP del rango Tailscale). En Chrome Android, el diálogo de permiso *"wants to access other devices on your local network"* interrumpió la petición inicial haciendo expirar el límite previo de `5 s`.
-   - **Corrección:** Se amplió `CONNECT_TIMEOUT_MS` a `20000` (20 s) e `IDLE_TIMEOUT_MS` a `30000` (30 s) en `dashboard/src/lib/ollama.ts`, así como `read=30.0` en `OLLAMA_TIMEOUT` de `ollama-agent/app/main.py` (8/8 tests OK en `0.481 s`; `tsc --noEmit` y `npm run build` OK). Se reinició `ollama-agent` y se publicó `dashboard/src/lib/ollama.ts` en el commit `2cc26ae` (`main`).
 
 75. **Perfiles guardados, orquestador multi-proveedor (Ollama/Groq/NVIDIA) y selector de proyectos WSL `/home/merolhack/fl` (2026-11-30 21:44):**
    - **Backend (`ollama-agent/app/`):** Se añadieron `providers.py` (enrutamiento directo a Ollama local, Groq LPU y NVIDIA NIM con `NVIDIA_API_KEY` y `GROQ_API_KEY` desde `.env`, modo `auto:orchestrate`, Gatekeeper de privacidad hacia Ollama local, `chat_template_kwargs: {"enable_thinking": false}` en `nvidia/nemotron*` y fallback automático) y `projects.py` (`GET /api/projects`, `GET /api/projects/{project}/files`, lectura acotada de hasta 5 archivos / 24 KB bajo `/home/merolhack/fl` bloqueando `.env`, `wp-config.php`, claves y traversal `..`).
@@ -5822,4 +5837,9 @@ sudo docker pull mysteriumnetwork/myst:latest
    - **P2 (LiteLLM + CBM bridge):** `ollama-agent/app/cbm.py`, soporte `litellm:<alias>` (loopback HTTP + fail-closed a Ollama) y endpoints read-only `/api/cbm/*`; documentado en `wiki/systems/ollama-agent-litellm-cbm-bridge.md`.
    - **P3 (Control remoto `dsh`):** migración `supabase/migrations/20261219174000_add_agent_runs.sql`, `AgentRunsStore`, `POST/GET /api/agents/runs` en Cloud Relay, `ollama-agent/app/dsh_runner.py` (1 worker, allowlist `DSH_ALLOWED_REPOS`), `scripts/sync_dsh_runs.py` (`--dry-run` OK: `1` run) y `dashboard/src/components/AgentRunsPanel.tsx`; documentado en `wiki/systems/dsh-remote-control-plane.md`.
    - **Validaciones:** `py_compile` OK, `ollama-agent` `29/29` unit tests OK (`0.806 s`), `next build` OK (`5/5` rutas estáticas, `/` `19.6 kB`).
+
+- [2026-12-19] Despliegue en producción (GitHub + Render + Supabase) y carga inicial P1/P3:
+   - **GitHub / Render / CI:** commit `c8fb393` en `main`; `Deploy Next.js Dashboard to GitHub Pages` (`50519223235`, `1m2s` `success`), `CI Ollama Agent` (`50519223209`, `12s` `success`), Render auto-deploy verificado (`GET /api/ai/summary` y `GET /api/agents/runs` → `401` sin JWT).
+   - **Supabase (`rjnjdkkwsoxhgievxnjn`):** aplicadas vía MCP `20261219174808_add_llm_usage_hourly` y `20261219174809_add_agent_runs` (5 migraciones totales, Security Advisor `0 WARN / 0 ERROR`). Nota: `.github/workflows/` no incluye auto-migración de Supabase.
+   - **Carga inicial verificada:** `ai_usage_collector.py` → `70` cubetas (`3,554` reqs, `28` HTTP `429`) en `public.llm_usage_hourly`; `sync_dsh_runs.py` → `1` run (`20261218-081231-t1`) en `public.agent_runs`.
 
