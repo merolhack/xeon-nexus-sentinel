@@ -410,3 +410,35 @@ Registro cronológico acumulativo (append-only) de decisiones de diseño, tareas
    - **Incidente:** Al invocar `codebase-memory:index_repository` con la ruta UNC de Windows (`\\wsl.localhost\ubuntu-20.04\home\merolhack\fl\xeon-nexus-sentinel`), el worker del servidor MCP (que corre dentro de WSL/Linux) falló con `Indexing worker crashed on a file` (`exit_nonzero`), y `index_status` con nombre corto devolvió `project not found or not indexed`.
    - **Diagnóstico y Solución:** Se verificó mediante `list_projects` que el servidor está sano con 17 proyectos activos y que el proyecto `home-merolhack-fl-xeon-nexus-sentinel` estaba en estado `ready` (`2016` nodos, `3244` aristas, `head_sha: 5fa1c4b`) usando la ruta POSIX `/home/merolhack/fl/xeon-nexus-sentinel`.
    - **Documentación preventiva:** Actualizados `AGENTS.md` (Mandato 4) y `wiki/concepts/dual-mcp-governance-ollama-and-nvidia.md` (sección 4.3) prohibiendo rutas UNC en `codebase-memory` y exigiendo el flujo `list_projects` → ruta POSIX `/home/merolhack/fl/xeon-nexus-sentinel` y nombre canónico `home-merolhack-fl-xeon-nexus-sentinel`.
+
+- [2026-12-15] LiteLLM multi-provider orquestación alineación:
+   - **Autor / Agente:** lead (root agent)
+   - **Objetivo:** Alinear qwen3 contextWindow a 8192, documentar enrutamiento multi-provider LiteLLM, actualizar config/cordis.patch.yml y runbook
+   - **Cambios realizados:**
+     - `cordis.patch.yml`: contextWindow qwen3-agent-no-think 16384→8192
+     - `wiki/runbooks/dsh-litellm-multi-provider.md`: nuevo runbook ≤150 líneas
+     - `wiki/index.md`: agregada entrada al runbook
+     - Sin cambios en OpenRouter (KEY no configurada)
+   - **Validaciones:** `/health/liveliness` 200, `/v1/models` autenticado, modelos listados correctamente
+
+
+- [2026-12-19] Documentación del directorio `passive-income/`:
+   - **Autor / Agente:** Antigravity IDE
+   - **Cambios realizados:** Creado `passive-income/README.md` (servicios Docker Compose PacketStream/Pawns/EarnApp/MystNodes, variables `.env` con placeholders, uso y diagnóstico `test_pawns.py`). Sin valores reales de `.env`.
+
+- [2026-12-19] Ingesta de `passive-income` (PacketStream + EarnApp en ejecución):
+   - **Autor / Agente:** Antigravity IDE
+   - **Cambios realizados:** README actualizado (EarnApp activo con volumen `earnapp-data`, sección de monitoreo remoto); creada `wiki/systems/passive-income-bandwidth-sharing.md`; enlazada en `index.md` y `wiki/systems/nextjs-dashboard.md`.
+   - **Decisión de diseño:** Contenedores monitoreados vía extensión del daemon (`passive_income.containers`) → Cloud Relay → componente `PassiveIncome.tsx`. Las ganancias no tienen API pública oficial (PacketStream/EarnApp); se propone `earnings.json` manual como vía recomendada, colector no oficial solo en servidor como alternativa frágil. Pendiente de implementación.
+
+- [2026-12-19] Integración de `telemetry-watcher` en el dashboard (Fase 1 de monitoreo de contenedores):
+   - **Autor / Agente:** Antigravity IDE
+   - **Decisión:** el borrador `app/api/metrics/route.ts` se descartó porque el dashboard es un export estático (`output: 'export'`, GitHub Pages) sin runtime de servidor; además tenía `GET` público y almacenamiento volátil sin límite. Se implementó `POST/GET /api/metrics` en el Cloud Relay (token Bearer para ingesta, JWT para lectura).
+   - **Cambios:** `cloud-relay/app/{main,store}.py`, `dashboard/src/{lib/api.ts,components/TrafficPanel.tsx,app/page.tsx}`, `passive-income/{watcher.py,docker-compose.yml}` (estado por `/json`, `one-shot`, logs rotados, `host.docker.internal`), `render.yaml` y `.env.example` (`METRICS_API_TOKEN`).
+   - **Validación:** relay local + watcher → `[OK 200]`; `GET /api/metrics` con JWT devolvió `packetstream` y `earnapp` `running` con RX/TX; sin credenciales → 401; `tsc --noEmit` OK.
+   - **Pendiente:** redeploy del relay en Render y apuntar `METRICS_API_URL` a producción; ganancias (vía A/B/C); deltas diarios de tráfico.
+
+- [2026-12-19] Cierre de pendientes de `passive-income`:
+   - **Decisión:** ganancias = **solo tráfico** (sin colector de saldos; saldos en los paneles oficiales).
+   - **Cambios:** `watcher.py` calcula `rx_today`/`tx_today` por deltas (maneja recreación de contenedor y cambio de día, estado en `passive-income/watcher-state/`); `TrafficPanel.tsx` muestra "Hoy" y total. Prueba local: segundo ciclo `rx_today` 1538 / 4013 bytes; test unitario de deltas OK.
+   - **Despliegue:** commit `11a3de0` en `main` (autoDeploy Render + GitHub Pages). Pendiente manual: definir `METRICS_API_TOKEN` en Render, copiarlo a `passive-income/.env` y apuntar `METRICS_API_URL` a producción; el sondeo de `/api/metrics` agotó timeout (relay free dormido o desplegando).
