@@ -57,6 +57,21 @@ export interface TelemetryData {
   };
 }
 
+export interface ContainerMetric {
+  status: string;
+  rx_bytes: number;
+  tx_bytes: number;
+  rx_today?: number;
+  tx_today?: number;
+}
+
+export interface DeviceMetrics {
+  device: string;
+  timestamp: number;
+  received_at?: string;
+  containers: Record<string, ContainerMetric>;
+}
+
 export async function loginUser(username: string, passwordHash: string): Promise<string> {
   const baseUrl = getCloudRelayBaseUrl();
   const res = await fetch(`${baseUrl}/api/auth/login`, {
@@ -70,6 +85,25 @@ export async function loginUser(username: string, passwordHash: string): Promise
   }
   const data = await res.json();
   return data.access_token;
+}
+
+export async function fetchContainerMetrics(): Promise<Record<string, DeviceMetrics>> {
+  const token = getSessionToken();
+  const baseUrl = getCloudRelayBaseUrl();
+  const res = await fetch(`${baseUrl}/api/metrics`, {
+    headers: { Authorization: `Bearer ${token}` },
+  });
+  if (res.status === 401) {
+    clearSessionToken();
+    if (typeof window !== "undefined") {
+      window.location.href = "./login/";
+    }
+    throw new Error("Sesión expirada");
+  }
+  if (!res.ok) {
+    throw new Error(`Error HTTP ${res.status} al consultar métricas de contenedores`);
+  }
+  return res.json();
 }
 
 export async function fetchLatestTelemetry(): Promise<TelemetryData> {

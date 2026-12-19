@@ -29,3 +29,25 @@ class TelemetryStore:
         return len(self._buffer)
 
 store = TelemetryStore()
+
+
+class DeviceMetricsStore:
+    """Última métrica de tráfico de contenedores por dispositivo (memoria volátil)."""
+
+    MAX_DEVICES = 20
+
+    def __init__(self):
+        self._latest: Dict[str, Dict[str, Any]] = {}
+
+    def set(self, device: str, payload: Dict[str, Any]) -> None:
+        if device not in self._latest and len(self._latest) >= self.MAX_DEVICES:
+            raise ValueError("Límite de dispositivos alcanzado")
+        payload["received_at"] = datetime.now(timezone.utc).isoformat()
+        self._latest[device] = payload
+
+    def all(self) -> Dict[str, Dict[str, Any]]:
+        return dict(self._latest)
+
+
+metrics_store = DeviceMetricsStore()
+

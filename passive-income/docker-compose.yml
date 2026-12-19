@@ -1,0 +1,83 @@
+services:
+  packetstream:
+    image: packetstream/psclient:latest
+    container_name: packetstream
+    restart: unless-stopped
+    environment:
+      - CID=${PACKETSTREAM_CID}
+    mem_limit: 128m
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "10m"
+        max-file: "2"
+
+  earnapp:
+    image: fazalfarhan01/earnapp:lite
+    container_name: earnapp
+    restart: unless-stopped
+    environment:
+      - EARNAPP_UUID=${EARNAPP_UUID}
+    volumes:
+      - ./earnapp-data:/etc/earnapp
+    mem_limit: 128m
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "10m"
+        max-file: "2"
+
+  telemetry-watcher:
+    image: python:3.12-alpine
+    container_name: telemetry-watcher
+    restart: unless-stopped
+    environment:
+      - DEVICE_NAME=${DEVICE_NAME}
+      - METRICS_API_URL=${METRICS_API_URL}
+      - METRICS_API_TOKEN=${METRICS_API_TOKEN}
+      - INTERVAL_SEC=60
+    volumes:
+      - ./watcher.py:/app/watcher.py:ro
+      - ./watcher-state:/data
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+    command: python3 -u /app/watcher.py
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    mem_limit: 32m
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "10m"
+        max-file: "2"
+  # pawns:
+  #   image: iproyal/pawns-cli:latest
+  #   container_name: pawns-app
+  #   restart: unless-stopped
+  #   command:
+  #     - -email=${PAWNS_EMAIL}
+  #     - -password=${PAWNS_PASSWORD}
+  #     - -device-name=${DEVICE_NAME}
+  #     - -device-id=${DEVICE_NAME}
+  #     - -accept-tos
+  #   mem_limit: 128m
+  #   logging:
+  #     driver: "json-file"
+  #     options:
+  #       max-size: "10m"
+  #       max-file: "2"
+
+  # Opcional: MystNodes (descomenta cuando lo pases al HP ProLiant)
+  # myst:
+  #   image: mysteriumnetwork/myst:latest
+  #   container_name: myst-node
+  #   restart: unless-stopped
+  #   command:
+  #     - service
+  #     - --agreed-terms-and-conditions
+  #   ports:
+  #     - "4449:4449"
+  #   volumes:
+  #     - ./mysterium-data:/var/lib/mysterium-node
+  #   cap_add:
+  #     - NET_ADMIN
+  #   mem_limit: 256m

@@ -21,6 +21,8 @@ La aplicación está construida sobre **Next.js 14+** con App Router y configura
 4. **`MiningStatus.tsx`**: Panel de telemetría de XMRig con hashrate instantáneo (H/s), hilos asignados, shares validados y estado del semáforo de gobernanza de recursos.
 5. **`lib/crypto.ts`**: Utilidad criptográfica cliente que calcula el resumen SHA-256 o PBKDF2 de la contraseña antes de su transmisión a la API.
 
+> Extensión planificada: panel `PassiveIncome.tsx` (contenedores PacketStream/EarnApp y ganancias); ver [passive-income-bandwidth-sharing.md](passive-income-bandwidth-sharing.md).
+
 ## 3. Parámetros de Configuración (`next.config.mjs`)
 - `basePath`: `'/xeon-nexus-sentinel'`
 - `trailingSlash`: `true`

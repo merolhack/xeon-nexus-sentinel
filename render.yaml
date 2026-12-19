@@ -17,3 +17,5 @@ services:
         generateValue: true
       - key: SERVER_INGEST_TOKEN
         generateValue: true
+      - key: METRICS_API_TOKEN
+        generateValue: true

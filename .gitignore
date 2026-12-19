@@ -21,6 +21,11 @@ venv/
 *.key
 *.token
 
+# Datos de identidad de contenedores passive-income
+passive-income/earnapp-data/
+passive-income/watcher-state/
+passive-income/mysterium-data/
+
 # Archivos temporales y metadatos Windows / WSL
 *:Zone.Identifier
 *Zone.Identifier*

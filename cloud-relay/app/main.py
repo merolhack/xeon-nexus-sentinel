@@ -4,12 +4,13 @@ Provee endpoints de ingestión, consulta protegida y autenticación.
 """
 
 import os
+import hmac
 from typing import Dict, Any, List
 from fastapi import FastAPI, Depends, HTTPException, Header, status
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
 
-from app.store import store
+from app.store import store, metrics_store
 from app.auth import (
     create_access_token,
     verify_admin_credentials,
@@ -113,6 +114,48 @@ def get_latest_telemetry(_: str = Depends(get_current_user)):
             "network": {"cockpit_port": 9090, "ilo_status": "standby-ok"}
         }
     return latest
+
+
+class ContainerMetric(BaseModel):
+    status: str = "unknown"
+    rx_bytes: int = 0
+    tx_bytes: int = 0
+    rx_today: int = 0
+    tx_today: int = 0
+
+
+class DeviceMetrics(BaseModel):
+    device: str
+    timestamp: int = 0
+    containers: Dict[str, ContainerMetric] = {}
+
+
+@app.post("/api/metrics")
+def ingest_metrics(
+    payload: DeviceMetrics,
+    authorization: str = Header(None),
+):
+    """Ingestión de tráfico de contenedores (telemetry-watcher). Bearer METRICS_API_TOKEN."""
+    expected = os.environ.get("METRICS_API_TOKEN")
+    if not expected:
+        raise HTTPException(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            detail="METRICS_API_TOKEN no configurado en el relay"
+        )
+    supplied = authorization[7:] if authorization and authorization.startswith("Bearer ") else ""
+    if not hmac.compare_digest(supplied.encode(), expected.encode()):
+        raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Unauthorized")
+    try:
+        metrics_store.set(payload.device[:64], payload.model_dump())
+    except ValueError as exc:
+        raise HTTPException(status_code=status.HTTP_429_TOO_MANY_REQUESTS, detail=str(exc))
+    return {"ok": True}
+
+
+@app.get("/api/metrics")
+def get_metrics(_: str = Depends(get_current_user)):
+    """Última métrica por dispositivo (Ruta protegida con JWT)."""
+    return metrics_store.all()
 
 
 @app.get("/api/telemetry/history")

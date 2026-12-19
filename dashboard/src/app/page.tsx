@@ -5,6 +5,7 @@ import AuthGuard from "../components/AuthGuard";
 import ServerMetrics from "../components/ServerMetrics";
 import AiStatus from "../components/AiStatus";
 import MiningStatus from "../components/MiningStatus";
+import TrafficPanel from "../components/TrafficPanel";
 import OllamaConsole from "../components/OllamaConsole";
 import { fetchLatestTelemetry, TelemetryData, getCloudRelayBaseUrl, setCloudRelayBaseUrl } from "../lib/api";
 import { clearSessionToken } from "../lib/crypto";
@@ -134,6 +135,9 @@ export default function DashboardPage() {
           </div>
 
           <OllamaConsole />
+
+          {/* Ingresos pasivos: tráfico de contenedores */}
+          <TrafficPanel />
 
           {/* Network & Management Panel */}
           <div className="bg-cardbg border border-bordercolor rounded-xl p-5 shadow-lg">
