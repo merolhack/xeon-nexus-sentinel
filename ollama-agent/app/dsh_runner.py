@@ -9,6 +9,7 @@ from datetime import datetime, timezone
 import json
 import os
 from pathlib import Path
+import tempfile
 import time
 from typing import Any, Dict, List, Optional, Tuple
 import uuid
@@ -149,9 +150,20 @@ class DshSequentialRunner:
     async def _run_bg(self, job_id: str, repo_path: Path, brief: str, max_tasks: int) -> None:
         started = time.monotonic()
         proc: Optional[asyncio.subprocess.Process] = None
+        tmp_cfg_path: Optional[Path] = None
         async with self._lock:
             job = self._jobs[job_id]
             try:
+                with tempfile.NamedTemporaryFile(
+                    mode="w",
+                    prefix="xeon-dsh-cfg-",
+                    suffix=".yaml",
+                    delete=False,
+                    encoding="utf-8",
+                ) as tmp_cfg:
+                    tmp_cfg.write(f"max_tasks: {max_tasks}\n")
+                    tmp_cfg_path = Path(tmp_cfg.name)
+
                 proc = await asyncio.create_subprocess_exec(
                     "python3",
                     str(self.script_path),
@@ -159,8 +171,9 @@ class DshSequentialRunner:
                     str(repo_path),
                     "--brief",
                     brief[:2000],
-                    "--max-tasks",
-                    str(max_tasks),
+                    "--config",
+                    str(tmp_cfg_path),
+                    "--auto-approve-plan",
                     stdout=asyncio.subprocess.DEVNULL,
                     stderr=asyncio.subprocess.DEVNULL,
                 )
@@ -189,6 +202,11 @@ class DshSequentialRunner:
                 job["status"] = "cancelled" if job_id in self._cancelled_jobs else "error"
                 job["returncode"] = -1
             finally:
+                if tmp_cfg_path is not None:
+                    try:
+                        tmp_cfg_path.unlink(missing_ok=True)
+                    except OSError:
+                        pass
                 self._active_proc = None
                 self._cancelled_jobs.discard(job_id)
                 job["elapsed_s"] = round(time.monotonic() - started, 2)

@@ -571,3 +571,8 @@ Registro cronológico acumulativo (append-only) de decisiones de diseño, tareas
 
 - [2026-12-20] Regla operativa en `AGENTS.md` (no pedir confirmación visual de NotebookLM):
    - Actualizada la Regla 5 y el paso 9 de `AGENTS.md`: tras sincronizar con Gemini Notebook, reportar resumen técnico (archivos, caracteres, SHA-256) y **proponer próximos pasos y pruebas BDD** en lugar de pedir verificación visual del cuaderno.
+
+- [2026-12-20] Pruebas en vivo `BDD-1`..`BDD-4` y fix real en `ollama-agent/app/dsh_runner.py`:
+   - **Bug detectado en `BDD-1`:** `dsh_runner.py` invocaba `orchestrate-feature.py` con `--max-tasks` (flag inexistente → `returncode: 2` en `0.04 s`) y sin `--auto-approve-plan` (riesgo de `EOFError` en `input()`). Corregido creando un `--config` YAML temporal (`max_tasks: <n>`, limpiado en `finally`) y añadiendo `--auto-approve-plan`.
+   - **Test de regresión y validación:** `ollama-agent` unittest → **`35/35 OK`** (`0.773 s`). Re-ejecución `BDD-1` en vivo sobre `cadensa-web` → **`PASS`** (`POST 202` → `running` → `DELETE 200 cancelling` → `cancelled`, `rc=-15`, repo limpio).
+   - **`BDD-2` / `BDD-3` / `BDD-4`:** Planner `nemotron-super-vl-nvidia` (`PASS`, JSON válido), Executor `nemotron-lightning-nvidia` no-streaming (`ReadTimeout >40 s`, usar streaming en `dsh`), Tailscale Serve HTTPS (`BDD-3A/3B/3C PASS`), higiene 16 repos (`9` limpios / `7` sucios).
