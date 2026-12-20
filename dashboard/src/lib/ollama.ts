@@ -1,9 +1,11 @@
 export interface OllamaOrchestrationInfo {
   auto: boolean;
+  litellm_enabled?: boolean;
   providers: {
     ollama: string[];
     groq: string[];
     nvidia: string[];
+    litellm?: string[];
   };
 }
 
@@ -246,15 +248,27 @@ async function fetchAgentJson(
   endpoint: string,
   token: string,
   path: string,
+  options?: { method?: "GET" | "POST" | "DELETE"; body?: unknown },
 ): Promise<unknown> {
   const baseUrl = normalizeOllamaAgentUrl(endpoint);
   const controller = new AbortController();
   const timeout = setTimeout(() => controller.abort(), CONNECT_TIMEOUT_MS);
+  const method = options?.method || "GET";
+  const headers: Record<string, string> = {
+    Authorization: `Bearer ${requireToken(token)}`,
+  };
+  let body: string | undefined;
+  if (options?.body !== undefined) {
+    headers["Content-Type"] = "application/json";
+    body = JSON.stringify(options.body);
+  }
   let response: Response;
 
   try {
     response = await fetch(`${baseUrl}${path}`, {
-      headers: { Authorization: `Bearer ${requireToken(token)}` },
+      method,
+      headers,
+      body,
       signal: controller.signal,
     });
   } catch (error) {
@@ -298,10 +312,12 @@ export async function fetchOllamaCatalog(
       Array.isArray(val) ? val.filter((x): x is string => typeof x === "string") : [];
     orchestration = {
       auto: Boolean(payload.orchestration.auto),
+      litellm_enabled: Boolean(payload.orchestration.litellm_enabled),
       providers: {
         ollama: toStringList(p.ollama),
         groq: toStringList(p.groq),
         nvidia: toStringList(p.nvidia),
+        litellm: toStringList(p.litellm),
       },
     };
   }
@@ -601,4 +617,108 @@ export async function streamOllamaPrompt(
   if (!completed) {
     throw new Error("La conexión terminó antes de completar la respuesta.");
   }
+}
+
+export interface DshJob {
+  job_id: string;
+  repo: string;
+  status: string;
+  max_tasks: number;
+  created_at: string;
+  finished_at: string | null;
+  elapsed_s: number | null;
+  returncode: number | null;
+}
+
+export interface DshJobsResponse {
+  active_job_id: string | null;
+  allowed_repos: string[];
+  jobs: DshJob[];
+}
+
+export async function fetchDshJobs(
+  endpoint: string,
+  token: string,
+): Promise<DshJobsResponse> {
+  const payload = await fetchAgentJson(endpoint, token, "/api/agents/jobs");
+  if (!isRecord(payload)) {
+    throw new Error("Respuesta inválida de /api/agents/jobs.");
+  }
+  return {
+    active_job_id:
+      typeof payload.active_job_id === "string" ? payload.active_job_id : null,
+    allowed_repos: Array.isArray(payload.allowed_repos)
+      ? payload.allowed_repos.filter((x): x is string => typeof x === "string")
+      : [],
+    jobs: Array.isArray(payload.jobs) ? (payload.jobs as DshJob[]) : [],
+  };
+}
+
+export async function launchDshJob(
+  endpoint: string,
+  token: string,
+  input: { repo: string; brief: string; max_tasks: number },
+): Promise<DshJob> {
+  const payload = await fetchAgentJson(endpoint, token, "/api/agents/jobs", {
+    method: "POST",
+    body: input,
+  });
+  if (!isRecord(payload) || !isRecord(payload.job)) {
+    throw new Error("Respuesta inválida al lanzar el job dsh.");
+  }
+  return payload.job as unknown as DshJob;
+}
+
+export async function cancelDshJob(
+  endpoint: string,
+  token: string,
+  jobId: string,
+): Promise<DshJob> {
+  const payload = await fetchAgentJson(
+    endpoint,
+    token,
+    `/api/agents/jobs/${encodeURIComponent(jobId)}`,
+    { method: "DELETE" },
+  );
+  if (!isRecord(payload) || !isRecord(payload.job)) {
+    throw new Error("Respuesta inválida al cancelar el job dsh.");
+  }
+  return payload.job as unknown as DshJob;
+}
+
+export interface LocalServiceInfo {
+  name: string;
+  kind: "docker" | "process" | "script";
+  state: string;
+  managed_pid?: number | null;
+  actions: string[];
+}
+
+export async function fetchLocalServices(
+  endpoint: string,
+  token: string,
+): Promise<LocalServiceInfo[]> {
+  const payload = await fetchAgentJson(endpoint, token, "/api/services");
+  if (!isRecord(payload) || !Array.isArray(payload.services)) {
+    throw new Error("Respuesta inválida de /api/services.");
+  }
+  return payload.services as LocalServiceInfo[];
+}
+
+export async function runLocalServiceAction(
+  endpoint: string,
+  token: string,
+  serviceName: string,
+  action: string,
+): Promise<{ name: string; action: string; status: string; detail?: string }> {
+  const payload = await fetchAgentJson(
+    endpoint,
+    token,
+    `/api/services/${encodeURIComponent(serviceName)}/${encodeURIComponent(action)}`,
+    { method: "POST" },
+  );
+  if (!isRecord(payload)) {
+    throw new Error("Respuesta inválida al ejecutar acción de servicio.");
+  }
+  return payload as { name: string; action: string; status: string; detail?: string };
 }

@@ -28,10 +28,10 @@ Habilita monitoreo y disparo controlado de tareas headless (`orchestrate-feature
 | **Cloud Relay store** | `cloud-relay/app/store.py` | `AgentRunsStore` acotado (`MAX_RUNS = 200`). |
 | **Cliente Supabase** | `cloud-relay/app/supabase_client.py` | `sync_agent_runs()` y `get_agent_runs(limit)`. |
 | **API Relay** | `cloud-relay/app/main.py` | `POST /api/agents/runs` (Bearer `METRICS_API_TOKEN`) y `GET /api/agents/runs` (JWT). |
-| **Runner secuencial** | `ollama-agent/app/dsh_runner.py` | `DshSequentialRunner`: allowlist `DSH_ALLOWED_REPOS`, **máx. 1 worker** (`409 Conflict` si ocupado), sin `shell=True`, sin `git push`, timeout `900 s`. |
-| **Endpoints `ollama-agent`** | `ollama-agent/app/main.py` | `GET /api/agents/runs`, `GET /api/agents/jobs`, `POST /api/agents/jobs` (`202 Accepted`). |
+| **Runner secuencial** | `ollama-agent/app/dsh_runner.py` | `DshSequentialRunner`: allowlist `DSH_ALLOWED_REPOS`, **máx. 1 worker** (`409 Conflict` si ocupado), sin `shell=True`, sin `git push`, timeout `900 s`, cancelación limpia `cancel_job()` (`SIGTERM`). |
+| **Endpoints `ollama-agent`** | `ollama-agent/app/main.py` | `GET /api/agents/runs`, `GET /api/agents/jobs`, `POST /api/agents/jobs` (`202 Accepted`), `DELETE /api/agents/jobs/{job_id}` (`404`/`409`). CORS habilitado para `GET`, `POST`, `DELETE`. |
 | **Sincronizador stdlib** | `scripts/sync_dsh_runs.py` | Lee `~/.dsh/orchestrator-reports/*.jsonl` y publica metadatos a `/api/agents/runs` (`timeout=10 s`, `--dry-run`). |
-| **Dashboard Next.js** | `dashboard/src/components/AgentRunsPanel.tsx` + `page.tsx` | Lista ejecuciones sincronizadas y permite vincular la URL privada Tailscale de `dsh web` (almacenada solo en `localStorage`, **sin `?token=`**). |
+| **Dashboard Next.js** | `dashboard/src/components/AgentRunsPanel.tsx` + `dashboard/src/lib/ollama.ts` | Lista ejecuciones sincronizadas, vincula URL privada Tailscale de `dsh web` (sin `?token=`) e incluye formulario **Lanzar job dsh** (`POST /api/agents/jobs`) y botón **Cancelar activo** (`DELETE /api/agents/jobs/{id}`). |
 
 ---
 

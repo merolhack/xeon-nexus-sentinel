@@ -25,6 +25,11 @@ from app.dsh_runner import (
     parse_allowed_repos,
     read_orchestrator_reports,
 )
+from app.services_ctl import (
+    ServiceControlError,
+    list_services,
+    run_service_action,
+)
 from app.projects import (
     list_project_files,
     list_projects,
@@ -541,7 +546,7 @@ def create_app(
         CORSMiddleware,
         allow_origins=list(agent_settings.dashboard_origins),
         allow_credentials=False,
-        allow_methods=["GET", "POST"],
+        allow_methods=["GET", "POST", "DELETE"],
         allow_headers=["Authorization", "Content-Type"],
     )
 
@@ -707,6 +712,38 @@ def create_app(
             raise HTTPException(status_code=status.HTTP_503_SERVICE_UNAVAILABLE, detail=str(error)) from error
         except (ValueError, RuntimeError) as error:
             raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(error)) from error
+
+    @app.delete("/api/agents/jobs/{job_id}")
+    async def cancel_dsh_job(
+        job_id: str,
+        _: bool = Depends(require_agent_token),
+    ) -> dict:
+        try:
+            job = await dsh_runner.cancel_job(job_id)
+            return {"job": job}
+        except KeyError as error:
+            raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=str(error)) from error
+        except ValueError as error:
+            raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail=str(error)) from error
+
+    @app.get("/api/services")
+    async def get_local_services(_: bool = Depends(require_agent_token)) -> dict:
+        return {"services": await list_services()}
+
+    @app.post("/api/services/{service_name}/{action}")
+    async def control_local_service(
+        service_name: str,
+        action: str,
+        _: bool = Depends(require_agent_token),
+    ) -> dict:
+        try:
+            return await run_service_action(service_name, action)
+        except PermissionError as error:
+            raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail=str(error)) from error
+        except ValueError as error:
+            raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(error)) from error
+        except ServiceControlError as error:
+            raise HTTPException(status_code=status.HTTP_502_BAD_GATEWAY, detail=str(error)) from error
 
     @app.post("/api/chat")
     async def chat(

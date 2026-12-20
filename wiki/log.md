@@ -495,3 +495,30 @@ Registro cronológico acumulativo (append-only) de decisiones de diseño, tareas
    - **Revisión de `raw/`:** confirmado que `raw/` SÍ es parte de la LLM Wiki (capa inmutable de fuentes según `SPEC.md`, `README.md` y los scripts de compilación/sincronización). Se detectó además una carpeta paralela `wiki/raw/` con 3 documentos adicionales (sin mover, pendiente de decisión del usuario).
 - [2026-12-19] Consolidación de `raw/` → `wiki/raw/`:
    - **Cambios:** movidos `raw/cloud/` → `wiki/raw/cloud/` y `raw/hardware/` → `wiki/raw/hardware/` con `git mv` y eliminada la carpeta vacía `raw/`. Actualizadas referencias en `AGENTS.md`, `README.md`, `SPEC.md`, `wiki/index.md` y scripts (`sync-wiki-to-notebook.mjs`, `compile-bundle.mjs`, `export-bundle.mjs`).
+
+- [2026-12-19] Fase 1A — Soporte `litellm:<alias>` en Next.js (`OllamaConsole.tsx` + `ollama.ts`):
+   - **Cambios:** `dashboard/src/lib/ollama.ts` (`litellm_enabled` y `providers.litellm` en `OllamaOrchestrationInfo`) y `dashboard/src/components/OllamaConsole.tsx` (`modelLabel` para `litellm:` y `<optgroup label="LiteLLM Proxy (:4000) · Multi-proveedor">`).
+   - **Estado local verificado (`127.0.0.1`):** `LiteLLM :4000` (`200`), `Ollama :11434` (`200`), `ollama-agent :8765` activo en WSL2 con `.venv` Python `3.12.8` (`401` sin token en `/api/models`), `codebase-memory` UI (`:9749`), Docker `passive-income` (`packetstream`/`earnapp`/`telemetry-watcher`), Render `/api/health` (`200`).
+   - **Wiki modular actualizada:** `wiki/systems/ollama-agent-litellm-cbm-bridge.md`.
+
+- [2026-12-19] Fase 1B — Cancelación y formulario de jobs `dsh headless`:
+   - **Backend `ollama-agent`:** añadido `cancel_job()` con seguimiento de `proc` (`SIGTERM`) y estado `cancelled` en `ollama-agent/app/dsh_runner.py`; expuesto `DELETE /api/agents/jobs/{job_id}` (`404`/`409`) y habilitado `DELETE` en `CORSMiddleware` en `ollama-agent/app/main.py`.
+   - **Frontend Next.js:** añadidos `fetchDshJobs`, `launchDshJob` y `cancelDshJob` en `dashboard/src/lib/ollama.ts`, y sección desplegable **Lanzar job dsh** + botón **Cancelar activo** en `dashboard/src/components/AgentRunsPanel.tsx` (reutiliza perfil activo, incluido `http://127.0.0.1:8765`).
+   - **Wiki modular actualizada:** `wiki/systems/dsh-remote-control-plane.md`.
+
+- [2026-12-19] Fase 2 — Control de servicios locales allowlisted:
+   - **Backend `ollama-agent`:** creado `ollama-agent/app/services_ctl.py` (allowlist cerrada: `packetstream`, `earnapp`, `telemetry-watcher`, `dsh-web`, `ai-sync`; sin `shell=True`, timeouts `5–25 s`, PID file `dsh-web.pid`). Expuestos `GET /api/services` y `POST /api/services/{service_name}/{action}` en `ollama-agent/app/main.py`.
+   - **Frontend Next.js:** añadidos `fetchLocalServices` y `runLocalServiceAction` en `dashboard/src/lib/ollama.ts`, creado `dashboard/src/components/ServicesControlPanel.tsx` y montado en `dashboard/src/app/page.tsx`.
+   - **Wiki modular creada:** `wiki/systems/local-services-control-panel.md` (registrada en `wiki/index.md`).
+
+- [2026-12-19] Fase 3 — Pruebas integrales, escaneo de secretos y re-indexación:
+   - **Unit tests `ollama-agent`:** añadido `ollama-agent/tests/test_phase1b_phase2.py`; ejecutado `unittest discover` → **`34/34` OK** (`0.704 s`).
+   - **Frontend Next.js (`dashboard/`):** `npx tsc --noEmit` (`0` errores) y `npm run build` OK (`5/5` rutas estáticas, `/` `21.9 kB`, First Load JS `109 kB`).
+   - **Seguridad e higiene:** `clean_ntfs_zones.py` (`0` archivos), `scripts/scan-secrets.sh repo` (`0` credenciales expuestas).
+   - **Codebase Memory:** re-indexado `home-merolhack-fl-xeon-nexus-sentinel` (`2,624` nodos, `4,781` aristas, `status: indexed`).
+   - **Pendiente final (diferido por usuario):** activar Tailscale Serve (`scripts/setup-tailscale-serve-ai.ps1 -Apply` + `tailscale serve status`), reiniciar el proceso vivo de `ollama-agent` (`:8765`) para cargar los nuevos endpoints, sincronizar Gemini Notebook si se desea y confirmar `git commit`/`git push`.
+
+- [2026-12-20] Activación de Tailscale Serve, reinicio de `ollama-agent` y limpieza de `.venv.bak-py38/`:
+   - **Tailscale Serve (`tailnet only`, sin Funnel):** aplicado `scripts/setup-tailscale-serve-ai.ps1 -Apply`: `https://<tu-nodo>.<tailnet>.ts.net` → `http://127.0.0.1:8765` (`ollama-agent`) y `https://<tu-nodo>.<tailnet>.ts.net:8443` → `http://127.0.0.1:3080` (`dsh web`). Sin FQDN ni IPs privadas versionadas en VCS.
+   - **`ollama-agent` reiniciado en WSL2:** levantado vía `scripts/start-ollama-agent.sh` (`.venv` Python `3.12.8`, `LITELLM_BASE_URL=http://127.0.0.1:4000/v1`, `DSH_ALLOWED_REPOS=xeon-nexus-sentinel,agent-orchestration-bench`). Verificado `HTTP 401` (auth activa) en `127.0.0.1:8765/api/models`, `127.0.0.1:8765/api/services` y `https://<tu-nodo>.<tailnet>.ts.net/api/services`.
+   - **Limpieza:** eliminado el respaldo obsoleto `ollama-agent/.venv.bak-py38/`.

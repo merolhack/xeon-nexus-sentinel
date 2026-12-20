@@ -6,6 +6,7 @@ import ServerMetrics from "../components/ServerMetrics";
 import AiStatus from "../components/AiStatus";
 import AiUsagePanel from "../components/AiUsagePanel";
 import AgentRunsPanel from "../components/AgentRunsPanel";
+import ServicesControlPanel from "../components/ServicesControlPanel";
 import MiningStatus from "../components/MiningStatus";
 import TrafficPanel from "../components/TrafficPanel";
 import OllamaConsole from "../components/OllamaConsole";
@@ -211,6 +212,8 @@ export default function DashboardPage() {
           <AiUsagePanel data={aiUsage} error={aiUsageError} />
 
           <AgentRunsPanel data={agentRuns} error={agentRunsError} />
+
+          <ServicesControlPanel />
 
           {/* Ingresos pasivos: tráfico de contenedores y MystNodes */}
           <TrafficPanel data={metricsByDevice} error={snapshotError} />

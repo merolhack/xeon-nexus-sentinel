@@ -289,6 +289,7 @@ export default function OllamaConsole() {
 
   const modelLabel = (id: string): string => {
     if (id === "auto:orchestrate") return "Auto · Orquestador (Nube + fallback Qwen3)";
+    if (id.startsWith("litellm:")) return `LiteLLM · ${id.slice(8)}`;
     if (id.startsWith("groq:")) return `Groq · ${id.slice(5)}`;
     if (id.startsWith("nvidia:")) return `NVIDIA NIM · ${id.slice(7)}`;
     return `Ollama Local · ${id}`;
@@ -471,6 +472,16 @@ export default function OllamaConsole() {
                     </option>
                   </optgroup>
                 )}
+                {orchestration.providers.litellm &&
+                  orchestration.providers.litellm.length > 0 && (
+                    <optgroup label="LiteLLM Proxy (:4000) · Multi-proveedor">
+                      {orchestration.providers.litellm.map((id) => (
+                        <option key={id} value={id}>
+                          {modelLabel(id)}
+                        </option>
+                      ))}
+                    </optgroup>
+                  )}
                 {orchestration.providers.groq.length > 0 && (
                   <optgroup label="Nube rápida · Groq LPU">
                     {orchestration.providers.groq.map((id) => (

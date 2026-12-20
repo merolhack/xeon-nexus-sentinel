@@ -82,6 +82,8 @@ class DshSequentialRunner:
         self._lock = asyncio.Lock()
         self._jobs: Dict[str, Dict[str, Any]] = {}
         self._active_job_id: Optional[str] = None
+        self._active_proc: Optional[asyncio.subprocess.Process] = None
+        self._cancelled_jobs: set = set()
 
     def list_jobs(self) -> Dict[str, Any]:
         jobs = sorted(
@@ -127,8 +129,26 @@ class DshSequentialRunner:
         asyncio.create_task(self._run_bg(job_id, repo_path, brief.strip(), job["max_tasks"]))
         return dict(job)
 
+    async def cancel_job(self, job_id: str) -> Dict[str, Any]:
+        clean_id = (job_id or "").strip()
+        job = self._jobs.get(clean_id)
+        if not job:
+            raise KeyError("Job no encontrado.")
+        if self._active_job_id != clean_id or job.get("status") != "running":
+            raise ValueError("El job ya no está en ejecución.")
+        self._cancelled_jobs.add(clean_id)
+        proc = self._active_proc
+        if proc is not None and proc.returncode is None:
+            try:
+                proc.terminate()
+            except ProcessLookupError:
+                pass
+        job["status"] = "cancelling"
+        return dict(job)
+
     async def _run_bg(self, job_id: str, repo_path: Path, brief: str, max_tasks: int) -> None:
         started = time.monotonic()
+        proc: Optional[asyncio.subprocess.Process] = None
         async with self._lock:
             job = self._jobs[job_id]
             try:
@@ -144,21 +164,33 @@ class DshSequentialRunner:
                     stdout=asyncio.subprocess.DEVNULL,
                     stderr=asyncio.subprocess.DEVNULL,
                 )
+                self._active_proc = proc
+                if job_id in self._cancelled_jobs and proc.returncode is None:
+                    try:
+                        proc.terminate()
+                    except ProcessLookupError:
+                        pass
                 rc = await asyncio.wait_for(proc.wait(), timeout=900.0)
                 job["returncode"] = rc
-                job["status"] = "ok" if rc == 0 else "failed"
+                if job_id in self._cancelled_jobs:
+                    job["status"] = "cancelled"
+                else:
+                    job["status"] = "ok" if rc == 0 else "failed"
             except asyncio.TimeoutError:
-                try:
-                    proc.kill()
-                    await proc.wait()
-                except Exception:
-                    pass
+                if proc is not None:
+                    try:
+                        proc.kill()
+                        await proc.wait()
+                    except Exception:
+                        pass
                 job["status"] = "timeout"
                 job["returncode"] = -1
             except Exception:
-                job["status"] = "error"
+                job["status"] = "cancelled" if job_id in self._cancelled_jobs else "error"
                 job["returncode"] = -1
             finally:
+                self._active_proc = None
+                self._cancelled_jobs.discard(job_id)
                 job["elapsed_s"] = round(time.monotonic() - started, 2)
                 job["finished_at"] = datetime.now(timezone.utc).isoformat()
                 self._active_job_id = None

@@ -48,7 +48,13 @@ Todos los endpoints exigen el token de nodo (`require_agent_token`) y ejecutan `
 
 ---
 
-## 3. Launchers operativos y compatibilidad Windows vs WSL
+## 3. Launchers operativos y estado actual (2026-12-19)
 
-- **`scripts/start-ollama-agent.ps1` (Windows):** validado con `-CheckOnly` (`Runtime deps: OK`, `Bind: http://127.0.0.1:8765`, `LITELLM_BASE_URL: http://127.0.0.1:4000/v1`, `DSH_ALLOWED_REPOS: xeon-nexus-sentinel,agent-orchestration-bench`). Ideal para chat/inferencia contra Ollama y LiteLLM.
-- **`scripts/start-ollama-agent.sh` (WSL):** validado con `bash -n`. Necesario si se desean ejecutar los bridges locales de **Codebase Memory** (`/home/merolhack/.local/bin/codebase-memory-mcp`) y **`dsh_runner.py`** (`~/.dsh/scripts/orchestrate-feature.py`) desde el mismo proceso. Requiere un venv WSL con Python 3.11+ (`fastapi`, `uvicorn`, `httpx`), ya que el `.venv` actual en `ollama-agent/` enlaza a Python `3.8` sin paquetes instalados.
+- **`scripts/start-ollama-agent.ps1` (Windows):** validado con `-CheckOnly` (`Runtime deps: OK`, `Bind: http://127.0.0.1:8765`, `LITELLM_BASE_URL: http://127.0.0.1:4000/v1`, `DSH_ALLOWED_REPOS: xeon-nexus-sentinel,agent-orchestration-bench`).
+- **`scripts/start-ollama-agent.sh` (WSL):** **activo en vivo** sobre `127.0.0.1:8765` (`.venv` actualizado a **Python `3.12.8`**; `/api/models` responde `HTTP 401` sin token). El respaldo previo `.venv.bak-py38/` quedó sin rastrear en Git (no commitear).
+
+## 4. Integración en Next.js (`OllamaConsole.tsx` + `ollama.ts`) — Fase 1A
+
+- `dashboard/src/lib/ollama.ts`: añadido `litellm_enabled?: boolean` y `providers.litellm?: string[]` en `OllamaOrchestrationInfo`, parseados desde `GET /api/models`.
+- `dashboard/src/components/OllamaConsole.tsx`: añadido soporte `id.startsWith("litellm:")` en `modelLabel()` y nuevo `<optgroup label="LiteLLM Proxy (:4000) · Multi-proveedor">` en el selector de modelos.
+- Compatible con pruebas locales contra `http://127.0.0.1:8765` (sin requerir Tailscale Serve).

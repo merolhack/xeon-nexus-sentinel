@@ -1,8 +1,25 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
-import { Bot, ExternalLink, GitBranch, PlayCircle } from "lucide-react";
+import React, { useCallback, useEffect, useState } from "react";
+import {
+  Bot,
+  ExternalLink,
+  GitBranch,
+  LoaderCircle,
+  PlayCircle,
+  RefreshCw,
+  Square,
+  Send,
+} from "lucide-react";
 import { AgentRunsResponse } from "../lib/api";
+import {
+  cancelDshJob,
+  DshJobsResponse,
+  fetchDshJobs,
+  getActiveOllamaProfileId,
+  launchDshJob,
+  loadOllamaProfiles,
+} from "../lib/ollama";
 
 const DSH_URL_STORAGE_KEY = "xeon_dsh_tailscale_url";
 
@@ -15,13 +32,86 @@ export default function AgentRunsPanel({
 }) {
   const [dshUrl, setDshUrl] = useState<string>("");
   const [editing, setEditing] = useState<boolean>(false);
+
+  const [agentEndpoint, setAgentEndpoint] = useState<string>("");
+  const [agentToken, setAgentToken] = useState<string>("");
+  const [jobsState, setJobsState] = useState<DshJobsResponse | null>(null);
+  const [jobRepo, setJobRepo] = useState<string>("");
+  const [jobBrief, setJobBrief] = useState<string>("");
+  const [jobMaxTasks, setJobMaxTasks] = useState<number>(3);
+  const [jobBusy, setJobBusy] = useState<boolean>(false);
+  const [jobError, setJobError] = useState<string>("");
+  const [showJobForm, setShowJobForm] = useState<boolean>(false);
+
   const runs = data?.runs || [];
+
+  const refreshJobs = useCallback(async (ep: string, tk: string) => {
+    if (!ep.trim() || !tk.trim()) return;
+    setJobError("");
+    try {
+      const result = await fetchDshJobs(ep, tk);
+      setJobsState(result);
+      setJobRepo((prev) =>
+        prev && result.allowed_repos.includes(prev)
+          ? prev
+          : result.allowed_repos[0] || "",
+      );
+    } catch (cause) {
+      setJobError(
+        cause instanceof Error ? cause.message : "No se pudieron consultar jobs dsh.",
+      );
+    }
+  }, []);
 
   useEffect(() => {
     if (typeof window !== "undefined") {
       setDshUrl(localStorage.getItem(DSH_URL_STORAGE_KEY) || "");
+      const profiles = loadOllamaProfiles();
+      const activeId = getActiveOllamaProfileId();
+      const active = profiles.find((p) => p.id === activeId) || profiles[0];
+      if (active) {
+        setAgentEndpoint(active.endpoint);
+        setAgentToken(active.token);
+        void refreshJobs(active.endpoint, active.token);
+      }
     }
-  }, []);
+  }, [refreshJobs]);
+
+  const handleLaunchJob = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!agentEndpoint.trim() || !agentToken.trim() || !jobRepo || !jobBrief.trim()) return;
+    setJobBusy(true);
+    setJobError("");
+    try {
+      await launchDshJob(agentEndpoint, agentToken, {
+        repo: jobRepo,
+        brief: jobBrief.trim(),
+        max_tasks: jobMaxTasks,
+      });
+      setJobBrief("");
+      await refreshJobs(agentEndpoint, agentToken);
+    } catch (cause) {
+      setJobError(cause instanceof Error ? cause.message : "No se pudo lanzar el job dsh.");
+    } finally {
+      setJobBusy(false);
+    }
+  };
+
+  const handleCancelJob = async (jobId: string) => {
+    if (!agentEndpoint.trim() || !agentToken.trim()) return;
+    setJobBusy(true);
+    setJobError("");
+    try {
+      await cancelDshJob(agentEndpoint, agentToken, jobId);
+      await refreshJobs(agentEndpoint, agentToken);
+    } catch (cause) {
+      setJobError(
+        cause instanceof Error ? cause.message : "No se pudo cancelar el job dsh.",
+      );
+    } finally {
+      setJobBusy(false);
+    }
+  };
 
   const saveUrl = (e: React.FormEvent) => {
     e.preventDefault();
@@ -44,7 +134,14 @@ export default function AgentRunsPanel({
           <Bot className="w-5 h-5" />
           <h2>Agentes Remotos (dsh Headless &amp; Web via Tailscale)</h2>
         </div>
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
+          <button
+            type="button"
+            onClick={() => setShowJobForm((v) => !v)}
+            className="text-[11px] px-2.5 py-1 rounded border border-purple-700/80 bg-purple-950/50 text-purple-200 hover:bg-purple-900/60 transition"
+          >
+            {showJobForm ? "Ocultar jobs dsh" : "Lanzar job dsh"}
+          </button>
           {dshUrl && (
             <a
               href={dshUrl}
@@ -72,7 +169,7 @@ export default function AgentRunsPanel({
             type="url"
             value={dshUrl}
             onChange={(e) => setDshUrl(e.target.value)}
-            placeholder="https://tu-equipo.tailnet.ts.net (sin ?token=)"
+            placeholder="https://tu-equipo.tailnet.ts.net:8443 (sin ?token=)"
             className="flex-1 bg-darkbg border border-bordercolor rounded-lg px-3 py-1.5 text-xs text-white focus:outline-none focus:border-purple-500"
           />
           <button
@@ -82,6 +179,126 @@ export default function AgentRunsPanel({
             Guardar
           </button>
         </form>
+      )}
+
+      {showJobForm && (
+        <div className="mb-4 p-3 rounded-lg bg-darkbg/60 border border-purple-900/60 space-y-3">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <span className="text-xs font-semibold text-purple-200">
+              Cola secuencial dsh (máx. 1 worker · sin git push)
+            </span>
+            <button
+              type="button"
+              onClick={() => void refreshJobs(agentEndpoint, agentToken)}
+              disabled={!agentEndpoint.trim() || !agentToken.trim() || jobBusy}
+              className="text-[11px] px-2 py-1 rounded bg-darkbg border border-bordercolor text-gray-300 hover:text-white flex items-center gap-1 disabled:opacity-50"
+            >
+              <RefreshCw className="w-3 h-3" /> Actualizar jobs
+            </button>
+          </div>
+
+          {!agentToken && (
+            <p className="text-[11px] text-amber-300/90">
+              Conecta un perfil en <span className="font-mono">Orquestador IA</span>{" "}
+              (ej. <span className="font-mono">http://127.0.0.1:8765</span> en local) para
+              habilitar el disparo y cancelación de jobs.
+            </p>
+          )}
+
+          {jobError && (
+            <div className="text-xs text-amber-300 bg-amber-950/40 border border-amber-800/60 rounded px-2.5 py-1.5">
+              {jobError}
+            </div>
+          )}
+
+          <form onSubmit={handleLaunchJob} className="space-y-2">
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
+              <select
+                value={jobRepo}
+                onChange={(e) => setJobRepo(e.target.value)}
+                disabled={!jobsState || jobsState.allowed_repos.length === 0 || jobBusy}
+                className="sm:col-span-2 bg-darkbg border border-bordercolor rounded px-2.5 py-1.5 text-xs text-white disabled:opacity-50"
+              >
+                {!jobsState || jobsState.allowed_repos.length === 0 ? (
+                  <option value="">Sin repos en DSH_ALLOWED_REPOS</option>
+                ) : (
+                  jobsState.allowed_repos.map((r) => (
+                    <option key={r} value={r}>
+                      {r}
+                    </option>
+                  ))
+                )}
+              </select>
+              <input
+                type="number"
+                min={1}
+                max={5}
+                value={jobMaxTasks}
+                onChange={(e) =>
+                  setJobMaxTasks(Math.max(1, Math.min(5, Number(e.target.value) || 1)))
+                }
+                aria-label="Máximo de tareas"
+                className="bg-darkbg border border-bordercolor rounded px-2.5 py-1.5 text-xs text-white"
+              />
+            </div>
+            <textarea
+              value={jobBrief}
+              onChange={(e) => setJobBrief(e.target.value)}
+              maxLength={2000}
+              rows={2}
+              placeholder="Brief breve para orchestrate-feature.py (sin secretos)..."
+              disabled={jobBusy}
+              className="w-full bg-darkbg border border-bordercolor rounded px-2.5 py-1.5 text-xs text-white placeholder:text-gray-600 focus:outline-none focus:border-purple-500"
+            />
+            <div className="flex flex-wrap items-center justify-end gap-2">
+              {jobsState?.active_job_id && (
+                <button
+                  type="button"
+                  onClick={() => void handleCancelJob(jobsState.active_job_id!)}
+                  disabled={jobBusy}
+                  className="px-3 py-1.5 rounded bg-red-900/70 hover:bg-red-800/80 border border-red-700 text-red-100 text-xs flex items-center gap-1 disabled:opacity-50"
+                >
+                  <Square className="w-3 h-3" /> Cancelar activo ({jobsState.active_job_id})
+                </button>
+              )}
+              <button
+                type="submit"
+                disabled={
+                  jobBusy ||
+                  !agentEndpoint.trim() ||
+                  !agentToken.trim() ||
+                  !jobRepo ||
+                  !jobBrief.trim() ||
+                  Boolean(jobsState?.active_job_id)
+                }
+                className="px-3 py-1.5 rounded bg-purple-700 hover:bg-purple-600 text-white text-xs font-medium flex items-center gap-1 disabled:opacity-50"
+              >
+                {jobBusy ? (
+                  <LoaderCircle className="w-3.5 h-3.5 animate-spin" />
+                ) : (
+                  <Send className="w-3.5 h-3.5" />
+                )}
+                Lanzar job
+              </button>
+            </div>
+          </form>
+
+          {jobsState && jobsState.jobs.length > 0 && (
+            <div className="pt-2 border-t border-bordercolor/50 space-y-1 text-[11px] font-mono text-gray-300">
+              {jobsState.jobs.slice(0, 5).map((j) => (
+                <div key={j.job_id} className="flex items-center justify-between gap-2">
+                  <span className="truncate">
+                    {j.job_id} · {j.repo} ({j.max_tasks} tareas)
+                  </span>
+                  <span className="px-1.5 py-0.5 rounded bg-darkbg border border-bordercolor text-[10px]">
+                    {j.status.toUpperCase()}
+                    {j.elapsed_s != null ? ` ${j.elapsed_s.toFixed(1)}s` : ""}
+                  </span>
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
       )}
 
       {error && (
