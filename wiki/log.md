@@ -562,3 +562,9 @@ Registro cronológico acumulativo (append-only) de decisiones de diseño, tareas
    - **`.env` actualizado (ignorado por Git):** añadidos los 16 repositorios Git de `/home/merolhack/fl` (`acurast` .. `xeon-nexus-sentinel`); excluidos 5 directorios sin `.git` (`aider-cli`, `frutadeshidratada`, `github`, `open-fiscal-mx`, `pan.senado.gob.mx`). Validado con `CHECK_ONLY=1 bash scripts/start-ollama-agent.sh` (`Runtime deps: OK`).
    - **Análisis de performance (`dsh_runner.py`):** impacto prácticamente nulo (`frozenset` cargado una vez al inicio, validación O(1), ~300 B extra en JSON, límite fijo de 1 worker secuencial). Documentado el riesgo de seguridad (mayor radio de impacto mitigado por Bearer + Tailscale `tailnet only` + sin `git push`) y la recomendación de ajustar `sandbox-policy.workspaceRoot` global en `~/.dsh/cordis.patch.yml` a `/home/merolhack/fl`.
    - **Wiki actualizada:** `wiki/guides/common-operations-prompts-and-executors.md`.
+
+- [2026-12-20] Desacoplo de `DSH_ALLOWED_REPOS` fuera de `.env` (fix `dsh-app-boot`), `sandbox-policy` global y arranque en vivo:
+   - **`sandbox-policy` global actualizado:** `/home/merolhack/.dsh/cordis.patch.yml` → `workspaceRoot: /home/merolhack/fl` (respaldo `.bak-20261220`).
+   - **Hallazgo y fix `dsh-app-boot`:** `dsh 0.3.0-rc.4` rechaza cualquier variable `DSH_*` dentro del `.env` del CWD. Movido `DSH_ALLOWED_REPOS` (16 repos Git) a `~/.config/xeon-nexus/ollama-agent.env` (`chmod 600`) y actualizado `scripts/start-ollama-agent.sh` (`load_env_file` opcional). Verificado `CHECK_ONLY=1` (`16` repos, `Runtime deps: OK`) y `dsh --profile web-0.3-test --dump-config` desde `xeon-nexus-sentinel` (`exit=0`).
+   - **Documentado en:** `wiki/concepts/dsh-litellm-troubleshooting-and-quirks.md`.
+   - **Daemons verificados en vivo:** `ollama-agent` (`:8765`, `16` repos, `5` servicios con `dsh-web: running`) y `dsh --profile web-0.3-test` (`:3080` → Tailscale `:8443`, `HTTP 401` pairing).
