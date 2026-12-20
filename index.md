@@ -68,6 +68,7 @@ Bienvenido a la memoria central de **Xeon-Nexus-Sentinel**. Este índice es la r
 * [token-orchestration-and-budget.md](file:///wiki/concepts/token-orchestration-and-budget.md) — Matriz de asignación por categoría, bloques de contexto por stack, telemetría JSONL (alerta 20%) y extracción granular `#L<inicio>-L<fin>`.
 * [dsh-remote-connection-and-security.md](wiki/concepts/dsh-remote-connection-and-security.md) — Diagnóstico de la advertencia loopback (`127.0.0.1:3080`) en `dsh web`, rechazo de wildcards (`--host`) y acceso multi-dispositivo seguro con Tailscale.
 * [unified-remote-ai-agent-stack.md](wiki/concepts/unified-remote-ai-agent-stack.md) — Arquitectura en 3 planos (Zero Trust) y hoja de ruta P0–P3 para conectar Next.js con `dsh`, Codebase Memory, LiteLLM, Supabase, Render, NVIDIA NIM, Groq y Ollama.
+* [remote-service-lifecycle-and-prompt-dispatch.md](wiki/concepts/remote-service-lifecycle-and-prompt-dispatch.md) — Matriz de servicios controlables desde Next.js + Tailscale (Windows vs WSL2), 3 vías para enviar prompts a `dsh`/LiteLLM y checklist operativo.
 
 ### 2.1. Guías y Síntesis (`wiki/guides/`, `wiki/synthesis/`)
 * [wiki/guides/README.md](file:///wiki/guides/README.md) — Índice de guías operativas paso a paso.

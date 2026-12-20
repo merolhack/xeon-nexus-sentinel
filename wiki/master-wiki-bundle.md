@@ -1,9 +1,9 @@
 # XEON-NEXUS-SENTINEL-LLM-WIKI-MASTER.md — Compendio Maestro de Conocimiento Xeon-Nexus-Sentinel
 - **Notebook URL:** https://notebook.google.com/notebook/1bd607be-628c-4228-a1f5-5b4f5dd59093
 - **Arquitectura:** Google OKF v0.2 + Karpathy 3-Layer LLM Wiki (`raw/`, `wiki/`, `SPEC.md`)
-- **Archivos Compilados:** 58
-- **SHA-256:** `6b781708734bb94b8572bb55c4f86401f069b3998776e8811a8874ccd626fd72`
-- **Fecha de Compilación:** 2026-12-20T04:36:59.058Z
+- **Archivos Compilados:** 59
+- **SHA-256:** `3dc1a0b226ee6a4f4b6103d96ae6410298452e5a76f5b76462032719e30fbbd6`
+- **Fecha de Compilación:** 2026-12-20T04:44:11.661Z
 
 
 ================================================================================
@@ -250,6 +250,7 @@ Bienvenido a la memoria central de **Xeon-Nexus-Sentinel**. Este índice es la r
 * [token-orchestration-and-budget.md](file:///wiki/concepts/token-orchestration-and-budget.md) — Matriz de asignación por categoría, bloques de contexto por stack, telemetría JSONL (alerta 20%) y extracción granular `#L<inicio>-L<fin>`.
 * [dsh-remote-connection-and-security.md](wiki/concepts/dsh-remote-connection-and-security.md) — Diagnóstico de la advertencia loopback (`127.0.0.1:3080`) en `dsh web`, rechazo de wildcards (`--host`) y acceso multi-dispositivo seguro con Tailscale.
 * [unified-remote-ai-agent-stack.md](wiki/concepts/unified-remote-ai-agent-stack.md) — Arquitectura en 3 planos (Zero Trust) y hoja de ruta P0–P3 para conectar Next.js con `dsh`, Codebase Memory, LiteLLM, Supabase, Render, NVIDIA NIM, Groq y Ollama.
+* [remote-service-lifecycle-and-prompt-dispatch.md](wiki/concepts/remote-service-lifecycle-and-prompt-dispatch.md) — Matriz de servicios controlables desde Next.js + Tailscale (Windows vs WSL2), 3 vías para enviar prompts a `dsh`/LiteLLM y checklist operativo.
 
 ### 2.1. Guías y Síntesis (`wiki/guides/`, `wiki/synthesis/`)
 * [wiki/guides/README.md](file:///wiki/guides/README.md) — Índice de guías operativas paso a paso.
@@ -4257,6 +4258,101 @@ Tanto la inferencia de modelos de lenguaje en CPU como la minería RandomX satur
 
 
 ================================================================================
+# FILE: wiki/concepts/remote-service-lifecycle-and-prompt-dispatch.md
+================================================================================
+
+---
+type: concept
+title: "Control Remoto de Servicios y Envío de Prompts (Next.js + Tailscale + dsh + LiteLLM)"
+description: "Análisis de qué servicios pueden iniciarse o detenerse desde Next.js + Tailscale Serve (Windows vs WSL2), comparativa de las 3 vías para enviar prompts a dsh o LiteLLM y checklist de activación."
+tags: [nextjs, tailscale, dsh, litellm, ollama-agent, lifecycle, remote-prompts, security, roadmap]
+created: 2026-12-19
+updated: 2026-12-19
+status: active
+---
+
+# Control Remoto de Servicios y Envío de Prompts (Next.js + Tailscale)
+
+Análisis operativo para administrar procesos locales y enviar prompts a **`dsh`** o **`LiteLLM`** de forma remota y segura desde **Next.js (GitHub Pages)** usando **Tailscale Serve**.
+
+> Relacionado:
+> - Arquitectura en 3 planos: [unified-remote-ai-agent-stack.md](unified-remote-ai-agent-stack.md)
+> - Acceso remoto y seguridad de `dsh web`: [dsh-remote-connection-and-security.md](dsh-remote-connection-and-security.md)
+> - Plano de control remoto `dsh` (P3): [dsh-remote-control-plane.md](../systems/dsh-remote-control-plane.md)
+> - Modo LiteLLM y bridge CBM (P2): [ollama-agent-litellm-cbm-bridge.md](../systems/ollama-agent-litellm-cbm-bridge.md)
+> - Despacho previo de prompts: [remote-prompt-dispatch.md](../systems/remote-prompt-dispatch.md)
+
+---
+
+## 1. Línea base local verificada (2026-12-19)
+
+| Componente | Estado detectado | Ubicación |
+| :--- | :--- | :--- |
+| `LiteLLM-Proxy` | `Running` (`HTTP 200` en `:4000/health/liveliness`) | Windows Task Scheduler |
+| `Ollama-Serve` | Tarea `Ready`; API `HTTP 200` en `:11434/api/tags` | Windows |
+| `dsh --profile web-0.3-test` | Activo (`HTTP 401` en `127.0.0.1:3080`, requiere token) | WSL2 |
+| `packetstream` / `earnapp` / `telemetry-watcher` | Activos (`Up 12–15 h`) | WSL2 Docker |
+| `cron.service` (`run_ai_sync.sh`) | Activo (`*/5 * * * *`, `HTTP 200` hacia Render) | WSL2 |
+| Tailscale | `Stopped` (no instalado dentro de WSL) | Windows |
+| `ollama-agent` (`:8765`) | Detenido; `.venv` en WSL tiene Python `3.8` sin deps | Windows / WSL2 |
+
+---
+
+## 2. Servicios controlables desde Next.js + Tailscale
+
+Next.js es un export estático (`output: 'export'`). Todo arranque o detención debe ejecutarse mediante un agente local (`ollama-agent`) en **Tailscale Serve (`*.ts.net`)** con **allowlist cerrada de acciones** (nunca shell libre).
+
+| Servicio | Host | ¿Controlable? | Riesgo | Mecanismo seguro recomendado |
+| :--- | :--- | :---: | :---: | :--- |
+| **`dsh headless` / `orchestrate-feature.py`** | WSL2 | **Sí (backend listo)** | Bajo | `POST /api/agents/jobs` (1 worker, `DSH_ALLOWED_REPOS`); añadir `DELETE /api/agents/jobs/{id}` (`SIGTERM`) para cancelar. |
+| **`dsh web` (`:3080`)** | WSL2 | **Sí** | Bajo | Acción allowlisted que invoque `start-dsh-clean.sh` con PID file y detenga solo ese PID. |
+| **Contenedores Docker (`packetstream`, `earnapp`, `telemetry-watcher`)** | WSL2 Docker | **Sí** | Bajo | `docker start/stop <nombre>` limitado a esos 3 nombres exactos. |
+| **Codebase Memory UI (`:9749`)** | WSL2 | **Sí (opcional)** | Bajo | Arrancar `--ui=true --port=9749` bajo demanda y cerrar por PID. *(Los endpoints `/api/cbm/*` no requieren UI).* |
+| **Sync IA (`run_ai_sync.sh`)** | WSL2 | **Sí ("Sync ahora")** | Muy bajo | Disparar ejecución inmediata (`flock -n` evita solapamientos) y leer tail de `ai_sync.log`. |
+| **`Ollama-Serve` (`:11434`)** | Windows | **Sí (desde agente Windows)** | Bajo | `Start/Stop-ScheduledTask` para liberar VRAM de la RTX 4060. |
+| **Jaeger (`:16686` / `:4318`)** | Windows / Docker | **Sí (opcional)** | Bajo | Encender solo durante depuración de trazas OTel. |
+| **`LiteLLM-Proxy` (`:4000`)** | Windows | **Solo `restart`** | Medio | Evitar `stop` remoto para no romper `dsh`, Aider ni chat vía LiteLLM. |
+| **`ollama-agent` (`:8765`)** | Windows / WSL2 | **No `stop` propio** | Alto | Detenerlo corta el propio plano de control; usar reinicio automático. |
+| **Tailscale / `sshd` / Render / Supabase** | Red / Cloud | **No** | Alto | Administrar exclusivamente desde sus clientes/consolas oficiales. |
+| **HP ProLiant AlmaLinux 9 (XMRig / daemon)** | Servidor físico | **Futuro** | Medio | Agente ligero separado (no reusar `collector.py` `root`) tras enrolar el nodo en Tailscale. |
+
+### Decisión Windows vs WSL2 para `ollama-agent`
+- **En Windows** (`start-ollama-agent.ps1`): controla `LiteLLM-Proxy` y `Ollama-Serve`, pero **no** ve PIDs de WSL (`dsh`) ni `~/.local/bin/codebase-memory-mcp`.
+- **En WSL2** (`start-ollama-agent.sh` con venv Python `3.11+`): controla directamente **`dsh`**, **Codebase Memory**, **Docker** y **`run_ai_sync.sh`**, y alcanza **`LiteLLM` (`127.0.0.1:4000`)** y **`Ollama` (`127.0.0.1:11434`)** por `networkingMode=mirrored`.
+- **Recomendación:** operar **`ollama-agent` en WSL2** como plano de control único de IA y agentes; mantener `LiteLLM-Proxy` y `Ollama-Serve` bajo Task Scheduler en Windows.
+
+---
+
+## 3. Comparativa de las 3 vías para enviar prompts remotamente
+
+| Vía | Flujo | ¿Modifica disco / corre tests? | Seguridad | Uso ideal |
+| :--- | :--- | :---: | :---: | :--- |
+| **A. Next.js → `ollama-agent` → `LiteLLM`** *(implementado)* | Navegador (Tailscale HTTPS) → `POST /api/chat` (`litellm:<alias>`) → `:4000/v1` → Ollama / NIM / Groq / Cohere | No (solo lectura + `propose_diff`, máx. 5 archivos / 24 KB) | **Muy alta** (`LITELLM_MASTER_KEY` nunca sale del host; Gatekeeper fuerza Ollama ante secretos) | Consultas rápidas desde Android, revisión y propuestas de diff. |
+| **B. Navegador → Tailscale Serve → `dsh web`** *(listo al encender Tailscale)* | Dispositivo (Tailscale HTTPS `:8443`) → `dsh --profile web-0.3-test` (`127.0.0.1:3080`) | **Sí** (`dsh-orchestrator`, editor, terminal, sesiones) | **Alta** (WireGuard TLS + pairing + token de sesión) | Desarrollo interactivo completo desde tablet, laptop remota o móvil. |
+| **C. Next.js → `ollama-agent` → `dsh headless`** *(backend listo)* | Navegador (Tailscale HTTPS) → `POST /api/agents/jobs` (`{repo, brief, max_tasks}`) → 1 worker → `orchestrator-reports/` → Render/Supabase | **Sí** (autónomo con `verify_cmd`, allowlist de archivos, sin `git push`) | **Alta** (allowlist `DSH_ALLOWED_REPOS`, concurrencia `1` anti-`429`, timeout `900 s`) | Disparar tareas atómicas desde móvil y consultar resultado luego en `AgentRunsPanel`. |
+
+### Anti-patrones prohibidos
+- **No** llamar a `LiteLLM (:4000)` desde el navegador ni guardar `LITELLM_MASTER_KEY` en `localStorage`.
+- **No** transportar prompts ni código privado a través de Render o Supabase.
+- **No** abrir `3080`, `4000`, `8765`, `9749` ni `11434` en el router ni habilitar `Tailscale Funnel`.
+
+---
+
+## 4. Checklist de ejecución (próxima sesión)
+
+1. Encender **Tailscale** en Windows (y Android) y ejecutar:
+   ```powershell
+   powershell -ExecutionPolicy Bypass -File scripts/setup-tailscale-serve-ai.ps1 -Apply
+   ```
+2. Crear un **venv Python `3.11+` en WSL** para `ollama-agent` (`fastapi`, `uvicorn`, `httpx`) y levantarlo con `scripts/start-ollama-agent.sh`.
+3. Reiniciar **`dsh web`** con `--no-open --public-url https://<tu-nodo>.<tailnet>.ts.net:8443 --trusted-host <tu-nodo>.<tailnet>.ts.net:8443` y guardar esa URL (**sin `?token=`**) en `AgentRunsPanel`.
+4. Elegir qué extensión de UI implementar (1 fase por conversación):
+   - **Opción 1:** Formulario en `AgentRunsPanel.tsx` para enviar jobs a `POST /api/agents/jobs` + botón cancelar (`DELETE`).
+   - **Opción 2:** Selector explícito de alias `litellm:<alias>` en `OllamaConsole.tsx`.
+   - **Opción 3:** Panel `ServicesControlPanel.tsx` + `/api/services/{name}/{start|stop|restart}` allowlisted en `ollama-agent` (`dsh-web`, Docker `passive-income`, `cbm-ui`, `sync`).
+
+
+================================================================================
 # FILE: wiki/concepts/cpu-inference-tuning.md
 ================================================================================
 
@@ -5708,9 +5804,6 @@ sudo docker pull mysteriumnetwork/myst:latest
 # FILE: log.md (HISTORIAL Y BITÁCORA RECIENTE)
 ================================================================================
 
-   - **Validación en vivo por Tailscale Serve HTTPS:** Confirmados `GET /api/models`, `GET /api/projects` (17 proyectos incluyendo `dqro.mx`), `GET /api/projects/dqro.mx/files`, `auto:orchestrate` (`groq:openai/gpt-oss-120b`) y análisis de `dqro.mx/AGENTS.md` en modo `propose_diff` (`nvidia:nvidia/nemotron-3.5-lightning-30b-a3b`).
-
-76. **Validación móvil de `dqro.mx` en Android e ingesta modular del diseño Fase 2 + Docker (2026-11-30 22:03):**
    - **Validación en Android (4G/Telcel):** Confirmado en vivo el selector de proyectos WSL (`dqro.mx (main)`), contexto de `AGENTS.md` y respuesta estructurada en tiempo real mediante `nvidia:nvidia/nemotron-3.5-lightning-30b-a3b`.
    - **Diagnóstico de Docker Desktop y pruebas (`dqro.mx`):** Se comprobó `Docker Desktop.exe` instalado con `com.docker.service` detenido (`Stopped`), ausencia de `docker`/`php` en WSL mientras el daemon está apagado, `32.18 GB` libres en `C:\` y dependencia de `dqro-wordpress` en `scripts/test-local.sh` frente a riesgos de timeout SSE (45 s) y scripts sensibles (`deploy:ionos`, `docker:prune`).
    - **Documentación modular:** Creado `wiki/systems/remote-workspace-jobs-and-docker-testing.md`, actualizados `wiki/systems/remote-prompt-dispatch.md` (hoja de ruta Fase 2) e `index.md`.
@@ -5857,4 +5950,7 @@ sudo docker pull mysteriumnetwork/myst:latest
    - **Sincronización periódica:** creado `scripts/run_ai_sync.sh` (`flock`, rotación `2 MiB`, `timeout 30s`, lectura segura de `passive-income/.env` sin exponer valores) e instalado en crontab WSL `*/5 * * * *` (`cron.service` activo). Ejecución manual OK (`21` cubetas `48h` + `1` run `dsh`, `HTTP 200`).
    - **Launchers `ollama-agent`:** creados `scripts/start-ollama-agent.ps1` (`-CheckOnly` OK, `LITELLM_BASE_URL=http://127.0.0.1:4000/v1`, `DSH_ALLOWED_REPOS=xeon-nexus-sentinel,agent-orchestration-bench`) y `scripts/start-ollama-agent.sh` (`bash -n` OK; requiere venv Python 3.11+ en WSL para `cbm.py` y `dsh_runner.py`).
    - **Tailscale Serve:** creado `scripts/setup-tailscale-serve-ai.ps1` (puertos `443` → `8765`, `8443` → `3080`). Tailscale detectado en estado `Stopped`; sin FQDN/IPs sensibles versionadas en VCS.
+
+- [2026-12-19] Ingesta modular de control remoto de servicios y vías de envío de prompts (`Next.js + Tailscale`):
+   - **Cambios:** creado `wiki/concepts/remote-service-lifecycle-and-prompt-dispatch.md` (línea base verificada: `LiteLLM-Proxy` `Running`, `Ollama` `200`, `dsh web-0.3-test` `401`, Docker `packetstream`/`earnapp`/`telemetry-watcher` activos, Tailscale `Stopped`; matriz de servicios controlables vs no controlables, recomendación de `ollama-agent` en WSL2 Python `3.11+`, comparativa de las 3 vías para enviar prompts a `dsh`/`LiteLLM` y checklist de 4 pasos para la siguiente sesión). Actualizados `index.md` y `log.md`.
 
