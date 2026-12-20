@@ -47,7 +47,14 @@ Versión vigente destilada de [common-operations.md](../raw/common-operations.md
 | `xeon-nexus-sentinel` | `home-merolhack-fl-xeon-nexus-sentinel` (`2,691` / `4,876`) | `main` | `9.9 KB` | `3` | ✅ |
 | `agent-orchestration-bench` | `home-merolhack-fl-agent-orchestration-bench` (`845` / `1,619`) | `main` | `10.6 KB` | `2` | ✅ |
 
-**Hallazgo crítico:** `~/.dsh/cordis.patch.yml` fija globalmente `sandbox-policy.workspaceRoot = /home/merolhack/fl/dqro.mx`. Al operar en otro repo (`cadensa-web`, `freelancemexico`, `xeon-nexus-sentinel`), validar con `--dump-config` que la escritura no quede bloqueada.
+| **16 repos Git en `/home/merolhack/fl`** | `acurast`, `agent-orchestration-bench`, `amazon-kdp-book-2026`, `cadensa-web`, `dqro.mx`, `freelancemexico`, `gcp-ace-interactive-study-guide`, `hivepress`, `mach-playbook`, `merolhack.github.io`, `notebooklm-mcp`, `pressvitals-pay-with-codi`, `pressvitals-site-auditor`, `sat-fiscal-toolkit`, `servicio-pineda.com`, `xeon-nexus-sentinel` | ✅ **Habilitados en `.env`** (`DSH_ALLOWED_REPOS`, `2026-12-20`) |
+
+**Excluidos intencionalmente (sin `.git`):** `aider-cli`, `frutadeshidratada`, `github`, `open-fiscal-mx`, `pan.senado.gob.mx` (`orchestrate-feature.py` depende de `git status --porcelain` y commits atómicos).
+
+### Impacto en rendimiento y seguridad (`DSH_ALLOWED_REPOS`)
+- **Performance:** **impacto prácticamente nulo.** En `ollama-agent/app/dsh_runner.py`, `parse_allowed_repos()` carga la lista **una sola vez al iniciar** en un `frozenset`; `start_job()` valida en **O(1)**; `list_jobs()` solo añade ~300 bytes JSON; y la concurrencia permanece limitada a **1 worker secuencial** (sin aumento de CPU, RAM, VRAM ni RPM hacia LiteLLM/NIM).
+- **Seguridad:** ampliar a los 16 repos aumenta el radio de impacto si se comprometiera `OLLAMA_AGENT_TOKEN` (mitigado por Bearer auth, Tailscale Serve `tailnet only`, bloqueo de `git push` y 1 worker).
+- **Hallazgo crítico (`sandbox-policy`):** `~/.dsh/cordis.patch.yml` fija globalmente `sandbox-policy.workspaceRoot = /home/merolhack/fl/dqro.mx`. Al trabajar con todos los repos bajo `/home/merolhack/fl`, conviene actualizarlo a `/home/merolhack/fl` (con respaldo previo) o verificar con `--dump-config` antes de escribir.
 
 ---
 
