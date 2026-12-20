@@ -576,3 +576,8 @@ Registro cronológico acumulativo (append-only) de decisiones de diseño, tareas
    - **Bug detectado en `BDD-1`:** `dsh_runner.py` invocaba `orchestrate-feature.py` con `--max-tasks` (flag inexistente → `returncode: 2` en `0.04 s`) y sin `--auto-approve-plan` (riesgo de `EOFError` en `input()`). Corregido creando un `--config` YAML temporal (`max_tasks: <n>`, limpiado en `finally`) y añadiendo `--auto-approve-plan`.
    - **Test de regresión y validación:** `ollama-agent` unittest → **`35/35 OK`** (`0.773 s`). Re-ejecución `BDD-1` en vivo sobre `cadensa-web` → **`PASS`** (`POST 202` → `running` → `DELETE 200 cancelling` → `cancelled`, `rc=-15`, repo limpio).
    - **`BDD-2` / `BDD-3` / `BDD-4`:** Planner `nemotron-super-vl-nvidia` (`PASS`, JSON válido), Executor `nemotron-lightning-nvidia` no-streaming (`ReadTimeout >40 s`, usar streaming en `dsh`), Tailscale Serve HTTPS (`BDD-3A/3B/3C PASS`), higiene 16 repos (`9` limpios / `7` sucios).
+
+- [2026-12-20] Job E2E `dsh` sobre `acurast` → catch `PATH` `nvm` en `start-ollama-agent.sh` y cierre pre-HP ProLiant:
+   - **Hallazgo real en `orchestrator-reports/logs/20261220-120833-t1.log`:** `timeout: failed to run command 'dsh': No such file or directory` (`rc=4`, `8.21 s`) porque `wsl.exe` no carga `nvm` en `PATH`.
+   - **Fix en `scripts/start-ollama-agent.sh`:** si `dsh` no está en `PATH`, añade automáticamente `$HOME/.nvm/versions/node/v24.*/bin` (o `*`). `acurast` permaneció limpio (`head=da6bf39`, `dirty=0`).
+   - **Gemini Notebook sincronizado:** `68` archivos, `553,053` caracteres, SHA-256 `57979050421e...`.

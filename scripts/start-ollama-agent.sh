@@ -42,6 +42,15 @@ load_env_file "$EXTRA_ENV_FILE"
 export LITELLM_BASE_URL="${LITELLM_BASE_URL:-http://127.0.0.1:4000/v1}"
 export DSH_ALLOWED_REPOS="${DSH_ALLOWED_REPOS:-xeon-nexus-sentinel,agent-orchestration-bench}"
 
+if ! command -v dsh >/dev/null 2>&1; then
+  for dsh_bin_dir in "$HOME"/.nvm/versions/node/v24.*/bin "$HOME"/.nvm/versions/node/*/bin; do
+    if [ -x "$dsh_bin_dir/dsh" ]; then
+      export PATH="$dsh_bin_dir:$PATH"
+      break
+    fi
+  done
+fi
+
 for req in OLLAMA_AGENT_TOKEN OLLAMA_ALLOWED_MODELS DASHBOARD_ORIGINS; do
   if [ -z "${!req:-}" ]; then
     echo "[ERROR] Required env var missing: $req" >&2
