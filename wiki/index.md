@@ -70,6 +70,7 @@ Bienvenido a la memoria central de **Xeon-Nexus-Sentinel**. Este índice es la r
 * [dsh-remote-connection-and-security.md](concepts/dsh-remote-connection-and-security.md) — Diagnóstico de la advertencia loopback (`127.0.0.1:3080`) en `dsh web`, rechazo de wildcards (`--host`) y acceso multi-dispositivo seguro con Tailscale.
 * [unified-remote-ai-agent-stack.md](concepts/unified-remote-ai-agent-stack.md) — Arquitectura en 3 planos (Zero Trust) y hoja de ruta P0–P3 para conectar Next.js con `dsh`, Codebase Memory, LiteLLM, Supabase, Render, NVIDIA NIM, Groq y Ollama.
 * [remote-service-lifecycle-and-prompt-dispatch.md](concepts/remote-service-lifecycle-and-prompt-dispatch.md) — Matriz de servicios controlables desde Next.js + Tailscale (Windows vs WSL2), 3 vías para enviar prompts a `dsh`/LiteLLM y checklist operativo.
+* [ollama-vram-cold-load-timeouts.md](concepts/ollama-vram-cold-load-timeouts.md) — Comportamiento de carga fría en VRAM (RTX 4060 `8 GB`, `qwen3:8b-8k` `6.18 GB`): timeouts iniciales `>25–30 s` vs `83–285 ms` en caliente, diagnóstico y mitigaciones.
 
 ### 2.1. Guías y Síntesis (`wiki/guides/`, `wiki/synthesis/`)
 * [wiki/guides/README.md](guides/README.md) — Índice de guías operativas paso a paso.

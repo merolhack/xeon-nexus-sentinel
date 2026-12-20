@@ -538,3 +538,7 @@ Registro cronológico acumulativo (append-only) de decisiones de diseño, tareas
      - `BDD-9` Render Cloud Relay JWT (`401` en `/api/ai/summary` y `/api/agents/runs`): **PASS** (`/api/health` `200`, `supabase_enabled: true`).
    - **Ingresos pasivos (`telemetry-watcher`):** `[OK 200]` continuo (`packetstream`, `earnapp` y `myst=running`, Tailscale sin Exit Node).
    - **Pendientes del runbook:** levantar `dsh web` en `:8443` y **Fase P2** (HP ProLiant AlmaLinux 9).
+
+- [2026-12-20] Ingesta modular de carga fría en VRAM (Ollama RTX 4060) y sincronización con Gemini Notebook:
+   - **Wiki modular creada:** `wiki/concepts/ollama-vram-cold-load-timeouts.md` (registrada en `wiki/index.md`) documentando el timeout inicial `>25–30 s` vs `91–398 ms` en caliente (`qwen3:8b-8k`, `6.18 GB` VRAM en RTX 4060 `8 GB`), comandos de diagnóstico (`/api/ps`, `nvidia-smi`) y mitigaciones (`warmup`, `OLLAMA_TIMEOUT.read`, `OLLAMA_KEEP_ALIVE`).
+   - **Commit previo verificado:** `17e1c66` (`main`, `9/9 BDD/E2E PASS`, `0` secretos, `0` archivos `Zone.Identifier`).
