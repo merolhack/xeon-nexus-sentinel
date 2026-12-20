@@ -175,4 +175,4 @@ Añadir `dashboard/src/components/PassiveIncome.tsx` siguiendo el patrón de `Mi
 
 1. Implementar `docker_status()` en `server/daemon/collector.py` (Fase 1).
 2. Crear `PassiveIncome.tsx` y enlazarlo en `dashboard/src/app/page.tsx`.
-3. Decidir vía A, B o C para ganancias y registrar la decisión en `log.md`.
+3. Decidir vía A, B o C para ganancias y registrar la decisión en `wiki/log.md`.

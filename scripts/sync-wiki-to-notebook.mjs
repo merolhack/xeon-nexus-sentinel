@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Sincroniza la LLM Wiki (wiki/, raw/, AGENTS.md, SPEC.md, index.md, log.md)
+ * Sincroniza la LLM Wiki (wiki/, AGENTS.md, SPEC.md, wiki/index.md, wiki/log.md)
  * con el Gemini Notebook oficial de Xeon-Nexus-Sentinel:
  * https://notebook.google.com/notebook/1bd607be-628c-4228-a1f5-5b4f5dd59093
  * mediante @arlinamid/notebooklm-mcp (JSON-RPC 2.0 over stdio).
@@ -28,7 +28,6 @@ const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 const ROOT_DIR = path.resolve(__dirname, '..');
 const WIKI_DIR = path.join(ROOT_DIR, 'wiki');
-const RAW_DIR = path.join(ROOT_DIR, 'raw');
 const STATE_FILE = path.join(ROOT_DIR, '.git', 'xeon-wiki-sync-state.json');
 
 const NOTEBOOK_UUID = '1bd607be-628c-4228-a1f5-5b4f5dd59093';
@@ -114,7 +113,7 @@ function debugLog(event, details = {}) {
 
 function collectWikiFiles() {
   const ordered = [];
-  const rootFiles = ['AGENTS.md', 'SPEC.md', 'index.md'];
+  const rootFiles = ['AGENTS.md', 'SPEC.md'];
   for (const rf of rootFiles) {
     const full = path.join(ROOT_DIR, rf);
     if (fs.existsSync(full)) ordered.push({ rel: rf, full });
@@ -128,14 +127,13 @@ function collectWikiFiles() {
       if (entry.isDirectory()) {
         scanDir(full, `${relPrefix}/${entry.name}`);
       } else if (entry.name.endsWith('.md')) {
-        if (entry.name === 'master-wiki-bundle.md') continue;
+        if (entry.name === 'master-wiki-bundle.md' || full === path.join(WIKI_DIR, 'log.md')) continue;
         ordered.push({ rel: `${relPrefix}/${entry.name}`, full });
       }
     }
   };
 
   scanDir(WIKI_DIR, 'wiki');
-  scanDir(RAW_DIR, 'raw');
 
   return ordered;
 }
@@ -149,10 +147,10 @@ function buildMasterWikiBundle() {
     chunks.push(`\n\n================================================================================\n# FILE: ${file.rel}\n================================================================================\n\n${body}`);
   }
 
-  const logPath = path.join(ROOT_DIR, 'log.md');
+  const logPath = path.join(WIKI_DIR, 'log.md');
   if (fs.existsSync(logPath)) {
     const logLines = fs.readFileSync(logPath, 'utf8').split(/\r?\n/).slice(-150).join('\n');
-    chunks.push(`\n\n================================================================================\n# FILE: log.md (HISTORIAL Y BITÁCORA RECIENTE)\n================================================================================\n\n${logLines}`);
+    chunks.push(`\n\n================================================================================\n# FILE: wiki/log.md (HISTORIAL Y BITÁCORA RECIENTE)\n================================================================================\n\n${logLines}`);
   }
 
   const rawBody = chunks.join('\n');
@@ -161,7 +159,7 @@ function buildMasterWikiBundle() {
   const header = [
     `# ${MASTER_SOURCE_TITLE} — Compendio Maestro de Conocimiento Xeon-Nexus-Sentinel`,
     `- **Notebook URL:** https://notebook.google.com/notebook/${NOTEBOOK_UUID}`,
-    `- **Arquitectura:** Google OKF v0.2 + Karpathy 3-Layer LLM Wiki (\`raw/\`, \`wiki/\`, \`SPEC.md\`)`,
+    `- **Arquitectura:** Google OKF v0.2 + Karpathy 3-Layer LLM Wiki (\`wiki/\`, \`wiki/raw/\`, \`SPEC.md\`)`,
     `- **Archivos Compilados:** ${files.length + 1}`,
     `- **SHA-256:** \`${sha256}\``,
     `- **Fecha de Compilación:** ${new Date().toISOString()}`,

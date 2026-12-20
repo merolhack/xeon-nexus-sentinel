@@ -488,3 +488,10 @@ Registro cronológico acumulativo (append-only) de decisiones de diseño, tareas
 
 - [2026-12-19] Ingesta modular de control remoto de servicios y vías de envío de prompts (`Next.js + Tailscale`):
    - **Cambios:** creado `wiki/concepts/remote-service-lifecycle-and-prompt-dispatch.md` (línea base verificada: `LiteLLM-Proxy` `Running`, `Ollama` `200`, `dsh web-0.3-test` `401`, Docker `packetstream`/`earnapp`/`telemetry-watcher` activos, Tailscale `Stopped`; matriz de servicios controlables vs no controlables, recomendación de `ollama-agent` en WSL2 Python `3.11+`, comparativa de las 3 vías para enviar prompts a `dsh`/`LiteLLM` y checklist de 4 pasos para la siguiente sesión). Actualizados `index.md` y `log.md`.
+
+
+- [2026-12-19] Reorganización de LLM Wiki (`index.md` y `log.md` movidos a `wiki/`):
+   - **Cambios:** movidos `index.md` → `wiki/index.md` y `log.md` → `wiki/log.md` con `git mv` preservando historial. Actualizados los enlaces internos en `wiki/index.md` a rutas relativas válidas (eliminando prefijos `file:///`), las referencias en `AGENTS.md`, `README.md`, `SPEC.md`, `wiki/synthesis/weekly-telemetry-audit-2026-w49.md`, `wiki/systems/gemini-notebook-authentication.md`, `wiki/systems/passive-income-bandwidth-sharing.md`, `wiki/systems/remote-prompt-dispatch.md` y `wiki/systems/remote-workspace-jobs-and-docker-testing.md`, y las rutas de lectura en `scripts/sync-wiki-to-notebook.mjs`, `scripts/compile-bundle.mjs` y `scripts/export-bundle.mjs`.
+   - **Revisión de `raw/`:** confirmado que `raw/` SÍ es parte de la LLM Wiki (capa inmutable de fuentes según `SPEC.md`, `README.md` y los scripts de compilación/sincronización). Se detectó además una carpeta paralela `wiki/raw/` con 3 documentos adicionales (sin mover, pendiente de decisión del usuario).
+- [2026-12-19] Consolidación de `raw/` → `wiki/raw/`:
+   - **Cambios:** movidos `raw/cloud/` → `wiki/raw/cloud/` y `raw/hardware/` → `wiki/raw/hardware/` con `git mv` y eliminada la carpeta vacía `raw/`. Actualizadas referencias en `AGENTS.md`, `README.md`, `SPEC.md`, `wiki/index.md` y scripts (`sync-wiki-to-notebook.mjs`, `compile-bundle.mjs`, `export-bundle.mjs`).

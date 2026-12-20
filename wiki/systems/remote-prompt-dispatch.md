@@ -173,7 +173,7 @@ Se envió únicamente una pregunta de arquitectura genérica, sin código del re
 
 La comparación anterior documentada en [remote-admin-android-cloud-relay.md](./remote-admin-android-cloud-relay.md) registra una consulta previa de Gemini Notebook que recomendó VPN overlay y SSH/Cockpit para el Xeon, con escritorio remoto como respaldo visual de Windows. Es contexto histórico, no una respuesta obtenida en esta revalidación.
 
-No se enviaron prompts de usuario destinados a ejecutarse en los nodos. La pregunta de arquitectura a NotebookLM sí se intentó con texto genérico saneado, pero no devolvió respuesta. En esa ejecución la sincronización de esta página se difirió porque el sincronizador tenía un timeout de mutación de 120 s. Posteriormente el límite se redujo a 10 s; el resultado de la sincronización selectiva de esta versión se registra en `log.md`.
+No se enviaron prompts de usuario destinados a ejecutarse en los nodos. La pregunta de arquitectura a NotebookLM sí se intentó con texto genérico saneado, pero no devolvió respuesta. En esa ejecución la sincronización de esta página se difirió porque el sincronizador tenía un timeout de mutación de 120 s. Posteriormente el límite se redujo a 10 s; el resultado de la sincronización selectiva de esta versión se registra en `wiki/log.md`.
 
 ## Pasos siguientes y evolución a Fase 2
 

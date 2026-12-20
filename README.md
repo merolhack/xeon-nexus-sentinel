@@ -5,7 +5,7 @@
 [![GitHub Pages Deployment](https://github.com/merolhack/xeon-nexus-sentinel/actions/workflows/deploy.yml/badge.svg)](https://github.com/merolhack/xeon-nexus-sentinel/actions/workflows/deploy.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 [![Google OKF v0.2](https://img.shields.io/badge/Memory-Google%20OKF%20v0.2-emerald)](SPEC.md)
-[![LLM Wiki](https://img.shields.io/badge/Architecture-Karpathy%20LLM%20Wiki-orange)](index.md)
+[![LLM Wiki](https://img.shields.io/badge/Architecture-Karpathy%20LLM%20Wiki-orange)](wiki/index.md)
 
 ---
 
@@ -65,7 +65,7 @@ El ecosistema **Xeon-Nexus-Sentinel** resuelve el desafío de operar y supervisa
 | **Cloud Relay API** | `cloud-relay/` | Koyeb / Zeabur / Render | API REST en Python (FastAPI) que almacena telemetría en memoria volátil y emite tokens JWT |
 | **Agente de Telemetría** | `server/` | AlmaLinux 9 (HP ProLiant) | Daemon en Python que recopila métricas de CPU, RAM, temperatura, IA y minería, y las envía al Relay |
 | **Gobernador de Recursos** | `server/scripts/` | AlmaLinux 9 (HP ProLiant) | Script en bash que vigila el puerto de inferencia de IA y pausa XMRig para evitar saturar el bus de memoria |
-| **Memoria Agéntica** | `wiki/`, `raw/` | Repositorio Git | Base de conocimiento compilada bajo Google OKF v0.2 y sincronizada con Gemini Notebook |
+| **Memoria Agéntica** | `wiki/` | Repositorio Git | Base de conocimiento compilada bajo Google OKF v0.2 y sincronizada con Gemini Notebook |
 
 ---
 
@@ -147,7 +147,7 @@ Asegúrate de habilitar GitHub Pages en el repositorio:
 ## 6. Memoria Agéntica y Reglas Operativas (OKF v0.2)
 
 Este proyecto cuenta con una memoria viva de tres capas según el estándar **Google OKF v0.2**:
-- `raw/`: Fichas técnicas inmutables de procesadores Xeon, HP ProLiant y límites de servicios cloud.
+- `wiki/raw/`: Fichas técnicas inmutables de procesadores Xeon, HP ProLiant y límites de servicios cloud.
 - `wiki/`: Artículos modulares organizados en `systems/`, `concepts/` y `entities/`.
 - `AGENTS.md`: Manual operativo de cumplimiento obligatorio para agentes de IA.
 

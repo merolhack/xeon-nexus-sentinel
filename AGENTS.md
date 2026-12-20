@@ -16,8 +16,8 @@ Este documento establece las **reglas estrictas y de cumplimiento obligatorio** 
 >      * **Secretos (`.env`, tokens, llaves SSH, PII/fiscal) u offline (≤ 1.5 KB):** **`ollama-local`** (`consultar_modelo_local`) con el modelo local **`qwen3:8b-agent`** vía `/api/chat` (`think: false`, `offline_only=True`, **fail-closed** sin fallback a nube). Queda estrictamente prohibido invocar comandos interactivos en consola (`ollama run`) que bloqueen la terminal.
 >
 > 2. **Siempre leer y actualizar la LLM Wiki como memoria del proyecto:**
->    - Antes de analizar o modificar cualquier componente, el agente DEBE leer `index.md` y los artículos relevantes en `wiki/` (`systems/`, `concepts/`, `entities/`).
->    - Al concluir cada tarea o sesión de trabajo, es OBLIGATORIO registrar los cambios en `log.md` y actualizar la página temática de `wiki/` correspondiente para evitar regresiones y pérdida de contexto.
+>    - Antes de analizar o modificar cualquier componente, el agente DEBE leer `wiki/index.md` y los artículos relevantes en `wiki/` (`systems/`, `concepts/`, `entities/`).
+>    - Al concluir cada tarea o sesión de trabajo, es OBLIGATORIO registrar los cambios en `wiki/log.md` y actualizar la página temática de `wiki/` correspondiente para evitar regresiones y pérdida de contexto.
 >
 > 3. **Siempre eliminar archivos `Zone.Identifier`:**
 >    - El entorno híbrido Windows 11 + WSL genera artefactos NTFS de seguridad (archivos `*:Zone.Identifier` o `*Zone.Identifier*`).
@@ -67,7 +67,7 @@ Este documento establece las **reglas estrictas y de cumplimiento obligatorio** 
 | Directorio | Propósito | Tecnologías Clave |
 | :--- | :--- | :--- |
 | `wiki/` | Memoria viva del proyecto según estándar Google OKF v0.2 | Markdown estructurado, Frontmatter YAML |
-| `raw/` | Documentación inmutable de especificaciones y límites | Fichas técnicas de hardware y cuotas Cloud |
+| `wiki/raw/` | Documentación inmutable de especificaciones y límites | Fichas técnicas de hardware y cuotas Cloud |
 | `server/` | Daemon de telemetría y scripts de gobernanza para AlmaLinux 9 | Python 3, Systemd, NUMA, XMRig HTTP API, Ollama |
 | `cloud-relay/` | Microservicio REST público para nubes SaaS gratuitas | Python 3.12, FastAPI, Uvicorn, JWT, Docker |
 | `ollama-agent/` | Agente local de inferencia, accesible solo por Tailscale Serve | Python, FastAPI, autenticación por nodo, allowlist Ollama, SSE |
@@ -92,7 +92,7 @@ Este documento establece las **reglas estrictas y de cumplimiento obligatorio** 
 [Inicio de Tarea]
        │
        ▼
-1. Consultar LLM Wiki (index.md y wiki/) + Codebase Memory (si no indexado: index_repository; luego search_graph)
+1. Consultar LLM Wiki (wiki/index.md y wiki/) + Codebase Memory (si no indexado: index_repository; luego search_graph)
        │
        ▼
 2. Delegar tareas secundarias vía `ai-router` → `delegar_ia(prompt, task_type, sensitive)` (`groq-cloud` / `nvidia-nim` / `ollama-local` `qwen3:8b-agent` ≤ 1.5 KB)
@@ -107,7 +107,7 @@ Este documento establece las **reglas estrictas y de cumplimiento obligatorio** 
 5. Ejecutar validaciones y pruebas locales (Next.js export, Python syntax, `ops:ledger`)
        │
        ▼
-6. Actualizar documentación viva: wiki/, log.md e index.md
+6. Actualizar documentación viva: wiki/, wiki/log.md y wiki/index.md
        │
        ▼
 7. Actualizar Codebase Memory (index_repository)

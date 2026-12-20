@@ -5,7 +5,7 @@ import crypto from 'crypto';
 const ROOT_DIR = process.cwd();
 const files = [];
 
-for (const rf of ['AGENTS.md', 'SPEC.md', 'index.md']) {
+for (const rf of ['AGENTS.md', 'SPEC.md']) {
   const p = path.join(ROOT_DIR, rf);
   if (fs.existsSync(p)) files.push({ rel: rf, full: p });
 }
@@ -17,22 +17,21 @@ const scanDir = (dirPath, relPrefix) => {
     const full = path.join(dirPath, entry.name);
     if (entry.isDirectory()) {
       scanDir(full, `${relPrefix}/${entry.name}`);
-    } else if (entry.name.endsWith('.md') && entry.name !== 'master-wiki-bundle.md') {
+    } else if (entry.name.endsWith('.md') && entry.name !== 'master-wiki-bundle.md' && full !== path.join(ROOT_DIR, 'wiki', 'log.md')) {
       files.push({ rel: `${relPrefix}/${entry.name}`, full });
     }
   }
 };
 
 scanDir(path.join(ROOT_DIR, 'wiki'), 'wiki');
-scanDir(path.join(ROOT_DIR, 'raw'), 'raw');
 
 const chunks = [];
 for (const f of files) {
   chunks.push(`\n\n================================================================================\n# FILE: ${f.rel}\n================================================================================\n\n${fs.readFileSync(f.full, 'utf8').trim()}`);
 }
 
-if (fs.existsSync(path.join(ROOT_DIR, 'log.md'))) {
-  chunks.push(`\n\n================================================================================\n# FILE: log.md\n================================================================================\n\n${fs.readFileSync(path.join(ROOT_DIR, 'log.md'), 'utf8')}`);
+if (fs.existsSync(path.join(ROOT_DIR, 'wiki', 'log.md'))) {
+  chunks.push(`\n\n================================================================================\n# FILE: wiki/log.md\n================================================================================\n\n${fs.readFileSync(path.join(ROOT_DIR, 'wiki', 'log.md'), 'utf8')}`);
 }
 
 const rawBody = chunks.join('\n');

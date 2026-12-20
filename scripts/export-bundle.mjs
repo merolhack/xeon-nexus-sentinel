@@ -2,7 +2,7 @@ import fs from 'fs';
 import path from 'path';
 
 const root = process.cwd();
-const files = ['AGENTS.md', 'SPEC.md', 'index.md', 'log.md'];
+const files = ['AGENTS.md', 'SPEC.md'];
 let out = '# XEON-NEXUS-SENTINEL-LLM-WIKI-MASTER.md\n- Cuaderno Oficial: https://notebook.google.com/notebook/1bd607be-628c-4228-a1f5-5b4f5dd59093\n- Arquitectura: Google OKF v0.2 + Karpathy LLM Wiki\n';
 
 for (const f of files) {
@@ -25,7 +25,6 @@ const scan = (dir, prefix) => {
 };
 
 scan(path.join(root, 'wiki'), 'wiki');
-scan(path.join(root, 'raw'), 'raw');
 
 const outPath = path.join(root, 'wiki', 'master-wiki-bundle.md');
 fs.writeFileSync(outPath, out, 'utf8');

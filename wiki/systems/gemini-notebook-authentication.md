@@ -115,7 +115,7 @@ En la misma sesión, la consulta local a `qwen3:8b-8k` en `localhost:11434` agot
 
 ## Ingesta del bundle maestro — 2026-11-30
 
-El bundle generado contiene 38 documentos y 308187 caracteres: `AGENTS.md`, `SPEC.md`, `index.md`, las páginas Markdown de `wiki/` y `raw/`, y las últimas 150 líneas de `log.md`. No incluye código fuente ni `.env`. Antes de cargarlo se redactaron credenciales históricas de las páginas incluidas; el escaneo local no encontró firmas conocidas de credenciales, asignaciones activas, correo ni identificadores/IP de Tailscale. Las direcciones IPv4 privadas de la topología LAN permanecen en la documentación para conservar el contexto de red; no se incluye la IP del teléfono.
+El bundle generado contiene 38 documentos y 308187 caracteres: `AGENTS.md`, `SPEC.md`, `wiki/index.md`, las páginas Markdown de `wiki/` y `raw/`, y las últimas 150 líneas de `wiki/log.md`. No incluye código fuente ni `.env`. Antes de cargarlo se redactaron credenciales históricas de las páginas incluidas; el escaneo local no encontró firmas conocidas de credenciales, asignaciones activas, correo ni identificadores/IP de Tailscale. Las direcciones IPv4 privadas de la topología LAN permanecen en la documentación para conservar el contexto de red; no se incluye la IP del teléfono.
 
 La llamada de carga completa agotó el límite de 10 segundos. La consulta posterior encontró 161 fuentes en total y seis fuentes Xeon, con dos fuentes tituladas `XEON-NEXUS-SENTINEL-LLM-WIKI-MASTER.md`. El aumento del conteo confirma que se registró otra fuente, pero no se leyó su contenido remoto y la fuente anterior no se eliminó. No repetir la carga ni borrar una versión hasta poder distinguirlas con una lectura segura.
 

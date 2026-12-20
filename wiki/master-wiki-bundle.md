@@ -1,9 +1,9 @@
 # XEON-NEXUS-SENTINEL-LLM-WIKI-MASTER.md — Compendio Maestro de Conocimiento Xeon-Nexus-Sentinel
 - **Notebook URL:** https://notebook.google.com/notebook/1bd607be-628c-4228-a1f5-5b4f5dd59093
-- **Arquitectura:** Google OKF v0.2 + Karpathy 3-Layer LLM Wiki (`raw/`, `wiki/`, `SPEC.md`)
-- **Archivos Compilados:** 59
-- **SHA-256:** `3dc1a0b226ee6a4f4b6103d96ae6410298452e5a76f5b76462032719e30fbbd6`
-- **Fecha de Compilación:** 2026-12-20T04:44:11.661Z
+- **Arquitectura:** Google OKF v0.2 + Karpathy 3-Layer LLM Wiki (`wiki/`, `wiki/raw/`, `SPEC.md`)
+- **Archivos Compilados:** 60
+- **SHA-256:** `1a6cf5f29857ea83569807a278fe9ec6bdbbe1c6d321619a4f6d2f9c3d234819`
+- **Fecha de Compilación:** 2026-12-20T05:50:03.298Z
 
 
 ================================================================================
@@ -28,8 +28,8 @@ Este documento establece las **reglas estrictas y de cumplimiento obligatorio** 
 >      * **Secretos (`.env`, tokens, llaves SSH, PII/fiscal) u offline (≤ 1.5 KB):** **`ollama-local`** (`consultar_modelo_local`) con el modelo local **`qwen3:8b-agent`** vía `/api/chat` (`think: false`, `offline_only=True`, **fail-closed** sin fallback a nube). Queda estrictamente prohibido invocar comandos interactivos en consola (`ollama run`) que bloqueen la terminal.
 >
 > 2. **Siempre leer y actualizar la LLM Wiki como memoria del proyecto:**
->    - Antes de analizar o modificar cualquier componente, el agente DEBE leer `index.md` y los artículos relevantes en `wiki/` (`systems/`, `concepts/`, `entities/`).
->    - Al concluir cada tarea o sesión de trabajo, es OBLIGATORIO registrar los cambios en `log.md` y actualizar la página temática de `wiki/` correspondiente para evitar regresiones y pérdida de contexto.
+>    - Antes de analizar o modificar cualquier componente, el agente DEBE leer `wiki/index.md` y los artículos relevantes en `wiki/` (`systems/`, `concepts/`, `entities/`).
+>    - Al concluir cada tarea o sesión de trabajo, es OBLIGATORIO registrar los cambios en `wiki/log.md` y actualizar la página temática de `wiki/` correspondiente para evitar regresiones y pérdida de contexto.
 >
 > 3. **Siempre eliminar archivos `Zone.Identifier`:**
 >    - El entorno híbrido Windows 11 + WSL genera artefactos NTFS de seguridad (archivos `*:Zone.Identifier` o `*Zone.Identifier*`).
@@ -79,7 +79,7 @@ Este documento establece las **reglas estrictas y de cumplimiento obligatorio** 
 | Directorio | Propósito | Tecnologías Clave |
 | :--- | :--- | :--- |
 | `wiki/` | Memoria viva del proyecto según estándar Google OKF v0.2 | Markdown estructurado, Frontmatter YAML |
-| `raw/` | Documentación inmutable de especificaciones y límites | Fichas técnicas de hardware y cuotas Cloud |
+| `wiki/raw/` | Documentación inmutable de especificaciones y límites | Fichas técnicas de hardware y cuotas Cloud |
 | `server/` | Daemon de telemetría y scripts de gobernanza para AlmaLinux 9 | Python 3, Systemd, NUMA, XMRig HTTP API, Ollama |
 | `cloud-relay/` | Microservicio REST público para nubes SaaS gratuitas | Python 3.12, FastAPI, Uvicorn, JWT, Docker |
 | `ollama-agent/` | Agente local de inferencia, accesible solo por Tailscale Serve | Python, FastAPI, autenticación por nodo, allowlist Ollama, SSE |
@@ -104,7 +104,7 @@ Este documento establece las **reglas estrictas y de cumplimiento obligatorio** 
 [Inicio de Tarea]
        │
        ▼
-1. Consultar LLM Wiki (index.md y wiki/) + Codebase Memory (si no indexado: index_repository; luego search_graph)
+1. Consultar LLM Wiki (wiki/index.md y wiki/) + Codebase Memory (si no indexado: index_repository; luego search_graph)
        │
        ▼
 2. Delegar tareas secundarias vía `ai-router` → `delegar_ia(prompt, task_type, sensitive)` (`groq-cloud` / `nvidia-nim` / `ollama-local` `qwen3:8b-agent` ≤ 1.5 KB)
@@ -119,7 +119,7 @@ Este documento establece las **reglas estrictas y de cumplimiento obligatorio** 
 5. Ejecutar validaciones y pruebas locales (Next.js export, Python syntax, `ops:ledger`)
        │
        ▼
-6. Actualizar documentación viva: wiki/, log.md e index.md
+6. Actualizar documentación viva: wiki/, wiki/log.md y wiki/index.md
        │
        ▼
 7. Actualizar Codebase Memory (index_repository)
@@ -144,11 +144,11 @@ Este repositorio implementa el estándar **Google Open Knowledge Format (OKF v0.
 
 ## 2. Taxonomía de Documentos
 
-Toda la base de conocimiento en `wiki/` y `raw/` se clasifica en los siguientes tipos formales:
+Toda la base de conocimiento en `wiki/` se clasifica en los siguientes tipos formales:
 
 | Tipo | Directorio | Descripción | Mutabilidad |
 | :--- | :--- | :--- | :--- |
-| `raw` | `raw/` | Documentos fuente inmutables, manuales de fabricante y especificaciones técnicas | Solo lectura (Inmutable) |
+| `raw` | `wiki/raw/` | Documentos fuente inmutables, manuales de fabricante y especificaciones técnicas | Solo lectura (Inmutable) |
 | `system` | `wiki/systems/` | Componentes de software y servicios ejecutables del ecosistema | Versionado continuo |
 | `concept` | `wiki/concepts/` | Principios teóricos, decisiones de diseño, algoritmos y protocolos | Versionado continuo |
 | `entity` | `wiki/entities/` | Nodos físicos, servidores, dispositivos y recursos computacionales | Versionado continuo |
@@ -171,13 +171,13 @@ updated: YYYY-MM-DD
 
 ## 4. Estructura de Navegación del Grafo
 
-- **`index.md`**: Punto de entrada canónico del agente. Contiene el mapa de relaciones entre sistemas, conceptos y entidades físicas.
-- **`log.md`**: Bitácora cronológica acumulativa (append-only) que documenta las sesiones de trabajo, decisiones arquitectónicas y cambios de infraestructura.
+- **`wiki/index.md`**: Punto de entrada canónico del agente. Contiene el mapa de relaciones entre sistemas, conceptos y entidades físicas.
+- **`wiki/log.md`**: Bitácora cronológica acumulativa (append-only) que documenta las sesiones de trabajo, decisiones arquitectónicas y cambios de infraestructura.
 - **`AGENTS.md`**: Manual de conducta y directivas operacionales del agente.
 
 
 ================================================================================
-# FILE: index.md
+# FILE: wiki/index.md
 ================================================================================
 
 # Índice Maestro del Grafo de Conocimiento (LLM Wiki)
@@ -189,7 +189,7 @@ Bienvenido a la memoria central de **Xeon-Nexus-Sentinel**. Este índice es la r
 ## 🗺️ Mapa de Navegación del Ecosistema
 
 ```text
-                           [index.md] (Raíz)
+                           [wiki/index.md]
                                │
        ┌───────────────────────┼───────────────────────┐
        ▼                       ▼                       ▼
@@ -199,7 +199,7 @@ Bienvenido a la memoria central de **Xeon-Nexus-Sentinel**. Este índice es la r
   - nextjs-dashboard     - static-client-auth
                                │
                                ▼
-                         [raw/ Documentación Inmutable]
+                         [wiki/raw/ Documentación Inmutable]
                          - hp-ml150-g6-specs
                          - intel-xeon-lga1366
                          - free-tier-limits
@@ -210,76 +210,76 @@ Bienvenido a la memoria central de **Xeon-Nexus-Sentinel**. Este índice es la r
 ## 📚 Catálogo de Documentos Compilados
 
 ### 1. Sistemas Operacionales (`wiki/systems/`)
-* [almalinux-daemon.md](file:///wiki/systems/almalinux-daemon.md) — Agente en Python para recolección de telemetría de hardware y estado de procesos.
-* [cloud-relay-api.md](file:///wiki/systems/cloud-relay-api.md) — Microservicio FastAPI para ingestión de telemetría y emisión de tokens de acceso en nubes gratuitas.
-* [remote-admin-android-cloud-relay.md](file:///wiki/systems/remote-admin-android-cloud-relay.md) — Viabilidad del Cloud Relay como plano de control y acceso seguro desde Android con VPN, SSH/Cockpit y escritorio remoto.
-* [remote-admin-setup-scripts.md](file:///wiki/systems/remote-admin-setup-scripts.md) — Enrolamiento Tailscale de Android y setup de Tailscale/OpenSSH restringido para Windows 11 y AlmaLinux 9, con auditorías y pruebas desde Telcel.
-* [remote-prompt-dispatch.md](file:///wiki/systems/remote-prompt-dispatch.md) — Diseño e implementación del envío autenticado de prompts, orquestación híbrida (Ollama/Groq/NVIDIA) y lectura controlada de proyectos WSL por Tailscale.
-* [remote-workspace-jobs-and-docker-testing.md](file:///wiki/systems/remote-workspace-jobs-and-docker-testing.md) — Análisis de ejecución remota en Fase 2, estado de Docker Desktop en Windows 11/WSL2 y diseño de Jobs asíncronos con allowlist para pruebas.
-* [remote-mcp-over-tailscale.md](file:///wiki/systems/remote-mcp-over-tailscale.md) — Diferencia entre MCP stdio y HTTP remoto, publicación privada con Tailscale Serve y configuración para VS Code Copilot.
-* [passive-income-bandwidth-sharing.md](file:///wiki/systems/passive-income-bandwidth-sharing.md) — Stack PacketStream + EarnApp (Docker), estado operativo y diseño de monitoreo remoto de contenedores y ganancias en el dashboard (README: `passive-income/README.md`).
-* [nextjs-dashboard.md](file:///wiki/systems/nextjs-dashboard.md) — Frontend estático exportado para GitHub Pages con panel interactivo y gráficos en tiempo real.
-* [headless-pxe-netboot.md](file:///wiki/systems/headless-pxe-netboot.md) — Servidor PXE/TFTP/HTTP autónomo y pipeline de despliegue desatendido para servidores sin monitor ni teclado.
-* [local-autonomous-agent-stack-vixl-litellm.md](file:///wiki/systems/local-autonomous-agent-stack-vixl-litellm.md) — Stack de agente autónomo local con Vixl IDE, Aider CLI, LiteLLM Proxy, Ollama y servidores MCP.
-* [litellm-opentelemetry-jaeger-observability.md](file:///wiki/systems/litellm-opentelemetry-jaeger-observability.md) — Trazado distribuido de LiteLLM con OpenTelemetry (`otlp_http` `:4318`) y Jaeger All-in-One (`:16686`).
-* [LiteLLM multi-provider runbook](file:///wiki/runbooks/dsh-litellm-multi-provider.md) — Routing config for Ollama, NIM, Groq, optional OpenRouter
-* [deepseek-harness-dsh.md](wiki/systems/deepseek-harness-dsh.md) — Instalación `@deepseek-ai/dsh@0.3.0-rc.4` en WSL2, aislamiento `web-0.3-test`, composición Cordis, advertencias `allowScripts` y catálogo LiteLLM.
-* [dsh-orchestrator-plugin.md](wiki/systems/dsh-orchestrator-plugin.md) — Arquitectura planner-executor-review (`@aiwayds/dsh-orchestrator@1.8.1`), sincronización dual de config y riesgos en capas gratuitas.
-* [dsh-local-scripts-and-automation.md](wiki/systems/dsh-local-scripts-and-automation.md) — Auditoría de `~/.dsh/`: `start-dsh-clean.sh`, `orchestrate-feature.py`, `migrate_dsh_llm_pi_ai.py`, perfiles y discrepancias detectadas.
-* [agent-orchestration-bench.md](wiki/systems/agent-orchestration-bench.md) — Banco paralelo: LiteLLM nativo Windows (`custom_callbacks.py`, puente `:4001`), 6 alias, límites gratuitos, Codebase Memory `0.9.0` y resultados empíricos `n=10`.
-* [ai-usage-observability-pipeline.md](wiki/systems/ai-usage-observability-pipeline.md) — Fase P1: `ai_usage_collector.py`, tabla `llm_usage_hourly`, `/api/ai/usage` + `/api/ai/summary` y panel `AiUsagePanel.tsx`.
-* [ollama-agent-litellm-cbm-bridge.md](wiki/systems/ollama-agent-litellm-cbm-bridge.md) — Fase P2: prefijo `litellm:<alias>` (fail-closed a Ollama) y bridge read-only `/api/cbm/*` para Codebase Memory.
-* [dsh-remote-control-plane.md](wiki/systems/dsh-remote-control-plane.md) — Fase P3: cola secuencial de 1 worker (`dsh_runner.py`), tabla `agent_runs`, `sync_dsh_runs.py` y panel `AgentRunsPanel.tsx`.
-* [hybrid-cloud-inference-nvidia-nim.md](file:///wiki/systems/hybrid-cloud-inference-nvidia-nim.md) — Topología de inferencia híbrida con NVIDIA NIM, Moonshot Kimi K3 Pro (1M contexto) y LiteLLM Proxy.
-* [github-copilot-byok-nvidia-groq.md](file:///wiki/systems/github-copilot-byok-nvidia-groq.md) — Diferencia entre el catálogo de Copilot y BYOK de VS Code para enrutar modelos NVIDIA NIM/Groq por LiteLLM; incluye resultados de validación local.
-* [gemini-notebook-authentication.md](file:///wiki/systems/gemini-notebook-authentication.md) — Autenticación del MCP de NotebookLM y diferencias entre ejecutar la sincronización en Windows y WSL.
+* [almalinux-daemon.md](systems/almalinux-daemon.md) — Agente en Python para recolección de telemetría de hardware y estado de procesos.
+* [cloud-relay-api.md](systems/cloud-relay-api.md) — Microservicio FastAPI para ingestión de telemetría y emisión de tokens de acceso en nubes gratuitas.
+* [remote-admin-android-cloud-relay.md](systems/remote-admin-android-cloud-relay.md) — Viabilidad del Cloud Relay como plano de control y acceso seguro desde Android con VPN, SSH/Cockpit y escritorio remoto.
+* [remote-admin-setup-scripts.md](systems/remote-admin-setup-scripts.md) — Enrolamiento Tailscale de Android y setup de Tailscale/OpenSSH restringido para Windows 11 y AlmaLinux 9, con auditorías y pruebas desde Telcel.
+* [remote-prompt-dispatch.md](systems/remote-prompt-dispatch.md) — Diseño e implementación del envío autenticado de prompts, orquestación híbrida (Ollama/Groq/NVIDIA) y lectura controlada de proyectos WSL por Tailscale.
+* [remote-workspace-jobs-and-docker-testing.md](systems/remote-workspace-jobs-and-docker-testing.md) — Análisis de ejecución remota en Fase 2, estado de Docker Desktop en Windows 11/WSL2 y diseño de Jobs asíncronos con allowlist para pruebas.
+* [remote-mcp-over-tailscale.md](systems/remote-mcp-over-tailscale.md) — Diferencia entre MCP stdio y HTTP remoto, publicación privada con Tailscale Serve y configuración para VS Code Copilot.
+* [passive-income-bandwidth-sharing.md](systems/passive-income-bandwidth-sharing.md) — Stack PacketStream + EarnApp (Docker), estado operativo y diseño de monitoreo remoto de contenedores y ganancias en el dashboard (README: `passive-income/README.md`).
+* [nextjs-dashboard.md](systems/nextjs-dashboard.md) — Frontend estático exportado para GitHub Pages con panel interactivo y gráficos en tiempo real.
+* [headless-pxe-netboot.md](systems/headless-pxe-netboot.md) — Servidor PXE/TFTP/HTTP autónomo y pipeline de despliegue desatendido para servidores sin monitor ni teclado.
+* [local-autonomous-agent-stack-vixl-litellm.md](systems/local-autonomous-agent-stack-vixl-litellm.md) — Stack de agente autónomo local con Vixl IDE, Aider CLI, LiteLLM Proxy, Ollama y servidores MCP.
+* [litellm-opentelemetry-jaeger-observability.md](systems/litellm-opentelemetry-jaeger-observability.md) — Trazado distribuido de LiteLLM con OpenTelemetry (`otlp_http` `:4318`) y Jaeger All-in-One (`:16686`).
+* [LiteLLM multi-provider runbook](runbooks/dsh-litellm-multi-provider.md) — Routing config for Ollama, NIM, Groq, optional OpenRouter
+* [deepseek-harness-dsh.md](systems/deepseek-harness-dsh.md) — Instalación `@deepseek-ai/dsh@0.3.0-rc.4` en WSL2, aislamiento `web-0.3-test`, composición Cordis, advertencias `allowScripts` y catálogo LiteLLM.
+* [dsh-orchestrator-plugin.md](systems/dsh-orchestrator-plugin.md) — Arquitectura planner-executor-review (`@aiwayds/dsh-orchestrator@1.8.1`), sincronización dual de config y riesgos en capas gratuitas.
+* [dsh-local-scripts-and-automation.md](systems/dsh-local-scripts-and-automation.md) — Auditoría de `~/.dsh/`: `start-dsh-clean.sh`, `orchestrate-feature.py`, `migrate_dsh_llm_pi_ai.py`, perfiles y discrepancias detectadas.
+* [agent-orchestration-bench.md](systems/agent-orchestration-bench.md) — Banco paralelo: LiteLLM nativo Windows (`custom_callbacks.py`, puente `:4001`), 6 alias, límites gratuitos, Codebase Memory `0.9.0` y resultados empíricos `n=10`.
+* [ai-usage-observability-pipeline.md](systems/ai-usage-observability-pipeline.md) — Fase P1: `ai_usage_collector.py`, tabla `llm_usage_hourly`, `/api/ai/usage` + `/api/ai/summary` y panel `AiUsagePanel.tsx`.
+* [ollama-agent-litellm-cbm-bridge.md](systems/ollama-agent-litellm-cbm-bridge.md) — Fase P2: prefijo `litellm:<alias>` (fail-closed a Ollama) y bridge read-only `/api/cbm/*` para Codebase Memory.
+* [dsh-remote-control-plane.md](systems/dsh-remote-control-plane.md) — Fase P3: cola secuencial de 1 worker (`dsh_runner.py`), tabla `agent_runs`, `sync_dsh_runs.py` y panel `AgentRunsPanel.tsx`.
+* [hybrid-cloud-inference-nvidia-nim.md](systems/hybrid-cloud-inference-nvidia-nim.md) — Topología de inferencia híbrida con NVIDIA NIM, Moonshot Kimi K3 Pro (1M contexto) y LiteLLM Proxy.
+* [github-copilot-byok-nvidia-groq.md](systems/github-copilot-byok-nvidia-groq.md) — Diferencia entre el catálogo de Copilot y BYOK de VS Code para enrutar modelos NVIDIA NIM/Groq por LiteLLM; incluye resultados de validación local.
+* [gemini-notebook-authentication.md](systems/gemini-notebook-authentication.md) — Autenticación del MCP de NotebookLM y diferencias entre ejecutar la sincronización en Windows y WSL.
 
 ### 2. Conceptos y Protocolos de Ingeniería (`wiki/concepts/`)
-* [cpu-inference-tuning.md](file:///wiki/concepts/cpu-inference-tuning.md) — Optimización de inferencia cuantizada (GGUF Q4_K_M) en arquitecturas Intel Xeon legadas sin AVX2.
-* [randomx-cache-isolation.md](file:///wiki/concepts/randomx-cache-isolation.md) — Regla de afinidad y memoria caché L3 (2 MB por hilo) para minería RandomX y gobernanza con IA.
-* [static-client-auth.md](file:///wiki/concepts/static-client-auth.md) — Esquema de autenticación criptográfica en el cliente mediante Web Crypto API y tokens JWT.
-* [secrets-management-and-gitguardian.md](file:///wiki/concepts/secrets-management-and-gitguardian.md) — Gestión segura de credenciales, política de cero secretos y validación con GitGuardian y pre-commit hooks.
-* [storage-optimization-and-gdrive-backup.md](file:///wiki/concepts/storage-optimization-and-gdrive-backup.md) — Optimización de disco local (Windows 11 / WSL2) y respaldos seguros en Google Drive con rclone (5 TiB).
-* [execution-timeouts-and-anti-hang-patterns.md](file:///wiki/concepts/execution-timeouts-and-anti-hang-patterns.md) — Políticas estrictas de timeout y patrones anti-bloqueo en comandos de red y diagnóstico del agente.
-* [strata-vs-ollama-inference.md](file:///wiki/concepts/strata-vs-ollama-inference.md) — Análisis arquitectónico de Strata Frameworks (MoE Qwen3.8/GLM), jerarquía de memoria y viabilidad frente a Ollama en CPU Xeon Nehalem.
-* [server-memory-and-bios-governance.md](file:///wiki/concepts/server-memory-and-bios-governance.md) — Gobernanza de memoria DDR3 ECC (RDIMM vs UDIMM), reglas de coexistencia y configuración de arranque en BIOS y Smart Array P410.
-* [headless-boot-diagnostics-and-telemetry.md](file:///wiki/concepts/headless-boot-diagnostics-and-telemetry.md) — Diagnóstico de arranque sin monitor, telemetría de capa física PHY (100M/1G) y automatización de inicio iPXE (sanboot).
-* [local-vlm-hallucinations-and-autonomous-harness-limits.md](file:///wiki/concepts/local-vlm-hallucinations-and-autonomous-harness-limits.md) — Límites de modelos VLM locales (8B), riesgos en harnesses autónomos y la paradoja de la verificación humana.
-* [dual-mcp-governance-ollama-and-nvidia.md](file:///wiki/concepts/dual-mcp-governance-ollama-and-nvidia.md) — Gobernanza dual de inferencia secundaria (Ollama Local vs NVIDIA NIM) y mandato de auto-indexación en Codebase Memory.
-* [vixl-agent-no-response-troubleshooting.md](file:///wiki/concepts/vixl-agent-no-response-troubleshooting.md) — Diagnóstico de turnos agénticos sin respuesta, tool calls ausentes y fallos de sandbox en Vixl.
-* [token-orchestration-and-budget.md](file:///wiki/concepts/token-orchestration-and-budget.md) — Matriz de asignación por categoría, bloques de contexto por stack, telemetría JSONL (alerta 20%) y extracción granular `#L<inicio>-L<fin>`.
-* [dsh-remote-connection-and-security.md](wiki/concepts/dsh-remote-connection-and-security.md) — Diagnóstico de la advertencia loopback (`127.0.0.1:3080`) en `dsh web`, rechazo de wildcards (`--host`) y acceso multi-dispositivo seguro con Tailscale.
-* [unified-remote-ai-agent-stack.md](wiki/concepts/unified-remote-ai-agent-stack.md) — Arquitectura en 3 planos (Zero Trust) y hoja de ruta P0–P3 para conectar Next.js con `dsh`, Codebase Memory, LiteLLM, Supabase, Render, NVIDIA NIM, Groq y Ollama.
-* [remote-service-lifecycle-and-prompt-dispatch.md](wiki/concepts/remote-service-lifecycle-and-prompt-dispatch.md) — Matriz de servicios controlables desde Next.js + Tailscale (Windows vs WSL2), 3 vías para enviar prompts a `dsh`/LiteLLM y checklist operativo.
+* [cpu-inference-tuning.md](concepts/cpu-inference-tuning.md) — Optimización de inferencia cuantizada (GGUF Q4_K_M) en arquitecturas Intel Xeon legadas sin AVX2.
+* [randomx-cache-isolation.md](concepts/randomx-cache-isolation.md) — Regla de afinidad y memoria caché L3 (2 MB por hilo) para minería RandomX y gobernanza con IA.
+* [static-client-auth.md](concepts/static-client-auth.md) — Esquema de autenticación criptográfica en el cliente mediante Web Crypto API y tokens JWT.
+* [secrets-management-and-gitguardian.md](concepts/secrets-management-and-gitguardian.md) — Gestión segura de credenciales, política de cero secretos y validación con GitGuardian y pre-commit hooks.
+* [storage-optimization-and-gdrive-backup.md](concepts/storage-optimization-and-gdrive-backup.md) — Optimización de disco local (Windows 11 / WSL2) y respaldos seguros en Google Drive con rclone (5 TiB).
+* [execution-timeouts-and-anti-hang-patterns.md](concepts/execution-timeouts-and-anti-hang-patterns.md) — Políticas estrictas de timeout y patrones anti-bloqueo en comandos de red y diagnóstico del agente.
+* [strata-vs-ollama-inference.md](concepts/strata-vs-ollama-inference.md) — Análisis arquitectónico de Strata Frameworks (MoE Qwen3.8/GLM), jerarquía de memoria y viabilidad frente a Ollama en CPU Xeon Nehalem.
+* [server-memory-and-bios-governance.md](concepts/server-memory-and-bios-governance.md) — Gobernanza de memoria DDR3 ECC (RDIMM vs UDIMM), reglas de coexistencia y configuración de arranque en BIOS y Smart Array P410.
+* [headless-boot-diagnostics-and-telemetry.md](concepts/headless-boot-diagnostics-and-telemetry.md) — Diagnóstico de arranque sin monitor, telemetría de capa física PHY (100M/1G) y automatización de inicio iPXE (sanboot).
+* [local-vlm-hallucinations-and-autonomous-harness-limits.md](concepts/local-vlm-hallucinations-and-autonomous-harness-limits.md) — Límites de modelos VLM locales (8B), riesgos en harnesses autónomos y la paradoja de la verificación humana.
+* [dual-mcp-governance-ollama-and-nvidia.md](concepts/dual-mcp-governance-ollama-and-nvidia.md) — Gobernanza dual de inferencia secundaria (Ollama Local vs NVIDIA NIM) y mandato de auto-indexación en Codebase Memory.
+* [vixl-agent-no-response-troubleshooting.md](concepts/vixl-agent-no-response-troubleshooting.md) — Diagnóstico de turnos agénticos sin respuesta, tool calls ausentes y fallos de sandbox en Vixl.
+* [token-orchestration-and-budget.md](concepts/token-orchestration-and-budget.md) — Matriz de asignación por categoría, bloques de contexto por stack, telemetría JSONL (alerta 20%) y extracción granular `#L<inicio>-L<fin>`.
+* [dsh-remote-connection-and-security.md](concepts/dsh-remote-connection-and-security.md) — Diagnóstico de la advertencia loopback (`127.0.0.1:3080`) en `dsh web`, rechazo de wildcards (`--host`) y acceso multi-dispositivo seguro con Tailscale.
+* [unified-remote-ai-agent-stack.md](concepts/unified-remote-ai-agent-stack.md) — Arquitectura en 3 planos (Zero Trust) y hoja de ruta P0–P3 para conectar Next.js con `dsh`, Codebase Memory, LiteLLM, Supabase, Render, NVIDIA NIM, Groq y Ollama.
+* [remote-service-lifecycle-and-prompt-dispatch.md](concepts/remote-service-lifecycle-and-prompt-dispatch.md) — Matriz de servicios controlables desde Next.js + Tailscale (Windows vs WSL2), 3 vías para enviar prompts a `dsh`/LiteLLM y checklist operativo.
 
 ### 2.1. Guías y Síntesis (`wiki/guides/`, `wiki/synthesis/`)
-* [wiki/guides/README.md](file:///wiki/guides/README.md) — Índice de guías operativas paso a paso.
-* [tailscale-proliant-enrollment.md](file:///wiki/guides/tailscale-proliant-enrollment.md) — Guía reproducible y rollback para enrolar el HP ProLiant ML150 G6 en Tailscale.
-* [wiki/synthesis/README.md](file:///wiki/synthesis/README.md) — Índice de síntesis transversales del ecosistema.
-* [weekly-telemetry-audit-2026-w49.md](file:///wiki/synthesis/weekly-telemetry-audit-2026-w49.md) — Auditoría semanal de telemetría JSONL (2026 W49): consumo por proveedor, latencias y tasa de fallback.
-* [telemetry-evolution-and-external-consumers.md](file:///wiki/synthesis/telemetry-evolution-and-external-consumers.md) — Indicadores antes/después (colectores, relay, Supabase, dashboard) y contrato de lectura para DeepSeek harness (`dsh`) y otros servicios externos.
+* [wiki/guides/README.md](guides/README.md) — Índice de guías operativas paso a paso.
+* [tailscale-proliant-enrollment.md](guides/tailscale-proliant-enrollment.md) — Guía reproducible y rollback para enrolar el HP ProLiant ML150 G6 en Tailscale.
+* [wiki/synthesis/README.md](synthesis/README.md) — Índice de síntesis transversales del ecosistema.
+* [weekly-telemetry-audit-2026-w49.md](synthesis/weekly-telemetry-audit-2026-w49.md) — Auditoría semanal de telemetría JSONL (2026 W49): consumo por proveedor, latencias y tasa de fallback.
+* [telemetry-evolution-and-external-consumers.md](synthesis/telemetry-evolution-and-external-consumers.md) — Indicadores antes/después (colectores, relay, Supabase, dashboard) y contrato de lectura para DeepSeek harness (`dsh`) y otros servicios externos.
 
 ### 3. Entidades de Hardware e Infraestructura (`wiki/entities/`)
-* [hp-server-node.md](file:///wiki/entities/hp-server-node.md) — Servidor empresarial HP ProLiant ML150 G6 en modo headless con AlmaLinux 9 Minimal.
-* [windows-laptop-node.md](file:///wiki/entities/windows-laptop-node.md) — Estación de trabajo Windows 11 con Antigravity IDE, Ollama y consola de administración remota.
+* [hp-server-node.md](entities/hp-server-node.md) — Servidor empresarial HP ProLiant ML150 G6 en modo headless con AlmaLinux 9 Minimal.
+* [windows-laptop-node.md](entities/windows-laptop-node.md) — Estación de trabajo Windows 11 con Antigravity IDE, Ollama y consola de administración remota.
 
-### 4. Especificaciones y Referencias Inmutables (`raw/`)
-* [hp-ml150-g6-specs.md](file:///raw/hardware/hp-ml150-g6-specs.md) — Manual de especificaciones y capacidades del servidor HP ProLiant ML150 G6.
-* [intel-xeon-lga1366.md](file:///raw/hardware/intel-xeon-lga1366.md) — Características de arquitectura Nehalem/Westmere (SSE4.2, NUMA triple canal).
-* [free-tier-limits.md](file:///raw/cloud/free-tier-limits.md) — Cuotas y límites operativos de Koyeb, Zeabur, Render y GitHub Pages.
-* [mystnodes-deployment.md](file:///wiki/raw/mystnodes-deployment.md) — Guía de despliegue de nodos MystNodes en Windows 11 y AlmaLinux 9.
+### 4. Especificaciones y Referencias Inmutables (`wiki/raw/`)
+* [hp-ml150-g6-specs.md](raw/hardware/hp-ml150-g6-specs.md) — Manual de especificaciones y capacidades del servidor HP ProLiant ML150 G6.
+* [intel-xeon-lga1366.md](raw/hardware/intel-xeon-lga1366.md) — Características de arquitectura Nehalem/Westmere (SSE4.2, NUMA triple canal).
+* [free-tier-limits.md](raw/cloud/free-tier-limits.md) — Cuotas y límites operativos de Koyeb, Zeabur, Render y GitHub Pages.
+* [mystnodes-deployment.md](raw/mystnodes-deployment.md) — Guía de despliegue de nodos MystNodes en Windows 11 y AlmaLinux 9.
 
 ---
 
 ## 🛠️ Bitácora y Operaciones
-* [AGENTS.md](file:///AGENTS.md) — Directivas y reglas estrictas para agentes de IA.
-* [SPEC.md](file:///SPEC.md) — Esquema OKF v0.2 de la memoria de conocimiento.
-* [log.md](file:///log.md) — Bitácora de cambios y decisiones técnicas.
-- [Guía de Expansión de Hardware, Despliegue de LLMs SSE4.2 y Orquestación Cripto](wiki/concepts/hardware-upgrades-and-crypto-orchestration.md)
-- [Nodo de Trabajo: Laptop THUNDEROBOT ZERO](wiki/entities/thunderobot-laptop-node.md)
-- [Arquitectura Híbrida: Laptop RTX 4060 + Servidor HP 24/7](wiki/concepts/hybrid-ai-and-crypto-synergy.md)
-- [Topología de Red Autónoma: Repetidor AC1200 y Multi-ISP](wiki/systems/dual-wan-and-repeater-network-topology.md)
-- [Stack de Agente Autónomo Local: Vixl, LiteLLM y Ollama](wiki/systems/local-autonomous-agent-stack-vixl-litellm.md)
+* [AGENTS.md](../AGENTS.md) — Directivas y reglas estrictas para agentes de IA.
+* [SPEC.md](../SPEC.md) — Esquema OKF v0.2 de la memoria de conocimiento.
+* [log.md](log.md) — Bitácora de cambios y decisiones técnicas.
+- [Guía de Expansión de Hardware, Despliegue de LLMs SSE4.2 y Orquestación Cripto](concepts/hardware-upgrades-and-crypto-orchestration.md)
+- [Nodo de Trabajo: Laptop THUNDEROBOT ZERO](entities/thunderobot-laptop-node.md)
+- [Arquitectura Híbrida: Laptop RTX 4060 + Servidor HP 24/7](concepts/hybrid-ai-and-crypto-synergy.md)
+- [Topología de Red Autónoma: Repetidor AC1200 y Multi-ISP](systems/dual-wan-and-repeater-network-topology.md)
+- [Stack de Agente Autónomo Local: Vixl, LiteLLM y Ollama](systems/local-autonomous-agent-stack-vixl-litellm.md)
 
 
 ================================================================================
@@ -791,7 +791,7 @@ Antes de ejecutar un perfil etiquetado `requires_docker: true`:
    * En Chrome Android, guardar explícitamente el perfil del nodo (`Guardar perfil`) para que `localStorage` persista entre recargas y autoconecte sin mostrar el aviso de Google Password Manager.
    * Rotar el `OLLAMA_AGENT_TOKEN` actual (actualizando `.env`, `%LOCALAPPDATA%\Xeon-Nexus-Sentinel\ollama-agent.token` y el perfil guardado en Android).
    * Crear un lanzador persistente / tarea programada de usuario en Windows para que `ollama-agent` (`127.0.0.1:8765`, leyendo `.env`) arranque automáticamente al iniciar sesión sin depender de una terminal interactiva.
-   * Evaluar la confirmación e ingreso en Git de los cambios locales pendientes (`ollama-agent/`, `.env.example`, `wiki/`, `log.md`, `AGENTS.md`).
+   * Evaluar la confirmación e ingreso en Git de los cambios locales pendientes (`ollama-agent/`, `.env.example`, `wiki/`, `wiki/log.md`, `AGENTS.md`).
 2. **Implementación de Fase 2 (Edición + Runner de Pruebas):**
    * Definir archivo de manifiesto seguro por proyecto (allowlist de comandos de validación y flag `requires_docker`).
    * Implementar `POST /api/projects/{project}/apply-patch` sobre rama temporal aislada.
@@ -983,7 +983,7 @@ Se envió únicamente una pregunta de arquitectura genérica, sin código del re
 
 La comparación anterior documentada en [remote-admin-android-cloud-relay.md](./remote-admin-android-cloud-relay.md) registra una consulta previa de Gemini Notebook que recomendó VPN overlay y SSH/Cockpit para el Xeon, con escritorio remoto como respaldo visual de Windows. Es contexto histórico, no una respuesta obtenida en esta revalidación.
 
-No se enviaron prompts de usuario destinados a ejecutarse en los nodos. La pregunta de arquitectura a NotebookLM sí se intentó con texto genérico saneado, pero no devolvió respuesta. En esa ejecución la sincronización de esta página se difirió porque el sincronizador tenía un timeout de mutación de 120 s. Posteriormente el límite se redujo a 10 s; el resultado de la sincronización selectiva de esta versión se registra en `log.md`.
+No se enviaron prompts de usuario destinados a ejecutarse en los nodos. La pregunta de arquitectura a NotebookLM sí se intentó con texto genérico saneado, pero no devolvió respuesta. En esa ejecución la sincronización de esta página se difirió porque el sincronizador tenía un timeout de mutación de 120 s. Posteriormente el límite se redujo a 10 s; el resultado de la sincronización selectiva de esta versión se registra en `wiki/log.md`.
 
 ## Pasos siguientes y evolución a Fase 2
 
@@ -1901,7 +1901,7 @@ Añadir `dashboard/src/components/PassiveIncome.tsx` siguiendo el patrón de `Mi
 
 1. Implementar `docker_status()` en `server/daemon/collector.py` (Fase 1).
 2. Crear `PassiveIncome.tsx` y enlazarlo en `dashboard/src/app/page.tsx`.
-3. Decidir vía A, B o C para ganancias y registrar la decisión en `log.md`.
+3. Decidir vía A, B o C para ganancias y registrar la decisión en `wiki/log.md`.
 
 
 ================================================================================
@@ -2609,7 +2609,7 @@ En la misma sesión, la consulta local a `qwen3:8b-8k` en `localhost:11434` agot
 
 ## Ingesta del bundle maestro — 2026-11-30
 
-El bundle generado contiene 38 documentos y 308187 caracteres: `AGENTS.md`, `SPEC.md`, `index.md`, las páginas Markdown de `wiki/` y `raw/`, y las últimas 150 líneas de `log.md`. No incluye código fuente ni `.env`. Antes de cargarlo se redactaron credenciales históricas de las páginas incluidas; el escaneo local no encontró firmas conocidas de credenciales, asignaciones activas, correo ni identificadores/IP de Tailscale. Las direcciones IPv4 privadas de la topología LAN permanecen en la documentación para conservar el contexto de red; no se incluye la IP del teléfono.
+El bundle generado contiene 38 documentos y 308187 caracteres: `AGENTS.md`, `SPEC.md`, `wiki/index.md`, las páginas Markdown de `wiki/` y `raw/`, y las últimas 150 líneas de `wiki/log.md`. No incluye código fuente ni `.env`. Antes de cargarlo se redactaron credenciales históricas de las páginas incluidas; el escaneo local no encontró firmas conocidas de credenciales, asignaciones activas, correo ni identificadores/IP de Tailscale. Las direcciones IPv4 privadas de la topología LAN permanecen en la documentación para conservar el contexto de red; no se incluye la IP del teléfono.
 
 La llamada de carga completa agotó el límite de 10 segundos. La consulta posterior encontró 161 fuentes en total y seis fuentes Xeon, con dos fuentes tituladas `XEON-NEXUS-SENTINEL-LLM-WIKI-MASTER.md`. El aumento del conteo confirma que se registró otra fuente, pero no se leyó su contenido remoto y la fuente anterior no se eliminó. No repetir la carga ni borrar una versión hasta poder distinguirlas con una lectura segura.
 
@@ -5187,7 +5187,7 @@ Generado en modo solo lectura con `scripts/audit-telemetry.py --days 7 --format 
 ## 5. Referencias
 
 - Política y matriz: [token-orchestration-and-budget.md](../concepts/token-orchestration-and-budget.md)
-- Índice maestro: [index.md](../../index.md)
+- Índice maestro: [index.md](../index.md)
 
 
 ================================================================================
@@ -5714,7 +5714,7 @@ sudo docker pull mysteriumnetwork/myst:latest
 
 
 ================================================================================
-# FILE: raw/cloud/free-tier-limits.md
+# FILE: wiki/raw/cloud/free-tier-limits.md
 ================================================================================
 
 # Restricciones y Cuotas Inmutables de Plataformas SaaS Gratuitas
@@ -5746,7 +5746,7 @@ sudo docker pull mysteriumnetwork/myst:latest
 
 
 ================================================================================
-# FILE: raw/hardware/hp-ml150-g6-specs.md
+# FILE: wiki/raw/hardware/hp-ml150-g6-specs.md
 ================================================================================
 
 # Ficha Técnica Inmutable: Servidor HP ProLiant ML150 G6
@@ -5775,7 +5775,7 @@ sudo docker pull mysteriumnetwork/myst:latest
 
 
 ================================================================================
-# FILE: raw/hardware/intel-xeon-lga1366.md
+# FILE: wiki/raw/hardware/intel-xeon-lga1366.md
 ================================================================================
 
 # Ficha Técnica Inmutable: Arquitectura Intel Xeon LGA1366 (Nehalem / Westmere)
@@ -5801,16 +5801,115 @@ sudo docker pull mysteriumnetwork/myst:latest
 
 
 ================================================================================
-# FILE: log.md (HISTORIAL Y BITÁCORA RECIENTE)
+# FILE: wiki/raw/prompt-maestro-orquestacion-nextjs-dsh-litellm.md
 ================================================================================
 
-   - **Validación en Android (4G/Telcel):** Confirmado en vivo el selector de proyectos WSL (`dqro.mx (main)`), contexto de `AGENTS.md` y respuesta estructurada en tiempo real mediante `nvidia:nvidia/nemotron-3.5-lightning-30b-a3b`.
-   - **Diagnóstico de Docker Desktop y pruebas (`dqro.mx`):** Se comprobó `Docker Desktop.exe` instalado con `com.docker.service` detenido (`Stopped`), ausencia de `docker`/`php` en WSL mientras el daemon está apagado, `32.18 GB` libres en `C:\` y dependencia de `dqro-wordpress` en `scripts/test-local.sh` frente a riesgos de timeout SSE (45 s) y scripts sensibles (`deploy:ionos`, `docker:prune`).
-   - **Documentación modular:** Creado `wiki/systems/remote-workspace-jobs-and-docker-testing.md`, actualizados `wiki/systems/remote-prompt-dispatch.md` (hoja de ruta Fase 2) e `index.md`.
+# Prompt Maestro para Antigravity IDE: Plataforma Unificada Next.js + DeepSeek Harness (`dsh`) + LiteLLM
 
-77. **Ejecución de P0 — Higiene de secretos en MCPs externos, hooks `+x`, optimización `ollama-local` y telemetría JSONL (2026-12-01):**
-   - **Hooks y respaldos:** Activado `npm run setup:hooks` (`core.hooksPath=.githooks`, `.githooks/pre-commit` `-rwxr-xr-x`); respaldados los 4 archivos externos en `%LOCALAPPDATA%\Xeon-Nexus-Sentinel\backups\p0-20261201\`; propagada `NVIDIA_API_KEY` a variables de usuario en Windows.
-   - **MCPs externos y LiteLLM:** Creado `mcp_telemetry.py` y saneados `ollama_mcp_server.py` (healthcheck `:11434`, `OLLAMA_CLOUD_ENABLED=0` por defecto evitando `402`, `think: false` en `qwen3*`), `nvidia_mcp_server.py` (`enable_thinking: false` en Nemotron, timeout `60 s` en `kimi`), `groq_mcp_server.py` (manejo explícito `429/529` sin bucles) y `qwen3-8b-8k/config.yaml` (`os.environ/...`); `0` literales de secretos restantes.
+> **Propósito:** Prompt operativo robusto para ejecutar en **Antigravity IDE** sobre Windows 11 Pro + WSL2 (`Ubuntu-20.04`). Permite consolidar, operar y evolucionar el ecosistema completo para despachar prompts desde la aplicación **Next.js** hacia **DeepSeek Harness (`dsh`)** o **LiteLLM (`:4000`)** de forma segura (Zero Trust), cubriendo desarrollo web, desarrollo móvil, administración de infraestructura cloud e ingresos pasivos.
+
+---
+
+## Prompt listo para copiar y ejecutar en Antigravity IDE
+
+```markdown
+Actúa como un Principal Systems Architect, DevOps & Full-Stack AI Engineer operando en Windows 11 Pro + WSL2 (`Ubuntu-20.04`). Tu misión es auditar, completar, validar y operar la plataforma unificada de control remoto de agentes e infraestructura **Xeon-Nexus-Sentinel**, permitiendo enviar prompts desde la aplicación **Next.js** hacia **DeepSeek Harness (`dsh`)** o directamente hacia **LiteLLM (`:4000`)** para trabajar en proyectos de **desarrollo web**, **desarrollo móvil**, **administración cloud** e **ingresos pasivos**.
+
+---
+
+### 1. REGLAS INMUTABLES DE SEGURIDAD, CUOTA Y ENTORNO
+
+1. **Arquitectura Zero Trust en 3 Planos (No negociable):**
+   - **Plano 1 — Observabilidad Pública (Next.js en GitHub Pages / Render + Cloud Relay FastAPI en Render + Supabase Postgres 17):** Solo recibe y muestra telemetría agregada, métricas de uso IA (`llm_usage_hourly`), historial de ejecuciones (`agent_runs`) y estado de ingresos pasivos (`container_traffic_daily`, `myst_node_daily`). **PROHIBIDO** enviar prompts, código fuente, respuestas ni credenciales de proveedores o base de datos a través de Render, Supabase o el bundle estático de Next.js.
+   - **Plano 2 — Control Privado (`Tailscale Serve` `*.ts.net` → `ollama-agent :8765` en WSL2 y `dsh web :3080` en `:8443`):** Todo envío de prompts, propuestas de diff, consultas a Codebase Memory y disparo de trabajos `dsh` ocurre exclusivamente por HTTPS privado de Tailscale con autenticación de nodo y *allowlist* cerrada (`DSH_ALLOWED_REPOS`). **PROHIBIDO** abrir puertos locales en el router, habilitar Tailscale Funnel o ejecutar shell libre.
+   - **Plano 3 — Inferencia Unificada (Windows nativo):** `LiteLLM Proxy (:4000)` + `Ollama (:11434)` corren en Windows 11 y son alcanzados desde WSL2 vía `127.0.0.1` (`networkingMode=mirrored`).
+2. **Higiene de Datos Sensibles y Gatekeeper:**
+   - **NUNCA** leas, imprimas, registres en logs ni subas a Git archivos de configuración privada, certificados, llaves ni direcciones de billetera.
+   - Toda tarea que involucre información sensible o modo offline debe enrutarse obligatoriamente a **Ollama local** (`qwen3:8b-agent` / `qwen3:8b-8k`, `num_ctx: 8192`, `think: false`).
+3. **Ahorro de Tokens en Antigravity IDE:**
+   - Antes de leer archivos completos, consulta **`index.md` + `wiki/`** y usa **`codebase-memory-mcp`** (`search_graph`, `get_code_snippet`, `get_architecture`) o **`agy-fast`** (`quick_outline`, `read_slices`, `apply_edits`, `run_checks`).
+   - No dupliques facturación delegando generación extensa a MCPs externos si puedes ejecutarla en el flujo principal; reserva **NVIDIA NIM** y **Groq Cloud** para el enrutamiento vía **LiteLLM**.
+   - Mantén **concurrencia = 1** en trabajos `dsh` / `NVIDIA NIM` (~40 RPM compartidos) y aplica `enable_thinking: false` en modelos Nemotron.
+4. **Higiene Windows / WSL / Disco:**
+   - Limpia archivos residuales `*Zone.Identifier*` (`python3 scripts/clean_ntfs_zones.py`) antes de probar o hacer commit.
+   - No ejecutes `docker:prune` global ni scripts de despliegue productivo sin confirmación explícita (`deploy:ionos`).
+
+---
+
+### 2. INVENTARIO DEL STACK A COORDINAR
+
+| Capa | Tecnologías y Ubicación |
+| :--- | :--- |
+| **Frontend Web / Móvil** | **Next.js** (`dashboard/`, `output: 'export'`, GitHub Pages y/o hosting en **Render**), Tailwind CSS, TypeScript, **Chrome** Desktop/Android (PWA / vista móvil responsiva; proyectos web Next.js/WordPress `dqro.mx` y apps móviles Expo/Capacitor). |
+| **Backend Cloud & BD** | **Render** (`cloud-relay` en **Python 3.12** FastAPI + Uvicorn, <100 MB RAM) y **Supabase** (Postgres 17 con RLS `service_role only`: `container_traffic_daily`, `server_telemetry_hourly`, `myst_node_daily`, `llm_usage_hourly`, `agent_runs`). |
+| **Plano de Control Local (WSL2)** | **`ollama-agent`** (`:8765`, venv **Python 3.11+** en **WSL2**, `scripts/start-ollama-agent.sh`), **`dsh`** (`@deepseek-ai/dsh`, perfiles `headless`, `web`, `web-0.3-test` en `:3080`, `~/.dsh/scripts/orchestrate-feature.py`, `dsh_runner.py`), **`codebase-memory-mcp`** (grafo local + UI `:9749` opcional + endpoints read-only `/api/cbm/*`). |
+| **Inferencia Unificada (Windows)** | **LiteLLM Proxy** (`:4000`, `custom_callbacks.py`, `logs/llm_calls.jsonl`, trazas OpenTelemetry en **Jaeger** `:16686`), **Ollama** (`:11434`, RTX 4060 8 GB VRAM), **NVIDIA NIM** (`kimi-k3-pro`, `nemotron-vl`, `nemotron-3.5-lightning`), **Groq Cloud** (`groq/gpt-oss-120b`, `qwen/qwen3.6-27b`, cuidando límite 8K TPM) y **Cohere** (`command-a-plus`). |
+| **Automatización OS y Contenedores** | **PowerShell** (`scripts/start-ollama-agent.ps1`, `scripts/setup-tailscale-serve-ai.ps1`, `scripts/windows/start-litellm.ps1`), **Servicios Windows / Task Scheduler** (`LiteLLM-Proxy`, `Ollama-Serve`, `Docker Desktop`, `Tailscale`), **Docker Desktop** (contenedores en WSL2). |
+| **Ingresos Pasivos e Infraestructura** | Stack **`passive-income/`** en Docker (`packetstream`, `earnapp`, `telemetry-watcher`), **MystNodes** (`mysteriumnetwork/myst:latest` / TequilAPI `:4050` o nodo nativo), servidor físico **HP ProLiant ML150 G6** (AlmaLinux 9 headless, SSH ED25519, Cockpit `:9090`), y arquitectura **Base (`x402`)** si aplica. |
+| **Calidad y Verificación** | **Node.js** (`npm run build`, `node --test`, `tsc --noEmit`), **Python** (`pytest` / `unittest`), **Navegador Chrome** + **Playwright** (**E2E**) y escenarios `Given-When-Then` (**BDD**). |
+
+---
+
+### 3. PLAN DE EJECUCIÓN POR FASES
+
+#### Fase 0: Diagnóstico de Entorno (Windows 11 + WSL2 + Servicios)
+1. Desde **PowerShell** (en ruta local de Windows, nunca UNC) y **WSL2**, verifica sin imprimir credenciales:
+   - Estado de **Servicios Windows / Task Scheduler**: `LiteLLM-Proxy` (`127.0.0.1:4000/health/liveliness`), `Ollama-Serve` (`127.0.0.1:11434/api/tags`), `Tailscale` (`Running` y rutas `Tailscale Serve` hacia `:8765` y `:8443 → :3080`) y `Docker Desktop`.
+   - Estado en **WSL2**: venv Python 3.11+ para `ollama-agent`, proceso `dsh` (`:3080`), binario `codebase-memory-mcp`, `cron.service` (`run_ai_sync.sh`) y contenedores Docker (`docker ps`: `packetstream`, `earnapp`, `telemetry-watcher`, etc.).
+   - Estado en **Cloud**: `GET /api/health` en Render Cloud Relay y conectividad con Supabase.
+2. Ejecuta `python3 scripts/clean_ntfs_zones.py` e indexa/actualiza el grafo en `codebase-memory-mcp`.
+
+#### Fase 1: Conexión Unificada Next.js → `ollama-agent` → LiteLLM y DeepSeek Harness (`dsh`)
+Implementa o valida en el código (sin exponer credenciales):
+1. **Enrutamiento de Prompts hacia LiteLLM (`OllamaConsole.tsx` + `ollama-agent`):**
+   - Asegura que `ollama-agent` en WSL2 (`scripts/start-ollama-agent.sh`) consuma el proxy LiteLLM local (`:4000/v1`) como backend único (`litellm:<alias>` con *fail-closed* a Ollama local ante contenido sensible).
+   - Añade o valida en `OllamaConsole.tsx` el selector explícito de alias (`ollama` local, `nemotron-lightning-nvidia`, `kimi-k3-pro-nvidia`, `groq` `gpt-oss-120b`, `cohere`) y el selector de proyecto WSL (`/home/merolhack/fl/*`) con lectura acotada (`#L<inicio>-L<fin>`) y consulta previa al bridge read-only `/api/cbm/*` de **Codebase Memory**.
+2. **Despacho de Prompts hacia DeepSeek Harness (`dsh`) (`AgentRunsPanel.tsx` + `dsh_runner.py`):**
+   - **Canal interactivo:** Publicar `dsh --profile web-0.3-test --no-open` con `--public-url` y `--trusted-host` apuntando al dominio privado Tailscale Serve (`:8443`), vinculando esa URL base limpia en `AgentRunsPanel.tsx`.
+   - **Canal desatendido (*headless*):** Formulario controlado en `AgentRunsPanel.tsx` conectado a `POST /api/agents/jobs` (`{ repo, brief, max_tasks, profile }`) y cancelación (`DELETE /api/agents/jobs/{id}`), ejecutado por `dsh_runner.py` (1 worker secuencial, allowlist `DSH_ALLOWED_REPOS`, timeout 900 s, sin `git push` automático).
+3. **Observabilidad IA en Render + Supabase:**
+   - Verifica `scripts/ai_usage_collector.py` (`llm_calls.jsonl` → `POST /api/ai/usage` → `llm_usage_hourly`) y `scripts/sync_dsh_runs.py` (`~/.dsh/orchestrator-reports/*.jsonl` → `POST /api/agents/runs` → `agent_runs`), asegurando su renderizado en `AiUsagePanel.tsx` y `AgentRunsPanel.tsx`.
+
+#### Fase 2: Flujos Especializados por Dominio (Web, Móvil, Cloud e Ingresos Pasivos)
+Prepara perfiles/plantillas o endpoints *allowlisted* para operar los 4 casos de uso desde Next.js / `dsh`:
+1. **Desarrollo Web (Next.js y WordPress/PHP):**
+   - Next.js: build estático (`npm run build`), validación de tipos (`tsc --noEmit`) y previsualización local.
+   - WordPress (`dqro.mx` u otros): pruebas rápidas con `wp-playground-mcp` (WASM) o jobs asíncronos acotados para `test:local` en Docker Desktop (`docker compose up -d --wait` y `docker compose down --remove-orphans` al terminar).
+2. **Desarrollo Móvil (Android / PWA / Expo o Capacitor):**
+   - Verificación responsiva en viewport móvil (390×844) en **Navegador Chrome**, persistencia de `localStorage` y manejo de reconexión ante pausas de red celular o *cold starts* de Render Free.
+3. **Administración de Infraestructura Cloud y Servicios Windows:**
+   - Panel *allowlisted* (`ServicesControlPanel.tsx` + `/api/services/{name}/{start|stop|restart}` en `ollama-agent`) limitado estrictamente a servicios seguros (`dsh-web`, contenedores de `passive-income`, `cbm-ui`, `run_ai_sync.sh`, y gestión de tareas `Ollama-Serve` / `LiteLLM-Proxy` vía PowerShell en Windows; **nunca** detener `ollama-agent` ni `Tailscale`).
+   - Supervisión de **Render** (estado de servicio y *cold start*), **Supabase** (migraciones y 0 warnings en Security Advisor) y enlace futuro con **HP ProLiant AlmaLinux 9** (SSH/Cockpit vía Tailscale).
+4. **Ingresos Pasivos (`passive-income/` + `MystNodes`):**
+   - Monitoreo en vivo desde Docker (`packetstream`, `earnapp`, `telemetry-watcher`) y TequilAPI `:4050` (`mystnodes`), reflejado en `TrafficPanel.tsx` vía `GET /api/snapshot` y persistido en Supabase (`container_traffic_daily`, `myst_node_daily`) sin exponer direcciones ni credenciales.
+
+#### Fase 3: Pruebas Automatizadas (Unitarias, BDD y E2E en Chrome)
+1. **Pruebas Unitarias y de Contrato:**
+   - Python (`ollama-agent` y `cloud-relay`): ejecuta `pytest` / `unittest` cubriendo enrutamiento LiteLLM, Gatekeeper de privacidad, bridge `/api/cbm/*`, cola `dsh_runner.py` (409 Conflict si ocupado, 403 si repo no autorizado) y `ai_usage_collector.py`.
+   - Node.js / TypeScript (`dashboard/`): ejecuta `tsc --noEmit`, `npm run build` y `node --test`.
+2. **Pruebas BDD (`Given-When-Then`):**
+   - Valida escenarios BDD para:
+     - *Escenario 1 (Prompt vía LiteLLM):* Dado un usuario autenticado en Tailscale, cuando envía un prompt no sensible desde Next.js, entonces `ollama-agent` lo enruta por `:4000/v1` y registra el consumo agregado sin guardar el texto del prompt en Supabase.
+     - *Escenario 2 (Prompt vía DeepSeek Harness):* Dado un repo en `DSH_ALLOWED_REPOS`, cuando se lanza un job `dsh` desde `AgentRunsPanel`, entonces se encola secuencialmente (máx. 1 activo) y publica el resultado en `agent_runs`.
+     - *Escenario 3 (Gatekeeper de privacidad):* Dado un prompt o archivo con datos sensibles, entonces el acceso se bloquea o fuerza exclusivamente a `ollama-local`.
+     - *Escenario 4 (Ingresos pasivos):* Dado un cambio de estado en Docker (`packetstream`/`earnapp`/`mystnodes`), entonces `telemetry-watcher` lo reporta en ≤30 s al Cloud Relay y se refleja en `TrafficPanel`.
+3. **Pruebas E2E con Navegador Chrome (Playwright):**
+   - Verifica en **Chrome** (headless y viewport móvil Android) el flujo completo del dashboard Next.js: login JWT, carga de `/api/snapshot`, paneles `AiUsagePanel` y `AgentRunsPanel`, envío de prompt de prueba hacia `ollama-agent` (con mock o servicio vivo) y verificación de consola sin errores ni fugas en `localStorage`/red.
+4. **Limpieza post-test:** Si levantaste contenedores Docker para pruebas, detén únicamente los contenedores temporales de prueba (`docker compose down --remove-orphans`) sin afectar los contenedores activos de `passive-income` si están operando en producción local.
+
+#### Fase 4: Auditoría Final, Documentación Viva y GitHub
+1. Ejecuta escaneo de secretos (`scripts/scan-secrets.sh repo` o equivalente) exigiendo **`0` exposiciones**.
+2. Elimina cualquier archivo `*Zone.Identifier*`.
+3. Actualiza `wiki/`, `index.md` y `log.md` (formato Google OKF v0.2) con los cambios realizados y los resultados reales de las pruebas (Unit/BDD/E2E).
+4. Re-indexa `codebase-memory-mcp` (`index_repository`).
+5. Presenta al usuario el resumen de cambios, la salida de las pruebas y **solicita confirmación explícita** antes de ejecutar `git commit` y `git push` hacia GitHub (y de verificar el pipeline de GitHub Actions / despliegue en Render y GitHub Pages).
+```
+
+
+================================================================================
+# FILE: wiki/log.md (HISTORIAL Y BITÁCORA RECIENTE)
+================================================================================
+
    - **Telemetría en `ollama-agent`:** Añadido `ollama-agent/app/telemetry.py` e integrado en `ollama-agent/app/main.py` registrando categoría, proveedor, modelo, tokens estimados, latencia, reintentos y alerta al `<= 20%` en `agent-telemetry.jsonl`. Validado con `13/13` pruebas unitarias (`0.590 s`), `scan-secrets.sh repo` (`0` exposiciones) y prueba en vivo por HTTPS.
 
 78. **Ejecución de P1 — Modularización de `create_app`, enrutamiento por categoría, contexto mínimo por stack, fallback único `429/529` y CORS Cloud Relay (2026-12-02):**
@@ -5953,4 +6052,11 @@ sudo docker pull mysteriumnetwork/myst:latest
 
 - [2026-12-19] Ingesta modular de control remoto de servicios y vías de envío de prompts (`Next.js + Tailscale`):
    - **Cambios:** creado `wiki/concepts/remote-service-lifecycle-and-prompt-dispatch.md` (línea base verificada: `LiteLLM-Proxy` `Running`, `Ollama` `200`, `dsh web-0.3-test` `401`, Docker `packetstream`/`earnapp`/`telemetry-watcher` activos, Tailscale `Stopped`; matriz de servicios controlables vs no controlables, recomendación de `ollama-agent` en WSL2 Python `3.11+`, comparativa de las 3 vías para enviar prompts a `dsh`/`LiteLLM` y checklist de 4 pasos para la siguiente sesión). Actualizados `index.md` y `log.md`.
+
+
+- [2026-12-19] Reorganización de LLM Wiki (`index.md` y `log.md` movidos a `wiki/`):
+   - **Cambios:** movidos `index.md` → `wiki/index.md` y `log.md` → `wiki/log.md` con `git mv` preservando historial. Actualizados los enlaces internos en `wiki/index.md` a rutas relativas válidas (eliminando prefijos `file:///`), las referencias en `AGENTS.md`, `README.md`, `SPEC.md`, `wiki/synthesis/weekly-telemetry-audit-2026-w49.md`, `wiki/systems/gemini-notebook-authentication.md`, `wiki/systems/passive-income-bandwidth-sharing.md`, `wiki/systems/remote-prompt-dispatch.md` y `wiki/systems/remote-workspace-jobs-and-docker-testing.md`, y las rutas de lectura en `scripts/sync-wiki-to-notebook.mjs`, `scripts/compile-bundle.mjs` y `scripts/export-bundle.mjs`.
+   - **Revisión de `raw/`:** confirmado que `raw/` SÍ es parte de la LLM Wiki (capa inmutable de fuentes según `SPEC.md`, `README.md` y los scripts de compilación/sincronización). Se detectó además una carpeta paralela `wiki/raw/` con 3 documentos adicionales (sin mover, pendiente de decisión del usuario).
+- [2026-12-19] Consolidación de `raw/` → `wiki/raw/`:
+   - **Cambios:** movidos `raw/cloud/` → `wiki/raw/cloud/` y `raw/hardware/` → `wiki/raw/hardware/` con `git mv` y eliminada la carpeta vacía `raw/`. Actualizadas referencias en `AGENTS.md`, `README.md`, `SPEC.md`, `wiki/index.md` y scripts (`sync-wiki-to-notebook.mjs`, `compile-bundle.mjs`, `export-bundle.mjs`).
 

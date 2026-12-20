@@ -89,7 +89,7 @@ Antes de ejecutar un perfil etiquetado `requires_docker: true`:
    * En Chrome Android, guardar explícitamente el perfil del nodo (`Guardar perfil`) para que `localStorage` persista entre recargas y autoconecte sin mostrar el aviso de Google Password Manager.
    * Rotar el `OLLAMA_AGENT_TOKEN` actual (actualizando `.env`, `%LOCALAPPDATA%\Xeon-Nexus-Sentinel\ollama-agent.token` y el perfil guardado en Android).
    * Crear un lanzador persistente / tarea programada de usuario en Windows para que `ollama-agent` (`127.0.0.1:8765`, leyendo `.env`) arranque automáticamente al iniciar sesión sin depender de una terminal interactiva.
-   * Evaluar la confirmación e ingreso en Git de los cambios locales pendientes (`ollama-agent/`, `.env.example`, `wiki/`, `log.md`, `AGENTS.md`).
+   * Evaluar la confirmación e ingreso en Git de los cambios locales pendientes (`ollama-agent/`, `.env.example`, `wiki/`, `wiki/log.md`, `AGENTS.md`).
 2. **Implementación de Fase 2 (Edición + Runner de Pruebas):**
    * Definir archivo de manifiesto seguro por proyecto (allowlist de comandos de validación y flag `requires_docker`).
    * Implementar `POST /api/projects/{project}/apply-patch` sobre rama temporal aislada.

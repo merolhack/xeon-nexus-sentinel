@@ -6,11 +6,11 @@ Este repositorio implementa el estándar **Google Open Knowledge Format (OKF v0.
 
 ## 2. Taxonomía de Documentos
 
-Toda la base de conocimiento en `wiki/` y `raw/` se clasifica en los siguientes tipos formales:
+Toda la base de conocimiento en `wiki/` se clasifica en los siguientes tipos formales:
 
 | Tipo | Directorio | Descripción | Mutabilidad |
 | :--- | :--- | :--- | :--- |
-| `raw` | `raw/` | Documentos fuente inmutables, manuales de fabricante y especificaciones técnicas | Solo lectura (Inmutable) |
+| `raw` | `wiki/raw/` | Documentos fuente inmutables, manuales de fabricante y especificaciones técnicas | Solo lectura (Inmutable) |
 | `system` | `wiki/systems/` | Componentes de software y servicios ejecutables del ecosistema | Versionado continuo |
 | `concept` | `wiki/concepts/` | Principios teóricos, decisiones de diseño, algoritmos y protocolos | Versionado continuo |
 | `entity` | `wiki/entities/` | Nodos físicos, servidores, dispositivos y recursos computacionales | Versionado continuo |
@@ -33,6 +33,6 @@ updated: YYYY-MM-DD
 
 ## 4. Estructura de Navegación del Grafo
 
-- **`index.md`**: Punto de entrada canónico del agente. Contiene el mapa de relaciones entre sistemas, conceptos y entidades físicas.
-- **`log.md`**: Bitácora cronológica acumulativa (append-only) que documenta las sesiones de trabajo, decisiones arquitectónicas y cambios de infraestructura.
+- **`wiki/index.md`**: Punto de entrada canónico del agente. Contiene el mapa de relaciones entre sistemas, conceptos y entidades físicas.
+- **`wiki/log.md`**: Bitácora cronológica acumulativa (append-only) que documenta las sesiones de trabajo, decisiones arquitectónicas y cambios de infraestructura.
 - **`AGENTS.md`**: Manual de conducta y directivas operacionales del agente.

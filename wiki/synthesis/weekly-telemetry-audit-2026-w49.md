@@ -45,4 +45,4 @@ Generado en modo solo lectura con `scripts/audit-telemetry.py --days 7 --format 
 ## 5. Referencias
 
 - Política y matriz: [token-orchestration-and-budget.md](../concepts/token-orchestration-and-budget.md)
-- Índice maestro: [index.md](../../index.md)
+- Índice maestro: [index.md](../index.md)
