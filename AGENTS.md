@@ -35,7 +35,7 @@ Este documento establece las **reglas estrictas y de cumplimiento obligatorio** 
 >      `https://notebook.google.com/notebook/1bd607be-628c-4228-a1f5-5b4f5dd59093` (ID de biblioteca: `xeon-nexus-sentinel`).
 >    - Tras cualquier modificación en la wiki, arquitectura o código clave, el agente DEBE sincronizar el compendio maestro con Gemini Notebook ejecutando `npm run wiki:sync-notebook` o utilizando las herramientas MCP de `notebooklm-mcp` (`add_source`).
 >    - Si `notebooklm-mcp` reporta `authenticated: false`, el agente DEBE invocar directamente la herramienta MCP `notebooklm-mcp:setup_auth` (prohibido ejecutar `--setup-auth` vía `run_command`, ya que no muestra la ventana gráfica al usuario).
->    - El agente DEBE solicitar confirmación explícita al usuario para verificar la actualización en el cuaderno y presentar el resumen de los cambios sincronizados.
+>    - Tras sincronizar, presentar el resumen de los cambios subidos (archivos, caracteres, SHA-256) y **NO** pedir al usuario que confirme visualmente la fuente en Gemini Notebook (el usuario no siempre puede verificarla). En su lugar, proponer los **próximos pasos** y qué **pruebas BDD** ejecutar para comprobar que todo funciona correctamente.
 >
 > 6. **Prevención de Bloqueos por Timeout (Anti-Hang y Timeouts Estrictos):**
 >    - Queda terminantemente prohibido ejecutar comandos de red, pruebas de conectividad o descargas (`curl`, `Invoke-WebRequest`, sockets, escaneos de puertos) sin un timeout explícito y corto (máximo 5 a 10 segundos, ej: `curl --max-time 10`, `-TimeoutSec 5`).
@@ -116,5 +116,5 @@ Este documento establece las **reglas estrictas y de cumplimiento obligatorio** 
 8. Sincronizar con Gemini Notebook (scripts/sync-wiki-to-notebook.mjs)
        │
        ▼
-9. Solicitar confirmación de actualización al usuario y verificar GitHub Actions
+9. Reportar resumen de sincronización, proponer próximos pasos y pruebas BDD (NO pedir confirmación visual de NotebookLM) y verificar GitHub Actions
 ```

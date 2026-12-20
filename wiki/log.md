@@ -568,3 +568,6 @@ Registro cronológico acumulativo (append-only) de decisiones de diseño, tareas
    - **Hallazgo y fix `dsh-app-boot`:** `dsh 0.3.0-rc.4` rechaza cualquier variable `DSH_*` dentro del `.env` del CWD. Movido `DSH_ALLOWED_REPOS` (16 repos Git) a `~/.config/xeon-nexus/ollama-agent.env` (`chmod 600`) y actualizado `scripts/start-ollama-agent.sh` (`load_env_file` opcional). Verificado `CHECK_ONLY=1` (`16` repos, `Runtime deps: OK`) y `dsh --profile web-0.3-test --dump-config` desde `xeon-nexus-sentinel` (`exit=0`).
    - **Documentado en:** `wiki/concepts/dsh-litellm-troubleshooting-and-quirks.md`.
    - **Daemons verificados en vivo:** `ollama-agent` (`:8765`, `16` repos, `5` servicios con `dsh-web: running`) y `dsh --profile web-0.3-test` (`:3080` → Tailscale `:8443`, `HTTP 401` pairing).
+
+- [2026-12-20] Regla operativa en `AGENTS.md` (no pedir confirmación visual de NotebookLM):
+   - Actualizada la Regla 5 y el paso 9 de `AGENTS.md`: tras sincronizar con Gemini Notebook, reportar resumen técnico (archivos, caracteres, SHA-256) y **proponer próximos pasos y pruebas BDD** en lugar de pedir verificación visual del cuaderno.
