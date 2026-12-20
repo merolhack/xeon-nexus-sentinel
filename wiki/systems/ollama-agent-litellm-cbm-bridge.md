@@ -45,3 +45,10 @@ Todos los endpoints exigen el token de nodo (`require_agent_token`) y ejecutan `
 | `POST /api/cbm/search` | `search_graph` | `name_pattern` ≤ 128 chars sin NUL/saltos; `limit` `1–100`. |
 
 **Operaciones excluidas por seguridad:** `delete_project`, `index_repository` no restringido y `query_graph` (Cypher arbitrario) permanecen deshabilitados en este bridge.
+
+---
+
+## 3. Launchers operativos y compatibilidad Windows vs WSL
+
+- **`scripts/start-ollama-agent.ps1` (Windows):** validado con `-CheckOnly` (`Runtime deps: OK`, `Bind: http://127.0.0.1:8765`, `LITELLM_BASE_URL: http://127.0.0.1:4000/v1`, `DSH_ALLOWED_REPOS: xeon-nexus-sentinel,agent-orchestration-bench`). Ideal para chat/inferencia contra Ollama y LiteLLM.
+- **`scripts/start-ollama-agent.sh` (WSL):** validado con `bash -n`. Necesario si se desean ejecutar los bridges locales de **Codebase Memory** (`/home/merolhack/.local/bin/codebase-memory-mcp`) y **`dsh_runner.py`** (`~/.dsh/scripts/orchestrate-feature.py`) desde el mismo proceso. Requiere un venv WSL con Python 3.11+ (`fastapi`, `uvicorn`, `httpx`), ya que el `.venv` actual en `ollama-agent/` enlaza a Python `3.8` sin paquetes instalados.

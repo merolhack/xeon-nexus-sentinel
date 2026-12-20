@@ -52,9 +52,14 @@ Habilita monitoreo y disparo controlado de tareas headless (`orchestrate-feature
 
 ## 4. Publicación recomendada de `dsh web` en Tailscale Serve
 
+Automatizada con `scripts/setup-tailscale-serve-ai.ps1` (modo simulación por defecto; usar `-Apply` cuando Tailscale esté en estado `Running`):
+
+- `https://<tu-nodo>.<tailnet>.ts.net` → `http://127.0.0.1:8765` (`ollama-agent`)
+- `https://<tu-nodo>.<tailnet>.ts.net:8443` → `http://127.0.0.1:3080` (`dsh web`, pegar **sin `?token=`** en `AgentRunsPanel`)
+
 ```bash
 DSH_PROFILE=web-0.3-test ~/.dsh/scripts/start-dsh-clean.sh \
   --no-open \
-  --public-url https://<tu-nodo>.<tailnet>.ts.net \
-  --trusted-host <tu-nodo>.<tailnet>.ts.net
+  --public-url https://<tu-nodo>.<tailnet>.ts.net:8443 \
+  --trusted-host <tu-nodo>.<tailnet>.ts.net:8443
 ```

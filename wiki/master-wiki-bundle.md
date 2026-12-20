@@ -2,8 +2,8 @@
 - **Notebook URL:** https://notebook.google.com/notebook/1bd607be-628c-4228-a1f5-5b4f5dd59093
 - **Arquitectura:** Google OKF v0.2 + Karpathy 3-Layer LLM Wiki (`raw/`, `wiki/`, `SPEC.md`)
 - **Archivos Compilados:** 58
-- **SHA-256:** `21627b365ca634698666d86d5ab60a8f7dfc030812f8fc5486d1f7d605887999`
-- **Fecha de Compilación:** 2026-12-19T17:49:20.295Z
+- **SHA-256:** `6b781708734bb94b8572bb55c4f86401f069b3998776e8811a8874ccd626fd72`
+- **Fecha de Compilación:** 2026-12-20T04:36:59.058Z
 
 
 ================================================================================
@@ -2258,8 +2258,11 @@ python3 scripts/ai_usage_collector.py --hours 48
 | `nemotron-super-vl-nvidia` | `1` | `1 / 0` | `0` | `19` / `0` |
 | `groq-gpt-oss-120b` | `1` | `1 / 0` | `0` | `74` / `0` |
 
-### Pendiente operativo opcional
-- Programar `scripts/ai_usage_collector.py --hours 48` y `scripts/sync_dsh_runs.py` cada `5 min` (cron WSL o Task Scheduler) leyendo `METRICS_API_TOKEN` desde `.env` (no existe workflow en GitHub Actions que aplique migraciones `supabase/migrations/` automáticamente; se aplican vía Supabase MCP).
+### Operación continua local (activo desde 2026-12-19)
+- **Wrapper sin secretos:** `scripts/run_ai_sync.sh` (lee `METRICS_API_TOKEN` y origen de `METRICS_API_URL` desde `passive-income/.env` vía Python sin `eval`, `flock -n` anti-solapamiento, rotación `2 MiB`, `timeout 30s` por colector).
+- **Crontab WSL (`cron.service` activo):** `*/5 * * * * /home/merolhack/fl/xeon-nexus-sentinel/scripts/run_ai_sync.sh`.
+- **Log local:** `~/.local/state/xeon-nexus/ai_sync.log` (primera ejecución: `21` cubetas en ventana `48h` + `1` run `dsh`, `HTTP 200`).
+- *Nota:* `.github/workflows/` no incluye auto-migración de Supabase; las migraciones `supabase/migrations/` se aplican vía Supabase MCP.
 
 
 ================================================================================
@@ -2683,11 +2686,16 @@ Habilita monitoreo y disparo controlado de tareas headless (`orchestrate-feature
 
 ## 4. Publicación recomendada de `dsh web` en Tailscale Serve
 
+Automatizada con `scripts/setup-tailscale-serve-ai.ps1` (modo simulación por defecto; usar `-Apply` cuando Tailscale esté en estado `Running`):
+
+- `https://<tu-nodo>.<tailnet>.ts.net` → `http://127.0.0.1:8765` (`ollama-agent`)
+- `https://<tu-nodo>.<tailnet>.ts.net:8443` → `http://127.0.0.1:3080` (`dsh web`, pegar **sin `?token=`** en `AgentRunsPanel`)
+
 ```bash
 DSH_PROFILE=web-0.3-test ~/.dsh/scripts/start-dsh-clean.sh \
   --no-open \
-  --public-url https://<tu-nodo>.<tailnet>.ts.net \
-  --trusted-host <tu-nodo>.<tailnet>.ts.net
+  --public-url https://<tu-nodo>.<tailnet>.ts.net:8443 \
+  --trusted-host <tu-nodo>.<tailnet>.ts.net:8443
 ```
 
 
@@ -2957,6 +2965,13 @@ Todos los endpoints exigen el token de nodo (`require_agent_token`) y ejecutan `
 | `POST /api/cbm/search` | `search_graph` | `name_pattern` ≤ 128 chars sin NUL/saltos; `limit` `1–100`. |
 
 **Operaciones excluidas por seguridad:** `delete_project`, `index_repository` no restringido y `query_graph` (Cypher arbitrario) permanecen deshabilitados en este bridge.
+
+---
+
+## 3. Launchers operativos y compatibilidad Windows vs WSL
+
+- **`scripts/start-ollama-agent.ps1` (Windows):** validado con `-CheckOnly` (`Runtime deps: OK`, `Bind: http://127.0.0.1:8765`, `LITELLM_BASE_URL: http://127.0.0.1:4000/v1`, `DSH_ALLOWED_REPOS: xeon-nexus-sentinel,agent-orchestration-bench`). Ideal para chat/inferencia contra Ollama y LiteLLM.
+- **`scripts/start-ollama-agent.sh` (WSL):** validado con `bash -n`. Necesario si se desean ejecutar los bridges locales de **Codebase Memory** (`/home/merolhack/.local/bin/codebase-memory-mcp`) y **`dsh_runner.py`** (`~/.dsh/scripts/orchestrate-feature.py`) desde el mismo proceso. Requiere un venv WSL con Python 3.11+ (`fastapi`, `uvicorn`, `httpx`), ya que el `.venv` actual en `ollama-agent/` enlaza a Python `3.8` sin paquetes instalados.
 
 
 ================================================================================
@@ -5693,11 +5708,6 @@ sudo docker pull mysteriumnetwork/myst:latest
 # FILE: log.md (HISTORIAL Y BITÁCORA RECIENTE)
 ================================================================================
 
-
-75. **Perfiles guardados, orquestador multi-proveedor (Ollama/Groq/NVIDIA) y selector de proyectos WSL `/home/merolhack/fl` (2026-11-30 21:44):**
-   - **Backend (`ollama-agent/app/`):** Se añadieron `providers.py` (enrutamiento directo a Ollama local, Groq LPU y NVIDIA NIM con `NVIDIA_API_KEY` y `GROQ_API_KEY` desde `.env`, modo `auto:orchestrate`, Gatekeeper de privacidad hacia Ollama local, `chat_template_kwargs: {"enable_thinking": false}` en `nvidia/nemotron*` y fallback automático) y `projects.py` (`GET /api/projects`, `GET /api/projects/{project}/files`, lectura acotada de hasta 5 archivos / 24 KB bajo `/home/merolhack/fl` bloqueando `.env`, `wp-config.php`, claves y traversal `..`).
-   - **Pruebas:** 12/12 pruebas unitarias en `ollama-agent/tests/test_api.py` pasaron en `0.264 s`.
-   - **Frontend (`dashboard/`):** Se actualizaron `dashboard/src/lib/ollama.ts` y `dashboard/src/components/OllamaConsole.tsx` con perfiles guardados en `localStorage` y autoconexión al abrir, selector agrupado de modelos/orquestación con badge de modelo efectivo en tiempo real, selector de proyectos WSL y selector de archivos en modo lectura / `Proponer Diff`. Desplegado en `main` (`90c73f7`, workflow `46570459470` `completed/success`, chunk `page-eb6e38e3588b7715.js`).
    - **Validación en vivo por Tailscale Serve HTTPS:** Confirmados `GET /api/models`, `GET /api/projects` (17 proyectos incluyendo `dqro.mx`), `GET /api/projects/dqro.mx/files`, `auto:orchestrate` (`groq:openai/gpt-oss-120b`) y análisis de `dqro.mx/AGENTS.md` en modo `propose_diff` (`nvidia:nvidia/nemotron-3.5-lightning-30b-a3b`).
 
 76. **Validación móvil de `dqro.mx` en Android e ingesta modular del diseño Fase 2 + Docker (2026-11-30 22:03):**
@@ -5842,4 +5852,9 @@ sudo docker pull mysteriumnetwork/myst:latest
    - **GitHub / Render / CI:** commit `c8fb393` en `main`; `Deploy Next.js Dashboard to GitHub Pages` (`50519223235`, `1m2s` `success`), `CI Ollama Agent` (`50519223209`, `12s` `success`), Render auto-deploy verificado (`GET /api/ai/summary` y `GET /api/agents/runs` → `401` sin JWT).
    - **Supabase (`rjnjdkkwsoxhgievxnjn`):** aplicadas vía MCP `20261219174808_add_llm_usage_hourly` y `20261219174809_add_agent_runs` (5 migraciones totales, Security Advisor `0 WARN / 0 ERROR`). Nota: `.github/workflows/` no incluye auto-migración de Supabase.
    - **Carga inicial verificada:** `ai_usage_collector.py` → `70` cubetas (`3,554` reqs, `28` HTTP `429`) en `public.llm_usage_hourly`; `sync_dsh_runs.py` → `1` run (`20261218-081231-t1`) en `public.agent_runs`.
+
+- [2026-12-19] Operación continua local (cron WSL + launchers `ollama-agent` + helper Tailscale Serve):
+   - **Sincronización periódica:** creado `scripts/run_ai_sync.sh` (`flock`, rotación `2 MiB`, `timeout 30s`, lectura segura de `passive-income/.env` sin exponer valores) e instalado en crontab WSL `*/5 * * * *` (`cron.service` activo). Ejecución manual OK (`21` cubetas `48h` + `1` run `dsh`, `HTTP 200`).
+   - **Launchers `ollama-agent`:** creados `scripts/start-ollama-agent.ps1` (`-CheckOnly` OK, `LITELLM_BASE_URL=http://127.0.0.1:4000/v1`, `DSH_ALLOWED_REPOS=xeon-nexus-sentinel,agent-orchestration-bench`) y `scripts/start-ollama-agent.sh` (`bash -n` OK; requiere venv Python 3.11+ en WSL para `cbm.py` y `dsh_runner.py`).
+   - **Tailscale Serve:** creado `scripts/setup-tailscale-serve-ai.ps1` (puertos `443` → `8765`, `8443` → `3080`). Tailscale detectado en estado `Stopped`; sin FQDN/IPs sensibles versionadas en VCS.
 

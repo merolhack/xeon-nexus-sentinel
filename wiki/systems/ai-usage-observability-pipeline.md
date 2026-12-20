@@ -73,5 +73,8 @@ python3 scripts/ai_usage_collector.py --hours 48
 | `nemotron-super-vl-nvidia` | `1` | `1 / 0` | `0` | `19` / `0` |
 | `groq-gpt-oss-120b` | `1` | `1 / 0` | `0` | `74` / `0` |
 
-### Pendiente operativo opcional
-- Programar `scripts/ai_usage_collector.py --hours 48` y `scripts/sync_dsh_runs.py` cada `5 min` (cron WSL o Task Scheduler) leyendo `METRICS_API_TOKEN` desde `.env` (no existe workflow en GitHub Actions que aplique migraciones `supabase/migrations/` automáticamente; se aplican vía Supabase MCP).
+### Operación continua local (activo desde 2026-12-19)
+- **Wrapper sin secretos:** `scripts/run_ai_sync.sh` (lee `METRICS_API_TOKEN` y origen de `METRICS_API_URL` desde `passive-income/.env` vía Python sin `eval`, `flock -n` anti-solapamiento, rotación `2 MiB`, `timeout 30s` por colector).
+- **Crontab WSL (`cron.service` activo):** `*/5 * * * * /home/merolhack/fl/xeon-nexus-sentinel/scripts/run_ai_sync.sh`.
+- **Log local:** `~/.local/state/xeon-nexus/ai_sync.log` (primera ejecución: `21` cubetas en ventana `48h` + `1` run `dsh`, `HTTP 200`).
+- *Nota:* `.github/workflows/` no incluye auto-migración de Supabase; las migraciones `supabase/migrations/` se aplican vía Supabase MCP.

@@ -480,3 +480,8 @@ Registro cronológico acumulativo (append-only) de decisiones de diseño, tareas
    - **GitHub / Render / CI:** commit `c8fb393` en `main`; `Deploy Next.js Dashboard to GitHub Pages` (`50519223235`, `1m2s` `success`), `CI Ollama Agent` (`50519223209`, `12s` `success`), Render auto-deploy verificado (`GET /api/ai/summary` y `GET /api/agents/runs` → `401` sin JWT).
    - **Supabase (`rjnjdkkwsoxhgievxnjn`):** aplicadas vía MCP `20261219174808_add_llm_usage_hourly` y `20261219174809_add_agent_runs` (5 migraciones totales, Security Advisor `0 WARN / 0 ERROR`). Nota: `.github/workflows/` no incluye auto-migración de Supabase.
    - **Carga inicial verificada:** `ai_usage_collector.py` → `70` cubetas (`3,554` reqs, `28` HTTP `429`) en `public.llm_usage_hourly`; `sync_dsh_runs.py` → `1` run (`20261218-081231-t1`) en `public.agent_runs`.
+
+- [2026-12-19] Operación continua local (cron WSL + launchers `ollama-agent` + helper Tailscale Serve):
+   - **Sincronización periódica:** creado `scripts/run_ai_sync.sh` (`flock`, rotación `2 MiB`, `timeout 30s`, lectura segura de `passive-income/.env` sin exponer valores) e instalado en crontab WSL `*/5 * * * *` (`cron.service` activo). Ejecución manual OK (`21` cubetas `48h` + `1` run `dsh`, `HTTP 200`).
+   - **Launchers `ollama-agent`:** creados `scripts/start-ollama-agent.ps1` (`-CheckOnly` OK, `LITELLM_BASE_URL=http://127.0.0.1:4000/v1`, `DSH_ALLOWED_REPOS=xeon-nexus-sentinel,agent-orchestration-bench`) y `scripts/start-ollama-agent.sh` (`bash -n` OK; requiere venv Python 3.11+ en WSL para `cbm.py` y `dsh_runner.py`).
+   - **Tailscale Serve:** creado `scripts/setup-tailscale-serve-ai.ps1` (puertos `443` → `8765`, `8443` → `3080`). Tailscale detectado en estado `Stopped`; sin FQDN/IPs sensibles versionadas en VCS.
