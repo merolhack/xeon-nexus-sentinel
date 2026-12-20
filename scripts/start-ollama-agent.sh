@@ -16,11 +16,14 @@ if [ ! -f "$ENV_FILE" ]; then
   exit 1
 fi
 
-while IFS='=' read -r raw_k raw_v; do
+while IFS= read -r line || [ -n "$line" ]; do
+  line="${line%$'\r'}"
+  [[ -z "$line" || "$line" =~ ^[[:space:]]*# || "$line" != *=* ]] && continue
+  raw_k="${line%%=*}"
+  raw_v="${line#*=}"
   k="$(echo "${raw_k:-}" | tr -d '[:space:]')"
   [[ -z "$k" || "$k" == \#* ]] && continue
   v="${raw_v:-}"
-  v="${v%$'\r'}"
   v="${v#\"}"; v="${v%\"}"
   v="${v#\'}"; v="${v%\'}"
   if [ -z "${!k+x}" ]; then

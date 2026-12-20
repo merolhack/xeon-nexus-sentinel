@@ -522,3 +522,19 @@ Registro cronológico acumulativo (append-only) de decisiones de diseño, tareas
    - **Tailscale Serve (`tailnet only`, sin Funnel):** aplicado `scripts/setup-tailscale-serve-ai.ps1 -Apply`: `https://<tu-nodo>.<tailnet>.ts.net` → `http://127.0.0.1:8765` (`ollama-agent`) y `https://<tu-nodo>.<tailnet>.ts.net:8443` → `http://127.0.0.1:3080` (`dsh web`). Sin FQDN ni IPs privadas versionadas en VCS.
    - **`ollama-agent` reiniciado en WSL2:** levantado vía `scripts/start-ollama-agent.sh` (`.venv` Python `3.12.8`, `LITELLM_BASE_URL=http://127.0.0.1:4000/v1`, `DSH_ALLOWED_REPOS=xeon-nexus-sentinel,agent-orchestration-bench`). Verificado `HTTP 401` (auth activa) en `127.0.0.1:8765/api/models`, `127.0.0.1:8765/api/services` y `https://<tu-nodo>.<tailnet>.ts.net/api/services`.
    - **Limpieza:** eliminado el respaldo obsoleto `ollama-agent/.venv.bak-py38/`.
+
+- [2026-12-20] Ejecución del runbook P0–P2 y pruebas BDD/E2E en vivo:
+   - **Bug crítico corregido en `scripts/start-ollama-agent.sh`:** `IFS='=' read -r raw_k raw_v` recortaba el `=` final de relleno base64 en `OLLAMA_AGENT_TOKEN` (`44` → `43` caracteres), causando `HTTP 401` incluso con token válido. Reemplazado por `${line%%=*}` / `${line#*=}` y reiniciado `ollama-agent` (PID `2905244`).
+   - **Resultados BDD/E2E reales (`127.0.0.1` + Tailscale Serve + Render):**
+     - `BDD-1` Auth `401` (Tailscale HTTPS y loopback): **PASS**.
+     - `BDD-2` Catálogo `/api/models`: **PASS** (`HTTP 200`, `366 ms`, `ollama=2`, `litellm=6`, `auto=True`).
+     - `BDD-3` Bridge `/api/cbm/projects`: **PASS** (`HTTP 200`, `713 ms`, `result.projects` = **`20`** proyectos indexados).
+     - `BDD-4` Servicios allowlisted `/api/services`: **PASS** (`packetstream`/`earnapp`/`telemetry-watcher` `running`, `dsh-web` `stopped`, `ai-sync` `ready`; `POST /api/services/ollama-agent/stop` → `403`).
+     - `BDD-5` Allowlist `dsh` (`POST /api/agents/jobs` repo prohibido): **PASS** (`403`).
+     - `BDD-6` / `BDD-7` Ollama local (`qwen3:8b-agent` / `qwen3:8b-8k`): timeout inicial por carga fría en VRAM; **PASS en caliente** tras verificar `/api/ps` (`qwen3:8b-8k`, `6.18 GB` VRAM en RTX 4060):
+       - `BDD-6` Privacy Gatekeeper (`sk-` sintético → Ollama local): **PASS** (`HTTP 200`, `423 ms`, `provider=ollama`, `model=qwen3:8b-agent`, `reason=True`).
+       - `BDD-7` Prompt real Ollama local: **PASS** (`HTTP 200`, `83 ms`, `model=qwen3:8b-8k`, `done=True`, `reply='OK'`).
+     - `BDD-8` Prompt real vía **LiteLLM** (`litellm:nemotron-lightning-nvidia`): **PASS** (`HTTP 200`, `1,242 ms` en caliente / `9,238 ms` frío, `done=True`, `reply='OK'`).
+     - `BDD-9` Render Cloud Relay JWT (`401` en `/api/ai/summary` y `/api/agents/runs`): **PASS** (`/api/health` `200`, `supabase_enabled: true`).
+   - **Ingresos pasivos (`telemetry-watcher`):** `[OK 200]` continuo (`packetstream`, `earnapp` y `myst=running`, Tailscale sin Exit Node).
+   - **Pendientes del runbook:** levantar `dsh web` en `:8443` y **Fase P2** (HP ProLiant AlmaLinux 9).
