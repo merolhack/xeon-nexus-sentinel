@@ -71,10 +71,12 @@ Bienvenido a la memoria central de **Xeon-Nexus-Sentinel**. Este índice es la r
 * [unified-remote-ai-agent-stack.md](concepts/unified-remote-ai-agent-stack.md) — Arquitectura en 3 planos (Zero Trust) y hoja de ruta P0–P3 para conectar Next.js con `dsh`, Codebase Memory, LiteLLM, Supabase, Render, NVIDIA NIM, Groq y Ollama.
 * [remote-service-lifecycle-and-prompt-dispatch.md](concepts/remote-service-lifecycle-and-prompt-dispatch.md) — Matriz de servicios controlables desde Next.js + Tailscale (Windows vs WSL2), 3 vías para enviar prompts a `dsh`/LiteLLM y checklist operativo.
 * [ollama-vram-cold-load-timeouts.md](concepts/ollama-vram-cold-load-timeouts.md) — Comportamiento de carga fría en VRAM (RTX 4060 `8 GB`, `qwen3:8b-8k` `6.18 GB`): timeouts iniciales `>25–30 s` vs `83–285 ms` en caliente, diagnóstico y mitigaciones.
+* [dsh-litellm-troubleshooting-and-quirks.md](concepts/dsh-litellm-troubleshooting-and-quirks.md) — Matriz consolidada de fallos y soluciones de DSH `0.3.0-rc.4`, LiteLLM Windows, Ollama, NIM, Groq, Cohere, Codebase Memory y Docker/WSL2 (incluye endpoints de media y reglas no aplicables).
 
 ### 2.1. Guías y Síntesis (`wiki/guides/`, `wiki/synthesis/`)
 * [wiki/guides/README.md](guides/README.md) — Índice de guías operativas paso a paso.
 * [tailscale-proliant-enrollment.md](guides/tailscale-proliant-enrollment.md) — Guía reproducible y rollback para enrolar el HP ProLiant ML150 G6 en Tailscale.
+* [remote-operations-p0-p2-checklist.md](guides/remote-operations-p0-p2-checklist.md) — Checklist vigente (P0–P2): planos Zero Trust, arranque de `ollama-agent` y `dsh web`, contratos verificados, Fase P2 HP ProLiant y mitigación de riesgos.
 * [wiki/synthesis/README.md](synthesis/README.md) — Índice de síntesis transversales del ecosistema.
 * [weekly-telemetry-audit-2026-w49.md](synthesis/weekly-telemetry-audit-2026-w49.md) — Auditoría semanal de telemetría JSONL (2026 W49): consumo por proveedor, latencias y tasa de fallback.
 * [telemetry-evolution-and-external-consumers.md](synthesis/telemetry-evolution-and-external-consumers.md) — Indicadores antes/después (colectores, relay, Supabase, dashboard) y contrato de lectura para DeepSeek harness (`dsh`) y otros servicios externos.
@@ -88,6 +90,8 @@ Bienvenido a la memoria central de **Xeon-Nexus-Sentinel**. Este índice es la r
 * [intel-xeon-lga1366.md](raw/hardware/intel-xeon-lga1366.md) — Características de arquitectura Nehalem/Westmere (SSE4.2, NUMA triple canal).
 * [free-tier-limits.md](raw/cloud/free-tier-limits.md) — Cuotas y límites operativos de Koyeb, Zeabur, Render y GitHub Pages.
 * [mystnodes-deployment.md](raw/mystnodes-deployment.md) — Guía de despliegue de nodos MystNodes en Windows 11 y AlmaLinux 9.
+* [runbook-operacion-remota-p0-p2-nextjs-ia.md](raw/runbook-operacion-remota-p0-p2-nextjs-ia.md) — *(Histórico)* Runbook original P0–P2; vigente ingerido en [remote-operations-p0-p2-checklist.md](guides/remote-operations-p0-p2-checklist.md).
+* [dsh-litellm-ollama-lessons-learned.md](raw/dsh-litellm-ollama-lessons-learned.md) — *(Histórico)* Compendio multi-proyecto DSH/LiteLLM/Ollama/NIM; vigente ingerido en [dsh-litellm-troubleshooting-and-quirks.md](concepts/dsh-litellm-troubleshooting-and-quirks.md).
 
 ---
 

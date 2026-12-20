@@ -542,3 +542,10 @@ Registro cronológico acumulativo (append-only) de decisiones de diseño, tareas
 - [2026-12-20] Ingesta modular de carga fría en VRAM (Ollama RTX 4060) y sincronización con Gemini Notebook:
    - **Wiki modular creada:** `wiki/concepts/ollama-vram-cold-load-timeouts.md` (registrada en `wiki/index.md`) documentando el timeout inicial `>25–30 s` vs `91–398 ms` en caliente (`qwen3:8b-8k`, `6.18 GB` VRAM en RTX 4060 `8 GB`), comandos de diagnóstico (`/api/ps`, `nvidia-smi`) y mitigaciones (`warmup`, `OLLAMA_TIMEOUT.read`, `OLLAMA_KEEP_ALIVE`).
    - **Commit previo verificado:** `17e1c66` (`main`, `9/9 BDD/E2E PASS`, `0` secretos, `0` archivos `Zone.Identifier`).
+
+- [2026-12-20] Revisión, marcado histórico e ingesta modular de `wiki/raw/` + limpieza `/tmp/xeon-bdd-serve`:
+   - **Documentos raw marcados como `status: historical` (sin borrado):** `wiki/raw/runbook-operacion-remota-p0-p2-nextjs-ia.md` y `wiki/raw/dsh-litellm-ollama-lessons-learned.md`, enlazados en `wiki/index.md`.
+   - **Wiki modular creada:**
+     - `wiki/concepts/dsh-litellm-troubleshooting-and-quirks.md` — matriz de errores/soluciones de DSH `0.3.0-rc.4`, LiteLLM Windows, Groq, Cohere, NIM, Codebase Memory y Docker/WSL2, endpoints de media y exclusiones explícitas frente a `AGENTS.md` (`MAX_NON_OFFLINE_PROMPT_BYTES=8192` no adoptado; `clean_ntfs_zones.py` prevalece sobre `find -delete`).
+     - `wiki/guides/remote-operations-p0-p2-checklist.md` — planos Zero Trust, arranque rápido tras reinicio (`--profile web-0.3-test` sin `web` vs `dsh web` default), contratos verificados (`POST/DELETE /api/agents/jobs` con `{"job": ...}`, 6 alias `litellm:*`, 5 servicios allowlisted), Fase P2 HP ProLiant y riesgos continuos.
+   - **Limpieza temporal en WSL:** eliminado `/tmp/xeon-bdd-serve`.

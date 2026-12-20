@@ -1,3 +1,15 @@
+---
+type: raw-historical
+title: "Runbook Operativo P0–P2: Prompts Remotos desde Next.js hacia Ollama, LiteLLM, NVIDIA NIM, Groq y dsh"
+status: historical
+archived_at: 2026-12-20
+superseded_by:
+  - wiki/guides/remote-operations-p0-p2-checklist.md
+  - wiki/concepts/dsh-litellm-troubleshooting-and-quirks.md
+---
+
+> **Estado:** Documento **histórico** (conservado sin borrado como registro de revisiones previas). El conocimiento vigente y aplicable a `xeon-nexus-sentinel` fue ingerido de forma modular en [remote-operations-p0-p2-checklist.md](../guides/remote-operations-p0-p2-checklist.md) y [dsh-litellm-troubleshooting-and-quirks.md](../concepts/dsh-litellm-troubleshooting-and-quirks.md). Las fases P0–P1 y las pruebas `BDD-1`..`BDD-9` ya fueron ejecutadas el `2026-12-20` (ver `wiki/log.md`).
+
 # Runbook Operativo P0–P2: Prompts Remotos desde Next.js hacia Ollama, LiteLLM, NVIDIA NIM, Groq y `dsh`
 
 > **Objetivo:** Operar y validar de extremo a extremo la plataforma **Xeon-Nexus-Sentinel** para enviar prompts desde el aplicativo **Next.js** (desplegado en GitHub Pages / Render) hacia **Ollama**, **LiteLLM (`:4000`)**, **NVIDIA NIM**, **Groq Cloud**, **Cohere** y **DeepSeek Harness (`dsh`)**, permitiendo desarrollar sitios web y aplicaciones móviles a distancia desde Chrome Desktop o Android por **Tailscale Serve** (`tailnet only`).
