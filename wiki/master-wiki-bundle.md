@@ -1,9 +1,9 @@
 # XEON-NEXUS-SENTINEL-LLM-WIKI-MASTER.md — Compendio Maestro de Conocimiento Xeon-Nexus-Sentinel
 - **Notebook URL:** https://notebook.google.com/notebook/1bd607be-628c-4228-a1f5-5b4f5dd59093
 - **Arquitectura:** Google OKF v0.2 + Karpathy 3-Layer LLM Wiki (`wiki/`, `wiki/raw/`, `SPEC.md`)
-- **Archivos Compilados:** 63
-- **SHA-256:** `f96836328e7fa5230699430bcf64cb9124289e2068b7da58e717991c7cc40277`
-- **Fecha de Compilación:** 2026-12-20T06:33:10.500Z
+- **Archivos Compilados:** 69
+- **SHA-256:** `1035b5bfc8236eb34535660c9926dcbca525fa87382a239acd69cd9ee336ecb7`
+- **Fecha de Compilación:** 2026-12-21T03:53:57.200Z
 
 
 ================================================================================
@@ -47,7 +47,7 @@ Este documento establece las **reglas estrictas y de cumplimiento obligatorio** 
 >      `https://notebook.google.com/notebook/1bd607be-628c-4228-a1f5-5b4f5dd59093` (ID de biblioteca: `xeon-nexus-sentinel`).
 >    - Tras cualquier modificación en la wiki, arquitectura o código clave, el agente DEBE sincronizar el compendio maestro con Gemini Notebook ejecutando `npm run wiki:sync-notebook` o utilizando las herramientas MCP de `notebooklm-mcp` (`add_source`).
 >    - Si `notebooklm-mcp` reporta `authenticated: false`, el agente DEBE invocar directamente la herramienta MCP `notebooklm-mcp:setup_auth` (prohibido ejecutar `--setup-auth` vía `run_command`, ya que no muestra la ventana gráfica al usuario).
->    - El agente DEBE solicitar confirmación explícita al usuario para verificar la actualización en el cuaderno y presentar el resumen de los cambios sincronizados.
+>    - Tras sincronizar, presentar el resumen de los cambios subidos (archivos, caracteres, SHA-256) y **NO** pedir al usuario que confirme visualmente la fuente en Gemini Notebook (el usuario no siempre puede verificarla). En su lugar, proponer los **próximos pasos** y qué **pruebas BDD** ejecutar para comprobar que todo funciona correctamente.
 >
 > 6. **Prevención de Bloqueos por Timeout (Anti-Hang y Timeouts Estrictos):**
 >    - Queda terminantemente prohibido ejecutar comandos de red, pruebas de conectividad o descargas (`curl`, `Invoke-WebRequest`, sockets, escaneos de puertos) sin un timeout explícito y corto (máximo 5 a 10 segundos, ej: `curl --max-time 10`, `-TimeoutSec 5`).
@@ -128,7 +128,7 @@ Este documento establece las **reglas estrictas y de cumplimiento obligatorio** 
 8. Sincronizar con Gemini Notebook (scripts/sync-wiki-to-notebook.mjs)
        │
        ▼
-9. Solicitar confirmación de actualización al usuario y verificar GitHub Actions
+9. Reportar resumen de sincronización, proponer próximos pasos y pruebas BDD (NO pedir confirmación visual de NotebookLM) y verificar GitHub Actions
 ```
 
 
@@ -253,10 +253,14 @@ Bienvenido a la memoria central de **Xeon-Nexus-Sentinel**. Este índice es la r
 * [unified-remote-ai-agent-stack.md](concepts/unified-remote-ai-agent-stack.md) — Arquitectura en 3 planos (Zero Trust) y hoja de ruta P0–P3 para conectar Next.js con `dsh`, Codebase Memory, LiteLLM, Supabase, Render, NVIDIA NIM, Groq y Ollama.
 * [remote-service-lifecycle-and-prompt-dispatch.md](concepts/remote-service-lifecycle-and-prompt-dispatch.md) — Matriz de servicios controlables desde Next.js + Tailscale (Windows vs WSL2), 3 vías para enviar prompts a `dsh`/LiteLLM y checklist operativo.
 * [ollama-vram-cold-load-timeouts.md](concepts/ollama-vram-cold-load-timeouts.md) — Comportamiento de carga fría en VRAM (RTX 4060 `8 GB`, `qwen3:8b-8k` `6.18 GB`): timeouts iniciales `>25–30 s` vs `83–285 ms` en caliente, diagnóstico y mitigaciones.
+* [dsh-litellm-troubleshooting-and-quirks.md](concepts/dsh-litellm-troubleshooting-and-quirks.md) — Matriz consolidada de fallos y soluciones de DSH `0.3.0-rc.4`, LiteLLM Windows, Ollama, NIM, Groq, Cohere, Codebase Memory y Docker/WSL2 (incluye endpoints de media y reglas no aplicables).
 
 ### 2.1. Guías y Síntesis (`wiki/guides/`, `wiki/synthesis/`)
 * [wiki/guides/README.md](guides/README.md) — Índice de guías operativas paso a paso.
 * [tailscale-proliant-enrollment.md](guides/tailscale-proliant-enrollment.md) — Guía reproducible y rollback para enrolar el HP ProLiant ML150 G6 en Tailscale.
+* [remote-operations-p0-p2-checklist.md](guides/remote-operations-p0-p2-checklist.md) — Checklist vigente (P0–P2): planos Zero Trust, arranque de `ollama-agent` y `dsh web`, contratos verificados, Fase P2 HP ProLiant y mitigación de riesgos.
+* [common-operations-prompts-and-executors.md](guides/common-operations-prompts-and-executors.md) — Matriz multi-stack (WordPress/Node.js/Python) de prompts por ejecutor, compatibilidad de repos en `/home/merolhack/fl/` y benchmark `Planner`/`Executor` en `dsh-orchestrator`.
+* [remote-operations-windows11-laptop.md](guides/remote-operations-windows11-laptop.md) — Operación remota en laptop Windows 11: energía CA (`0x00000000`), pausa de Windows Update, scripts PowerShell, prueba móvil 4G/5G y riesgos (luz/internet/calor).
 * [wiki/synthesis/README.md](synthesis/README.md) — Índice de síntesis transversales del ecosistema.
 * [weekly-telemetry-audit-2026-w49.md](synthesis/weekly-telemetry-audit-2026-w49.md) — Auditoría semanal de telemetría JSONL (2026 W49): consumo por proveedor, latencias y tasa de fallback.
 * [telemetry-evolution-and-external-consumers.md](synthesis/telemetry-evolution-and-external-consumers.md) — Indicadores antes/después (colectores, relay, Supabase, dashboard) y contrato de lectura para DeepSeek harness (`dsh`) y otros servicios externos.
@@ -270,6 +274,9 @@ Bienvenido a la memoria central de **Xeon-Nexus-Sentinel**. Este índice es la r
 * [intel-xeon-lga1366.md](raw/hardware/intel-xeon-lga1366.md) — Características de arquitectura Nehalem/Westmere (SSE4.2, NUMA triple canal).
 * [free-tier-limits.md](raw/cloud/free-tier-limits.md) — Cuotas y límites operativos de Koyeb, Zeabur, Render y GitHub Pages.
 * [mystnodes-deployment.md](raw/mystnodes-deployment.md) — Guía de despliegue de nodos MystNodes en Windows 11 y AlmaLinux 9.
+* [runbook-operacion-remota-p0-p2-nextjs-ia.md](raw/runbook-operacion-remota-p0-p2-nextjs-ia.md) — *(Histórico)* Runbook original P0–P2; vigente ingerido en [remote-operations-p0-p2-checklist.md](guides/remote-operations-p0-p2-checklist.md).
+* [dsh-litellm-ollama-lessons-learned.md](raw/dsh-litellm-ollama-lessons-learned.md) — *(Histórico)* Compendio multi-proyecto DSH/LiteLLM/Ollama/NIM; vigente ingerido en [dsh-litellm-troubleshooting-and-quirks.md](concepts/dsh-litellm-troubleshooting-and-quirks.md).
+* [common-operations.md](raw/common-operations.md) — *(Histórico)* Runbook base de 8 operaciones comunes; vigente ingerido en [common-operations-prompts-and-executors.md](guides/common-operations-prompts-and-executors.md).
 
 ---
 
@@ -4035,6 +4042,77 @@ nvidia-smi --query-gpu=name,memory.used,memory.total,utilization.gpu --format=cs
 
 
 ================================================================================
+# FILE: wiki/concepts/dsh-litellm-troubleshooting-and-quirks.md
+================================================================================
+
+---
+type: concept
+title: "Troubleshooting y Particularidades de DSH, LiteLLM, Ollama, NIM, Groq y Cohere"
+description: "Matriz consolidada de fallos conocidos, causas raíz, soluciones verificadas y reglas no aplicables destiladas de los documentos históricos del stack local y nube."
+tags: [dsh, litellm, ollama, nvidia-nim, groq, cohere, codebase-memory, docker, wsl, troubleshooting]
+created: 2026-12-20
+updated: 2026-12-20
+status: active
+sources:
+  - wiki/raw/dsh-litellm-ollama-lessons-learned.md
+related:
+  - wiki/systems/agent-orchestration-bench.md
+  - wiki/systems/deepseek-harness-dsh.md
+  - wiki/systems/dsh-local-scripts-and-automation.md
+  - wiki/concepts/ollama-vram-cold-load-timeouts.md
+---
+
+# Troubleshooting y Particularidades del Stack IA Local/Nube
+
+Referencia rápida de errores reales y soluciones vigentes para **Xeon-Nexus-Sentinel**, extraída del compendio histórico [dsh-litellm-ollama-lessons-learned.md](../raw/dsh-litellm-ollama-lessons-learned.md).
+
+---
+
+## 1. Matriz de errores y soluciones verificadas
+
+| Componente | Síntoma / Error | Causa raíz | Solución vigente |
+| :--- | :--- | :--- | :--- |
+| **LiteLLM (Windows)** | `UnicodeEncodeError` en `cp1252` al arrancar | Banner sin consola en Task Scheduler | Fijar `PYTHONIOENCODING=utf-8` y `PYTHONUTF8=1` en `run-litellm-daemon.ps1`. |
+| **LiteLLM (Windows)** | Health check inconsistente | `/health` simple no refleja disponibilidad real | Usar siempre `http://127.0.0.1:4000/health/liveliness` (debe devolver `200 "I'm alive!"`). |
+| **LiteLLM (Windows)** | `num_ctx` ignorado en Ollama | `drop_params: true` descarta `extra_body.options.num_ctx` | Fijar `PARAMETER num_ctx 8192` en el `Modelfile` de Ollama (`~6.2 GB`, 100% GPU). |
+| **LiteLLM (Windows)** | Puerto `:4000` ocupado tras reiniciar | `Stop-ScheduledTask` no mata hijos `python.exe`/`litellm.exe` | Revisar `netstat -ano | findstr :4000`, matar PID antiguo y verificar **un solo** PID escuchando. |
+| **Groq** | HTTP `400` por `reasoning_content` | Uso del prefijo `openai/` para Groq | Usar siempre el adaptador nativo `groq/openai/gpt-oss-120b`; respetar cuello real de **8K TPM**. |
+| **Cohere** | `INVALID_CONFIG` (`supportsStrictTools`) | Claves exclusivas de `anthropic-messages` | En `openai-completions` usar solo `compat: { maxTokensField: max_tokens }`. |
+| **Cohere** | Etiquetas `<co>...</co: 4:[0]>` y *tool calls* alucinadas | `/compatibility/v1` no soporta tool-calling estricto | **No usar Cohere** como Planner/Executor para edición de archivos; usar NIM (`Nemotron Lightning`). |
+| **NVIDIA NIM (Kimi K3 Pro)** | `pi-ai stream idle timeout after 300000ms` | TTFB de `60–120+ s` y buffering de `tool_calls` | Subir `streamIdleTimeoutMs: 1200000` o usar `nemotron-lightning-nvidia` como Executor. |
+| **NVIDIA NIM (Nemotron)** | `content: None` en planner JSON | `max_tokens=1500` agotado en `reasoning_content` | Subir `max_tokens` a `8192` (o usar `qwen3-agent-no-think`) y proteger `strip_json` contra `None`. |
+| **DSH `0.3.0-rc.4`** | `sets "DSH_ALLOWED_REPOS", which only the launching environment may set` | `dsh-app-boot` prohíbe variables `DSH_*` dentro del `.env` del CWD | Mover `DSH_ALLOWED_REPOS` fuera de `.env` a `~/.config/xeon-nexus/ollama-agent.env` (`chmod 600`), cargado por `scripts/start-ollama-agent.sh`. |
+| **`dsh_runner.py`** | Job `POST /api/agents/jobs` falla en `0.04 s` con `returncode: 2` | Se pasaba `--max-tasks` (flag inexistente en `orchestrate-feature.py`) y faltaba `--auto-approve-plan` (`input()` bloquea/falla) | Pasar `max_tasks` vía `--config <tmp.yaml>` (eliminado en `finally`) y `--auto-approve-plan`. Validado en vivo (`202` → `running` → `DELETE` → `cancelled`, `rc=-15`). |
+| **DSH `0.3.0-rc.4`** | `too many arguments: Expected 0, got 1: web` | Mezclar `--profile <custom>` con subcomando `web` | Perfil custom: `dsh --profile web-0.3-test` (**sin** `web`). Perfil default (`start-dsh-clean.sh`): `dsh web`. |
+| **DSH `0.3.0-rc.4`** | `overridden by a home patch` / `NO_ADAPTER` | `llm-pi-ai` en `~/.dsh/cordis.patch.yml` (home) | Mantener `llm-pi-ai` en `profiles/<perfil>/cordis.patch.yml`; migrar con `migrate_dsh_llm_pi_ai.py`. |
+| **DSH `0.3.0-rc.4`** | Fallo de carga por esquema antiguo | Clave eliminada `agents: []` en `cordis.patch.yml` | Borrar `agents: []` de los parches. |
+| **DSH `0.3.0-rc.4`** | Bucle `summary is not smaller than the shadowed content` | Bloque `compaction` agresivo o historial fragmentado | Quitar bloque `compaction` manual y abrir **New Session**. |
+| **DSH plugins** | `incompatible` / `ERR_MODULE_NOT_FOUND` (`patcher.mjs`) | Binario antiguo `~/.npm-global/bin/dsh` (Node 22) o plugins 0.2.x | Usar Node `>= 24.22.3` (`nvm use 24`), eliminar `~/.npm-global/bin/dsh`. No instalar `@lovedolove/dsh-codebase-memory-mcp@0.1.10`, `@yukari316/dsh-toolcall-compat@0.1.4` ni `dsh-llm-context-guard` en `0.3.0-rc.4`. |
+| **DSH Orchestrator** | `Some fields are invalid` o diff corrupto oculto | Planner y Executor idénticos; contador `Tasks 0/5` poco fiable | Usar modelos distintos en `provider + model + effort` y **siempre** auditar `git show HEAD -- <archivo>`. |
+| **Codebase Memory** | Bucle `watcher.changed` / `watcher.reindex` | `strategy=git` reindexa si `git status` está sucio | Dejar el repo limpio (`commit`/`stash`) antes de iniciar `dsh` o la UI `:9749`. |
+| **Codebase Memory** | `ui.unavailable port=9749 reason=in_use` | Proceso previo `--ui=true` sigue vivo | Ejecutar `pkill -f "codebase-memory-mcp.*--ui=true"` o usar `start-dsh-clean.sh`. |
+| **Docker + WSL2** | `ERROR_NETNAME_DELETED` | `wsl --shutdown` con Docker Desktop abierto | Cerrar Docker Desktop (Quit) antes de `wsl --shutdown`; desactivar Kubernetes si no se usa (`4–6 GB` RAM). |
+
+---
+
+## 2. Endpoints de imagen y video (verificación empírica)
+
+- **Ollama Windows:** **no** genera imagen ni video (`x/flux2-klein` / `x/imagegen` retirados/MLX-only; `qwen3-vl` solo analiza imágenes).
+- **Pollinations (`image.pollinations.ai`):** gratuito sin clave (`HTTP 200`, JPEG ~20 KB).
+- **Hugging Face `hf-inference`:** retirado (`HTTP 410 deprecated`).
+- **Gemini `gemini-3-pro-image`:** operativo pero **de pago**.
+- **`gemini-omni-1.1-flash`:** `HTTP 400` en `:generateContent` (requiere Interactions API).
+
+---
+
+## 3. Reglas del documento histórico que **NO** aplican en `xeon-nexus-sentinel`
+
+1. **`MAX_NON_OFFLINE_PROMPT_BYTES=8192` en `ollama-local`:** **no adoptado**. En este repositorio rige la directiva de `AGENTS.md`: `ollama-local` (`qwen3:8b-agent`, `fail-closed`) solo recibe prompts `≤ 1.5 KB` cuando llevan secretos o en modo offline.
+2. **Limpieza `find ... -name '*:Zone.Identifier' -delete`:** reemplazada por el script estándar `python3 scripts/clean_ntfs_zones.py` (`npm run ops:clean-ntfs`).
+3. **Rutas y archivos de otros repositorios** (`freelancemexico`, `dqro.mx`, `client_secret_*.json` en `Documents/Freelances/google_secrets/`): se conservan únicamente como contexto en [wiki/raw/dsh-litellm-ollama-lessons-learned.md](../raw/dsh-litellm-ollama-lessons-learned.md).
+
+
+================================================================================
 # FILE: wiki/concepts/dsh-remote-connection-and-security.md
 ================================================================================
 
@@ -5193,6 +5271,7 @@ Este directorio agrupa guías prácticas paso a paso separadas de la teoría (`w
 - Para configuración remota de Windows 11 y AlmaLinux 9, véase [remote-admin-setup-scripts.md](../systems/remote-admin-setup-scripts.md).
 - Para enrolamiento Tailscale del HP ProLiant (AlmaLinux 9), véase [tailscale-proliant-enrollment.md](tailscale-proliant-enrollment.md).
 - Para despacho de prompts y perfiles en Android, véase [remote-prompt-dispatch.md](../systems/remote-prompt-dispatch.md).
+- Para operación remota continua de la laptop Windows 11 (energía, Windows Update, `validar-remoto.ps1` y `aplicar-energia.ps1`), véase [remote-operations-windows11-laptop.md](remote-operations-windows11-laptop.md).
 
 
 ================================================================================
@@ -5249,6 +5328,295 @@ Si el nodo no enruta correctamente o se requiere aislarlo de inmediato:
 sudo tailscale serve reset
 sudo tailscale down
 ```
+
+
+================================================================================
+# FILE: wiki/guides/remote-operations-p0-p2-checklist.md
+================================================================================
+
+---
+type: guide
+title: "Checklist Operativo Remoto (P0–P2): Next.js, Tailscale, dsh y HP ProLiant"
+description: "Guía vigente y condensada para operar el plano de control privado, levantar servicios tras reinicio, integrar el HP ProLiant (Fase P2) y mitigar riesgos operativos."
+tags: [runbook, operations, tailscale, nextjs, ollama-agent, dsh, almalinux, checklist]
+created: 2026-12-20
+updated: 2026-12-20
+status: active
+sources:
+  - wiki/raw/runbook-operacion-remota-p0-p2-nextjs-ia.md
+related:
+  - wiki/concepts/unified-remote-ai-agent-stack.md
+  - wiki/concepts/dsh-litellm-troubleshooting-and-quirks.md
+  - wiki/systems/local-services-control-panel.md
+  - wiki/guides/tailscale-proliant-enrollment.md
+---
+
+# Checklist Operativo Remoto (P0–P2)
+
+Síntesis vigente del runbook histórico [runbook-operacion-remota-p0-p2-nextjs-ia.md](../raw/runbook-operacion-remota-p0-p2-nextjs-ia.md). Las fases **P0–P1** y la suite **`BDD-1`..`BDD-9`** ya quedaron validadas el `2026-12-20` (commit `17e1c66`, ver `wiki/log.md`).
+
+---
+
+## 1. Planos de control Zero Trust
+
+1. **Plano 1 — Observabilidad pública (Next.js + Render + Supabase Postgres 17):** telemetría agregada (`llm_usage_hourly`, `agent_runs`, `container_traffic_daily`, `myst_node_daily`). **Nunca** transporta prompts, código ni credenciales.
+2. **Plano 2 — Control privado (`Tailscale Serve`, `tailnet only`, sin Funnel):**
+   - `https://<nodo>.<tailnet>.ts.net` → `127.0.0.1:8765` (`ollama-agent`, auth Bearer).
+   - `https://<nodo>.<tailnet>.ts.net:8443` → `127.0.0.1:3080` (`dsh web`).
+3. **Plano 3 — Inferencia local/unificada (Windows 11):** `LiteLLM Proxy (:4000)` + `Ollama (:11434)` alcanzables desde WSL2 en `127.0.0.1` (`networkingMode=mirrored`).
+
+---
+
+## 2. Arranque rápido tras reinicio o cancelación de daemons
+
+En **WSL2**:
+
+```bash
+# 1. Pre-chequeo rápido (timeouts cortos obligatorios)
+curl -s --max-time 5 -o /dev/null -w "ollama-agent :8765 -> HTTP %{http_code}\n" 127.0.0.1:8765/api/models
+curl -s --max-time 5 -o /dev/null -w "LiteLLM      :4000 -> HTTP %{http_code}\n" 127.0.0.1:4000/health/liveliness
+curl -s --max-time 5 -o /dev/null -w "Ollama       :11434 -> HTTP %{http_code}\n" 127.0.0.1:11434/api/version
+
+# 2. Levantar ollama-agent sin heredar tokens viejos de la shell
+env -u OLLAMA_AGENT_TOKEN bash scripts/start-ollama-agent.sh
+
+# 3. Levantar dsh web (elegir una sola forma según el perfil):
+#    Perfil custom (SIN subcomando `web`):
+dsh --profile web-0.3-test --no-open \
+  --public-url "https://<nodo>.<tailnet>.ts.net:8443" \
+  --trusted-host "<nodo>.<tailnet>.ts.net:8443"
+#    Perfil default (CON subcomando `web`, ej. wrapper start-dsh-clean.sh):
+dsh web --no-open \
+  --public-url "https://<nodo>.<tailnet>.ts.net:8443" \
+  --trusted-host "<nodo>.<tailnet>.ts.net:8443"
+```
+
+*Resultado esperado:* `ollama-agent` responde `401` sin token y `200` con `Authorization: Bearer`, `LiteLLM` y `Ollama` responden `200`, y `tailscale serve status` muestra `:443` → `:8765` y `:8443` → `:3080` sin Exit Node.
+
+### Verificación de contratos verificados (`ollama-agent` ↔ `dashboard`)
+- `POST /api/agents/jobs` (`202 Accepted`) y `DELETE /api/agents/jobs/{job_id}` devuelven `{"job": ...}` (`main.py` y `dashboard/src/lib/ollama.ts` alineados).
+- `GET /api/models` expone los 6 alias `litellm:*` configurados en `DEFAULT_LITELLM_MODELS`.
+- `GET /api/services` devuelve los 5 servicios allowlisted (`packetstream`, `earnapp`, `telemetry-watcher`, `dsh-web`, `ai-sync`).
+- Guardar en `AgentRunsPanel.tsx` solo la URL base limpia `https://<nodo>.<tailnet>.ts.net:8443` (**sin** token en URL ni en `localStorage`).
+
+---
+
+## 3. Fase P2 pendiente — HP ProLiant (`AlmaLinux 9`)
+
+1. Copiar `server/scripts/setup-remote-admin-almalinux.sh` al HP ProLiant desde PowerShell (`scp`).
+2. Auditar en solo lectura: `sudo bash /tmp/setup-remote-admin-almalinux.sh --check-only`.
+3. Aplicar endurecimiento con la IP Tailscale del móvil Android:
+   ```bash
+   sudo bash /tmp/setup-remote-admin-almalinux.sh --apply --phone-ip 100.x.x.x
+   ```
+4. Validar SSH (ED25519) y Cockpit HTTPS (`https://<ip-tailscale-hp>:9090`) desde datos móviles 4G/5G con Tailscale activo.
+5. *(Opcional)* Desplegar un segundo perfil `ollama-agent` bajo **usuario sin privilegios** (nunca reutilizar `collector.py`, que corre como `root`).
+
+---
+
+## 4. Mitigación continua de riesgos
+
+| Riesgo | Mitigación |
+| :--- | :--- |
+| **Token expuesto o desincronizado** | Rotar `OLLAMA_AGENT_TOKEN` en `.env`, `%LOCALAPPDATA%\Xeon-Nexus-Sentinel\ollama-agent.token` y Chrome Android; reiniciar con `env -u OLLAMA_AGENT_TOKEN bash scripts/start-ollama-agent.sh`. |
+| **Rate limits (`429`) en nube gratuita** | Mantener `dsh_runner.py` en **1 worker secuencial** (~40 RPM NIM compartidos; cuello **8K TPM** en Groq). |
+| **Cold start en Render Free** | El primer `GET /api/health` tras 15 min inactivo tarda ~60 s; evitar reintentos agresivos. |
+| **Contadores RX/TX (`docker.sock:ro`)** | No recrear `packetstream`/`earnapp` innecesariamente para preservar deltas en `watcher-state/state.json`. |
+| **IP residencial de ingresos pasivos** | Mantener **Exit Node desactivado** en Tailscale para MystNodes (`localhost:4449`), PacketStream y EarnApp. |
+| **Tag de modelo Ollama local** | Ambos tags (`qwen3:8b-8k` y `qwen3:8b-agent`) se han usado en pruebas; confirmar siempre `ollama list` / `/api/ps` antes de diagnósticos. |
+
+
+================================================================================
+# FILE: wiki/guides/common-operations-prompts-and-executors.md
+================================================================================
+
+---
+type: guide
+title: "Operaciones Comunes Multi-Stack: Prompts, Ejecutores Web y Combinaciones dsh-orchestrator"
+description: "Matriz vigente de prompts para las 8 operaciones recurrentes (WordPress, Node.js, Python), compatibilidad de repos en /home/merolhack/fl y benchmark empírico Planner/Executor en dsh-orchestrator."
+tags: [runbook, common-operations, dsh, orchestrator, litellm, ollama-agent, wordpress, nodejs, python, bdd]
+created: 2026-12-20
+updated: 2026-12-20
+status: active
+sources:
+  - wiki/raw/common-operations.md
+related:
+  - wiki/guides/remote-operations-p0-p2-checklist.md
+  - wiki/concepts/dsh-litellm-troubleshooting-and-quirks.md
+  - wiki/systems/dsh-orchestrator-plugin.md
+---
+
+# Operaciones Comunes Multi-Stack (Prompts y Ejecutores)
+
+Versión vigente destilada de [common-operations.md](../raw/common-operations.md), adaptada al plano de control privado (**Next.js → Tailscale Serve → `ollama-agent` / `LiteLLM` / `dsh`**).
+
+> **Regla base:** **Render Cloud Relay** es solo observabilidad JWT (`GET /api/snapshot`, `/api/ai/summary`, `/api/agents/runs`). Nunca despacha prompts ni shell.
+
+---
+
+## 1. Prompts por operación y ejecutor (WordPress / Node.js / Python)
+
+| # | Operación | Ejecutor | Prompt / Acción |
+| :--- | :--- | :--- | :--- |
+| **1** | Actualizar índice Codebase Memory | **`dsh`** (`POST /api/agents/jobs`) · *lectura:* `ollama-agent` `GET /api/cbm/*` | `Actualiza el índice de Codebase Memory del repo actual (/home/merolhack/fl/<repo>). Usa primero MCP cbm_* (index_status, index_repository); si no responde, ejecuta /home/merolhack/.local/bin/codebase-memory-mcp cli index_repository con ruta POSIX. Reporta nodos, aristas y estado final sin modificar archivos.` |
+| **2** | Levantar contenedor Docker | **`ollama-agent`** (`POST /api/services/{name}/{action}`) para `packetstream`, `earnapp`, `telemetry-watcher` · **`dsh`** para `docker compose` de repos | `Levanta el stack Docker del repo (docker compose up -d --wait), verifica docker ps y comprueba con curl --max-time 5 que el servicio HTTP responda 200. Si fue prueba temporal, ejecuta docker compose down -v --remove-orphans.` |
+| **3** | Actualizar archivo `.md` | **Diff seguro:** **`LiteLLM`** (`mode: propose_diff`) · **Escritura real:** **`dsh`** | **LiteLLM:** `Genera un diff unificado para añadir una sola línea al final de wiki/log.md con formato "## [YYYY-MM-DD] update | <resumen breve>". No reescribas el archivo completo.`<br>**dsh:** mismo objetivo + `verifica con git diff --stat wiki/log.md y limpia Zone.Identifier con python3 scripts/clean_ntfs_zones.py. No hagas commit.` |
+| **4** | Realizar `git status` | **`dsh`** · *metadata rápida:* `ollama-agent` `GET /api/projects` | `Ejecuta git status --short, git diff --stat y git log -3 --oneline. Reporta archivos modificados, sin rastrear y últimos 3 commits. No hagas commit ni push.` |
+| **5** | Revisar servicio en Windows 11 | **Parcial:** `ollama-agent` `GET /api/models` · **Completo:** PowerShell local | `Verifica desde Windows PowerShell que LiteLLM-Proxy y Ollama-Serve estén Running y que http://127.0.0.1:4000/health/liveliness y http://127.0.0.1:11434/api/tags devuelvan 200. No reiniciar tareas Windows desde WSL.` |
+| **6** | Revisar servicio en WSL | **`ollama-agent`** `GET /api/services` (5 servicios allowlisted) · `:9749`: **`dsh`** | `ServicesControlPanel.tsx` / `GET /api/services` cubre `packetstream`, `earnapp`, `telemetry-watcher`, `dsh-web` y `ai-sync`. Para `:9749`: `curl --max-time 5 http://127.0.0.1:9749/` y `ps aux`. |
+| **7** | Revisar procesos en Windows 11 | **Manual en PowerShell** *(WSL2 no debe invocar `powershell.exe`)* | `Get-CimInstance Win32_Process` (`litellm\|ollama`), `netstat -ano \| findstr :4000` (1 solo PID), `findstr :11434` y `nvidia-smi`. |
+| **8** | Revisar procesos en WSL | **`dsh`** | `Lista procesos en WSL relacionados con dsh, litellm, codebase-memory, chrome y playwright. Verifica qué escucha en :9749 y :3080 sin matar procesos.` |
+
+---
+
+## 2. Compatibilidad verificada de repos en `/home/merolhack/fl/` (2026-12-20)
+
+| Repo | CBM indexado (nodos / aristas) | Rama | `AGENTS.md` | `dirty` | En `DSH_ALLOWED_REPOS` por defecto |
+| :--- | :--- | :---: | :---: | :---: | :---: |
+| `cadensa-web` | `home-merolhack-fl-cadensa-web` (`3,125` / `6,556`) | `main` | `18.9 KB` | `0` | ❌ Requiere añadirlo en `.env` |
+| `freelancemexico` | `home-merolhack-fl-freelancemexico` (`19,613` / `55,771`) | `main` | **`35.4 KB`** | **`7`** | ❌ + limpiar repo y usar modelo 131K |
+| `dqro.mx` | `home-merolhack-fl-dqro.mx` (`38,789` / `50,732`) | `main` | `20.2 KB` | `0` | ❌ *(es `workspaceRoot` global en `~/.dsh/cordis.patch.yml`)* |
+| `xeon-nexus-sentinel` | `home-merolhack-fl-xeon-nexus-sentinel` (`2,691` / `4,876`) | `main` | `9.9 KB` | `3` | ✅ |
+| `agent-orchestration-bench` | `home-merolhack-fl-agent-orchestration-bench` (`845` / `1,619`) | `main` | `10.6 KB` | `2` | ✅ |
+
+| **16 repos Git en `/home/merolhack/fl`** | `acurast`, `agent-orchestration-bench`, `amazon-kdp-book-2026`, `cadensa-web`, `dqro.mx`, `freelancemexico`, `gcp-ace-interactive-study-guide`, `hivepress`, `mach-playbook`, `merolhack.github.io`, `notebooklm-mcp`, `pressvitals-pay-with-codi`, `pressvitals-site-auditor`, `sat-fiscal-toolkit`, `servicio-pineda.com`, `xeon-nexus-sentinel` | ✅ **Habilitados en `.env`** (`DSH_ALLOWED_REPOS`, `2026-12-20`) |
+
+**Excluidos intencionalmente (sin `.git`):** `aider-cli`, `frutadeshidratada`, `github`, `open-fiscal-mx`, `pan.senado.gob.mx` (`orchestrate-feature.py` depende de `git status --porcelain` y commits atómicos).
+
+### Impacto en rendimiento y seguridad (`DSH_ALLOWED_REPOS`)
+- **Performance:** **impacto prácticamente nulo.** En `ollama-agent/app/dsh_runner.py`, `parse_allowed_repos()` carga la lista **una sola vez al iniciar** en un `frozenset`; `start_job()` valida en **O(1)**; `list_jobs()` solo añade ~300 bytes JSON; y la concurrencia permanece limitada a **1 worker secuencial** (sin aumento de CPU, RAM, VRAM ni RPM hacia LiteLLM/NIM).
+- **Seguridad:** ampliar a los 16 repos aumenta el radio de impacto si se comprometiera `OLLAMA_AGENT_TOKEN` (mitigado por Bearer auth, Tailscale Serve `tailnet only`, bloqueo de `git push` y 1 worker).
+- **Hallazgo crítico (`sandbox-policy`):** `~/.dsh/cordis.patch.yml` fija globalmente `sandbox-policy.workspaceRoot = /home/merolhack/fl/dqro.mx`. Al trabajar con todos los repos bajo `/home/merolhack/fl`, conviene actualizarlo a `/home/merolhack/fl` (con respaldo previo) o verificar con `--dump-config` antes de escribir.
+
+---
+
+## 3. Benchmark empírico `dsh-orchestrator` (`Planner` → `Executor`, 2026-12-20)
+
+Estado actual en `~/.dsh/profiles/web-0.3-test/cordis.patch.yml`: **`enabled: true`**, `planner: nemotron-super-vl-nvidia` *(actualizado el `2026-12-20` desde `cohere-command-a-plus`; respaldo en `.bak-20261220`)*, `executor: nemotron-lightning-nvidia` (`maxTokens: 16384`).
+
+### Resultados en vivo vía LiteLLM (`127.0.0.1:4000`)
+
+| Rol | Modelo | HTTP | Tiempo | Resultado clave | Recomendación |
+| :--- | :--- | :---: | :---: | :--- | :--- |
+| **Planner** | `nemotron-super-vl-nvidia` | `200` | **`6.41 s`** | **`valid_json=True`**, `176` chars | 🏆 **Recomendado** (cloud, JSON estricto, 131K ctx) |
+| **Planner** | `qwen3-agent-no-think` | `200` | `12.65 s` *(frío)* | **`valid_json=True`**, `193` chars | 🥈 **Alternativa local** (solo repos con `AGENTS.md` pequeño ≤ 8K) |
+| **Planner** | `cohere-command-a-plus` *(actual)* | `200` | `5.42 s` | **`valid_json=False`**, `1,852` chars | ⚠️ Evitar para planes JSON / edición (verboso y tags `<co>`) |
+| **Planner** | `kimi-k3-pro-nvidia` | `0` | `30.03 s` | `ReadTimeout` | ⚠️ Lento en NIM free (`60–120+ s` TTFB) |
+| **Executor** | `nemotron-lightning-nvidia` | `200` | `17.77 s` | **`chars=0` con `max_tokens=1024`** (`reasoning=True`) | ✅ Mantener en `dsh` **solo** con `maxTokens >= 4096` (`16384` en perfil) |
+
+**Sinergia con Antigravity Remote Control:** usar **Antigravity Remote Control** para decisiones multi-archivo, commits, cambios en `.env`/Windows y revisión visual; delegar a **`dsh-orchestrator`** (`nemotron-super-vl-nvidia` → `nemotron-lightning-nvidia`) las tareas atómicas y repetitivas en repos limpios con allowlist, y a **`ollama-agent` / `LiteLLM`** las consultas read-only y `propose_diff`.
+
+
+================================================================================
+# FILE: wiki/guides/remote-operations-windows11-laptop.md
+================================================================================
+
+---
+type: guide
+title: "Operación Remota en Laptop Windows 11: Energía, Windows Update, Antigravity y Next.js"
+description: "Guía modular para dejar la laptop Windows 11 lista para operación remota continua (Antigravity Remote Control y Next.js en Render + LiteLLM/dsh/Ollama/NIM/Groq), con scripts de validación y energía, pausa de Windows Update, prueba móvil y riesgos."
+tags: [windows11, powercfg, windows-update, tailscale, antigravity, nextjs, render, litellm, dsh, ollama, remote-operations]
+created: 2026-12-20
+updated: 2026-12-20
+status: active
+related:
+  - wiki/guides/remote-operations-p0-p2-checklist.md
+  - wiki/guides/common-operations-prompts-and-executors.md
+  - wiki/systems/remote-admin-setup-scripts.md
+  - wiki/entities/windows-laptop-node.md
+---
+
+# Operación Remota en Laptop Windows 11
+
+Guía práctica para mantener la estación **Windows 11 + WSL2** disponible para desarrollo y monitoreo remoto sin suspensiones, hibernaciones ni reinicios inesperados por actualizaciones.
+
+---
+
+## 1. Objetivo de las dos herramientas de operación remota
+
+1. **Antigravity IDE (`Remote Control`):** aprovechando su **cuota semanal** para tareas de arquitectura, cambios multi-archivo, revisión de diffs, commits y coordinación de Windows 11 + WSL2 desde el teléfono o un navegador remoto.
+2. **Dashboard Next.js (GitHub Pages / Render):** plano de observabilidad (Cloud Relay con JWT) y control privado por **Tailscale Serve (`tailnet only`)** conectado a **LiteLLM (`:4000`)**, **DeepSeek Harness (`dsh`, `:3080` → `:8443`)**, **Ollama local (`:11434`)**, **NVIDIA NIM** y **Groq** (capa gratuita), ideal para consultas rápidas, `propose_diff`, control de servicios allowlisted y jobs secuenciales `dsh`.
+
+---
+
+## 2. Prevención de reinicios por Windows Update (acción manual)
+
+Windows no permite pausar completamente las actualizaciones de forma fiable solo por script en todas las ediciones; requiere configuración manual en la UI:
+
+1. Abrir **Configuración → Windows Update**.
+2. En **Pausar actualizaciones**, extender la pausa **hasta después del 28 de diciembre de 2026** (repetir si se aproxima la fecha límite).
+3. En **Opciones avanzadas → Horas activas**, habilitar ajuste manual cubriendo la ventana diaria principal de trabajo (ejemplo actual detectado: `ActiveHoursStart: 8`, `ActiveHoursEnd: 1`, `IsActiveHoursEnabled` sin definir explícitamente → activarlo).
+4. En **Opciones avanzadas**, desactivar **Reinicio lo antes posible si es necesario para instalar una actualización** y verificar que no exista aviso de reinicio pendiente.
+
+---
+
+## 3. Comandos PowerShell: validación y energía
+
+### A. Validación de solo lectura (`validar-remoto.ps1`)
+Revisa en una sola pasada: reinicio pendiente (CBS/WU/`PendingFileRenameOperations`), pausa de Windows Update y horas activas, energía (`STANDBYIDLE`, `VIDEOIDLE`, `LIDACTION`), servicio/procesos clave (`Tailscale`, `Antigravity`, `ollama`, `litellm`, `dsh`), puertos locales (`4000`, `8443`, `8765`, `11434`, `3080`), estado de `tailscale` / `tailscale serve`, conectividad TCP a `1.1.1.1:443`, adaptadores activos y estado Git.
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .\validar-remoto.ps1
+```
+
+*Notas prácticas:*
+- Si `LIDACTION` aparece vacío con `powercfg /query`, consultar con **`powercfg /qh SCHEME_CURRENT SUB_BUTTONS LIDACTION`** (en algunos planes como `Gaming` está oculto por defecto).
+- En la sección 8, en este equipo el repo vive en WSL2 (`\\wsl.localhost\ubuntu-20.04\home\merolhack\fl\xeon-nexus-sentinel`), no en `$env:USERPROFILE\fl\xeon-nexus-sentinel`.
+- Los puertos de servicios dentro de WSL2 (`8765` `ollama-agent`, `3080` `dsh web`) pueden no aparecer en `Get-NetTCPConnection` de Windows aunque respondan por Tailscale Serve o dentro de WSL2.
+
+### B. Aplicar política de energía con corriente (`aplicar-energia.ps1`)
+Reversible en **Configuración → Sistema → Energía y batería**:
+
+```powershell
+powercfg /x monitor-timeout-ac 0
+powercfg /x standby-timeout-ac 0
+powercfg /x hibernate-timeout-ac 0
+powercfg -setacvalueindex SCHEME_CURRENT SUB_BUTTONS LIDACTION 0
+powercfg -SetActive SCHEME_CURRENT
+```
+
+---
+
+## 4. Interpretación de resultados y línea base verificada (2026-12-20)
+
+Regla de lectura de `powercfg`: **`Current AC Power Setting Index: 0x00000000`** significa **Nunca / No hacer nada** con cargador conectado (CA).
+
+| Parámetro (plan `Gaming`) | Antes | Después | Significado |
+| :--- | :---: | :---: | :--- |
+| `STANDBYIDLE` (CA) | `0x00000000` | `0x00000000` | Suspensión = **Nunca** |
+| `HIBERNATEIDLE` (CA) | — | `0x00000000` | Hibernación = **Nunca** |
+| `VIDEOIDLE` (CA) | `0x00000384` (900 s / 15 min) | **`0x00000000`** | Apagado de pantalla = **Nunca** |
+| `LIDACTION` (CA, vía `/qh`) | oculto en `/query` | **`0x00000000`** | Cerrar tapa = **No hacer nada** *(batería DC sigue en `0x00000001` = Suspender)* |
+
+Estado adicional observado en la misma corrida:
+- **Reinicio pendiente:** `OK` (sin reinicio pendiente de WU/CBS; `PendingFileRenameOperations` presente).
+- **Windows Update:** **`PauseUpdatesExpiryTime: 2027-01-06T03:43:36Z`** (**completado** — pausado más allá del `28 dic 2026`), `ActiveHoursStart: 8`, `ActiveHoursEnd: 17`.
+- **Tailscale:** servicio `Running` (`Automatic`), 2 nodos activos (`windows` + `android`), `tailscale serve` configurado `tailnet only` (`:443` → `:8765`, `:8443` → `:3080`).
+- **Suite E2E BDD en producción (`2026-12-20 21:49`, `12/12 PASS`, `17 s`):** Render `/api/health` `200` (`0.3 s`, `supabase=True`, JWT `401`), LiteLLM `:4000` `200`, Ollama `:11434` `200`, Tailscale Serve `401` sin auth, `/api/models` (`6` `litellm:*`), `/api/services` (`5` servicios, `dsh-web: running`), `/api/cbm/projects` (`22`), allowlist `403`, `/api/agents/jobs` (`16` repos), job `dsh` real (`202` → `cancelled`, `rc=-15`) y `/api/chat` `propose_diff` SSE (`stack=python`).
+- **Red:** salida TCP `1.1.1.1:443` → `True` (`Wi-Fi` `136 Mbps`, `Ethernet 2` `1 Gbps`).
+
+---
+
+## 5. Prueba remota desde celular con datos móviles (4G/5G)
+
+1. Desactivar Wi-Fi en el teléfono Android (quedar solo con **datos móviles**) y confirmar **Tailscale** conectado (**sin Exit Node** en la laptop para no alterar IPs residenciales de ingresos pasivos).
+2. Abrir **Antigravity Remote Control** y confirmar respuesta en una sesión activa.
+3. Abrir el **dashboard Next.js** (GitHub Pages / Render), conectar el perfil del agente por `https://<tu-nodo>.<tailnet>.ts.net` y comprobar:
+   - `GET /api/models` (`HTTP 200`, 6 alias `litellm:*`).
+   - `GET /api/services` (`HTTP 200`, estado de los 5 servicios allowlisted).
+   - Acceso a `https://<tu-nodo>.<tailnet>.ts.net:8443` (`dsh web`, sin guardar `?token=` en el navegador ni en la wiki).
+4. Cerrar la tapa de la laptop conectada a corriente durante 2–3 minutos y repetir el paso 3 para confirmar que sigue viva sin suspenderse.
+
+---
+
+## 6. Riesgos operativos y mitigaciones
+
+| Riesgo | Impacto | Mitigación |
+| :--- | :--- | :--- |
+| **Corte de luz** | Apagado abrupto o agotamiento de batería (al pasar a DC `LIDACTION` suspende) | Mantener cargador conectado; considerar no-break (UPS) para módem + laptop si habrá ausencias largas. |
+| **Caída de Internet / ISP** | Pérdida de Tailscale, Remote Control y APIs cloud | Si hay conexión por cable (`Ethernet 2`), preferirla sobre Wi-Fi para estabilidad; `ollama` local sigue funcionando en LAN si aplica. |
+| **Sobrecalentamiento (tapa cerrada)** | Throttling térmico o daño en pantalla/teclado al operar bajo carga GPU (`RTX 4060`) | Si `VIDEOIDLE=0` y la tapa se cierra, vigilar ventilación (base elevada, salidas despejadas), reducir brillo al mínimo o dejar la tapa entreabierta durante inferencia prolongada. |
+| **Reinicio automático de Windows Update** | Cierra `LiteLLM`, `Ollama`, `Antigravity` y sesiones WSL2 | Pausar actualizaciones hasta después del `28 dic 2026`, activar Horas activas y desactivar reinicio automático. |
 
 
 ================================================================================
@@ -5942,6 +6310,18 @@ sudo docker pull mysteriumnetwork/myst:latest
 # FILE: wiki/raw/runbook-operacion-remota-p0-p2-nextjs-ia.md
 ================================================================================
 
+---
+type: raw-historical
+title: "Runbook Operativo P0–P2: Prompts Remotos desde Next.js hacia Ollama, LiteLLM, NVIDIA NIM, Groq y dsh"
+status: historical
+archived_at: 2026-12-20
+superseded_by:
+  - wiki/guides/remote-operations-p0-p2-checklist.md
+  - wiki/concepts/dsh-litellm-troubleshooting-and-quirks.md
+---
+
+> **Estado:** Documento **histórico** (conservado sin borrado como registro de revisiones previas). El conocimiento vigente y aplicable a `xeon-nexus-sentinel` fue ingerido de forma modular en [remote-operations-p0-p2-checklist.md](../guides/remote-operations-p0-p2-checklist.md) y [dsh-litellm-troubleshooting-and-quirks.md](../concepts/dsh-litellm-troubleshooting-and-quirks.md). Las fases P0–P1 y las pruebas `BDD-1`..`BDD-9` ya fueron ejecutadas el `2026-12-20` (ver `wiki/log.md`).
+
 # Runbook Operativo P0–P2: Prompts Remotos desde Next.js hacia Ollama, LiteLLM, NVIDIA NIM, Groq y `dsh`
 
 > **Objetivo:** Operar y validar de extremo a extremo la plataforma **Xeon-Nexus-Sentinel** para enviar prompts desde el aplicativo **Next.js** (desplegado en GitHub Pages / Render) hacia **Ollama**, **LiteLLM (`:4000`)**, **NVIDIA NIM**, **Groq Cloud**, **Cohere** y **DeepSeek Harness (`dsh`)**, permitiendo desarrollar sitios web y aplicaciones móviles a distancia desde Chrome Desktop o Android por **Tailscale Serve** (`tailnet only`).
@@ -6285,55 +6665,569 @@ Prepara perfiles/plantillas o endpoints *allowlisted* para operar los 4 casos de
 
 
 ================================================================================
+# FILE: wiki/raw/dsh-litellm-ollama-lessons-learned.md
+================================================================================
+
+---
+title: "Resumen Operativo, Lecciones Aprendidas y Mejores Prácticas: Stack Local y Cloud (DSH + LiteLLM + Ollama + NIM + MCP)"
+description: "Guía consolidada de arquitectura, configuración, errores resueltos y estándares de operación para el entorno de desarrollo e inferencia local/nube."
+tags: [dsh, litellm, ollama, nvidia-nim, groq, cohere, codebase-memory, antigravity, wsl, windows, orquestacion, lessons-learned, historical]
+timestamp: 2026-12-20
+status: historical
+archived_at: 2026-12-20
+superseded_by:
+  - wiki/concepts/dsh-litellm-troubleshooting-and-quirks.md
+  - wiki/systems/agent-orchestration-bench.md
+  - wiki/systems/deepseek-harness-dsh.md
+---
+
+> **Estado:** Documento **histórico** multi-proyecto (conservado sin borrado como registro de revisiones previas). Lo aplicable a `xeon-nexus-sentinel` fue ingerido de forma modular en [dsh-litellm-troubleshooting-and-quirks.md](../concepts/dsh-litellm-troubleshooting-and-quirks.md). Se omiten/reemplazan aquí los ajustes incompatibles con `AGENTS.md` (ej. limpieza NTFS con `find -delete` → usar `scripts/clean_ntfs_zones.py`, y `MAX_NON_OFFLINE_PROMPT_BYTES=8192` → rige `≤ 1.5 KB` para prompts sin secretos en `ollama-local`).
+
+# Resumen Operativo y Lecciones Aprendidas del Stack
+
+Este documento consolida todo lo revisado, depurado y validado en el entorno híbrido **Windows + WSL Ubuntu-20.04**, con foco en `agent-orchestration-bench`, `freelancemexico`, `dqro.mx` y el ecosistema **DeepSeek Harness (DSH) + LiteLLM + Ollama + NVIDIA NIM + Groq + Cohere**.
+
+---
+
+## Indice
+
+1. [Arquitectura General](#1-arquitectura-general)
+2. [Servicios en Windows: Ollama, LiteLLM y Docker](#2-servicios-en-windows-ollama-litellm-y-docker)
+3. [Modelos Activos y Enrutamiento](#3-modelos-activos-y-enrutamiento)
+4. [DeepSeek Harness (DSH): Versiones, Perfiles y Migración](#4-deepseek-harness-dsh-versiones-perfiles-y-migracion)
+5. [Orquestación en DSH: Plugin Nativo vs Script Externo](#5-orquestacion-en-dsh-plugin-nativo-vs-script-externo)
+6. [Codebase Memory MCP y el Bucle del Watcher de Git](#6-codebase-memory-mcp-y-el-bucle-del-watcher-de-git)
+7. [Antigravity IDE, SDK y Puente de Autenticación](#7-antigravity-ide-sdk-y-puente-de-autenticacion)
+8. [Imagen y Video: Qué Funciona y Qué No](#8-imagen-y-video-que-funciona-y-que-no)
+9. [Benchmarks Realizados y Conclusiones](#9-benchmarks-realizados-y-conclusiones)
+10. [Lecciones Aprendidas (Errores y Soluciones)](#10-lecciones-aprendidas-errores-y-soluciones)
+11. [Mejores Prácticas Operativas y Reglas Anti-Bucle](#11-mejores-practicas-operativas-y-reglas-anti-bucle)
+12. [Runbooks: Arranque Limpio y Comandos de Referencia](#12-runbooks-arranque-limpio-y-comandos-de-referencia)
+
+---
+
+## 1. Arquitectura General
+
+```text
++-------------------------------------------------------------------+
+| WINDOWS HOST (32 GB RAM / RTX 4060 8GB)                           |
+|                                                                   |
+|  [Tarea Programada: Ollama-Serve]  -> 127.0.0.1:11434             |
+|  [Tarea Programada: LiteLLM-Proxy] -> 127.0.0.1:4000 (/v1)        |
+|      +-- custom_callbacks.py -> logs/llm_calls.jsonl              |
+|      +-- config.yaml (proveedores y alias)                        |
+|  [Docker Desktop] -> integracion WSL Ubuntu-20.04                 |
+|  [Antigravity IDE (nativo)] -> MCPs locales/remotos               |
++-------------------------------+-----------------------------------+
+                                | (networkingMode=mirrored / 127.0.0.1)
++-------------------------------v-----------------------------------+
+| WSL UBUNTU-20.04 (15 GiB RAM)                                     |
+|                                                                   |
+|  Node 24 (nvm) + DSH 0.3.0-rc.4 (perfil web-0.3-test)             |
+|    +-- @aiwayds/dsh-orchestrator (Planner -> Executor -> Review)  |
+|  DSH 0.2.2-rc.5 estable (perfil web original si se conserva)      |
+|  codebase-memory-mcp 0.9.0 (stdio; UI opcional en :9749)          |
+|  Scripts propios:                                                 |
+|    - ~/.dsh/scripts/start-dsh-clean.sh                            |
+|    - ~/.dsh/scripts/orchestrate-feature.py                        |
+|    - ~/.dsh/scripts/migrate_dsh_llm_pi_ai.py                      |
+|  Repos: ~/fl/agent-orchestration-bench, freelancemexico, dqro.mx  |
++-------------------------------------------------------------------+
+```
+
+**Principio rector:** todas las peticiones LLM pasan por **LiteLLM (`:4000`)**. DSH, scripts y SDK consumen un único gateway OpenAI-compatible; nunca se conecta cada cliente directo a múltiples proveedores.
+
+---
+
+## 2. Servicios en Windows: Ollama, LiteLLM y Docker
+
+### Ollama (`127.0.0.1:11434`)
+- Debe correr en Windows (no WSL) para evitar competir por los 8 GB de VRAM con procesos de WSL.
+- Modelo local principal: `qwen3:8b-agent`.
+- **Ajuste crítico de VRAM (`num_ctx`):**
+  - `16384` provocó offload híbrido (`20%/80% CPU/GPU`, 7.8 GB) y OOM intermitente (`cudaMalloc failed: out of memory`).
+  - **Sweet spot verificado:** `PARAMETER num_ctx 8192` -> ~6.2 GB VRAM al **100% GPU**, dejando ~1.8 GB de margen.
+  - `4096` se usó en el MCP por defecto (`options.num_ctx: 4096`).
+- **Variables de entorno recomendadas si se usa 8192+:** `OLLAMA_FLASH_ATTENTION=1`, `OLLAMA_KV_CACHE_TYPE=q8_0`.
+- **Seguridad:** evitar `OLLAMA_HOST=0.0.0.0` con `OLLAMA_ORIGINS=*`; usar `127.0.0.1:11434` salvo necesidad de red y firewall.
+- **Limitación importante:** Ollama en Windows **no genera imágenes ni video** (la ruta `x/imagegen` dependía de MLX/macOS y fue retirada en 0.40+). `qwen3-vl:8b-instruct` solo entiende imágenes (VLM), no las crea.
+
+### LiteLLM Proxy Nativo de Windows (`127.0.0.1:4000`)
+- Ejecutado como tarea programada `LiteLLM-Proxy` mediante `run-litellm-daemon.ps1`.
+- **Fix obligatorio de encoding:** definir `PYTHONIOENCODING=utf-8` y `PYTHONUTF8=1` para evitar `UnicodeEncodeError` en `cp1252` al imprimir el banner sin consola.
+- **Health check real:** usar `http://127.0.0.1:4000/health/liveliness` (debe devolver `200 "I'm alive!"`). El endpoint `/health` simple no es fiable para los scripts.
+- **Problema `drop_params: true`:** con el adaptador `ollama_chat/`, LiteLLM descarta `num_ctx` pasado en `extra_body` u `options`. La solución es fijar `num_ctx` en el **Modelfile de Ollama**.
+- **Limpieza de procesos huérfanos:**
+  - `Stop-ScheduledTask -TaskName "LiteLLM-Proxy"` no siempre mata los hijos `python.exe/litellm.exe`.
+  - Antes de reiniciar, verificar `netstat -ano | findstr :4000` y matar el PID antiguo con `Stop-Process -Id <PID> -Force`.
+  - Tras arrancar, comprobar que solo hay **un** PID escuchando en `:4000`.
+
+### Docker Desktop + WSL
+- Error `ERROR_NETNAME_DELETED` en la integración con `Ubuntu-20.04`: fallo transitorio del pipe de WSL2 al hacer `wsl --shutdown` con Docker abierto.
+- **Protocolo limpio:** cerrar Docker Desktop (Quit) antes de `wsl --shutdown`; desactivar Kubernetes en Docker Settings si no se usa (ahorra ~4–6 GB RAM); si persiste, probar `networkingMode=NAT` en `.wslconfig` frente a `mirrored`.
+- Validación desde WSL: `docker info` y `docker ps` deben funcionar; para el usuario aislado `bench`, añadir `sudo usermod -aG docker bench` solo si realmente se necesita la tarea `wp-plugin-docker`.
+
+---
+
+## 3. Modelos Activos y Enrutamiento
+
+Todos expuestos por LiteLLM (`/v1/models`):
+
+| Alias LiteLLM | Proveedor / Modelo real | Contexto | Notas operativas |
+| :--- | :--- | :---: | :--- |
+| `qwen3-agent-no-think` | Ollama local `qwen3:8b-agent` | 8192 | `think: false`; barato/local; evitar como Executor en repos con `AGENTS.md` gigante |
+| `kimi-k3-pro-nvidia` | NIM `moonshotai/kimi-k3.1-pro` | 131072 | En NIM free puede tardar 60–120+ s en primer token y cortar stream a 300 s |
+| `nemotron-super-vl-nvidia` | NIM `nvidia/nemotron-3.5-super-vl-120b-a12b` | 131072 | Multimodal/visión + texto |
+| `nemotron-lightning-nvidia` | NIM `nvidia/nemotron-3.5-lightning-30b-a3b` | 131072 | **Modelo más estable** para trabajo general y Executor |
+| `groq-gpt-oss-120b` | Groq `openai/gpt-oss-120b` | 131072 | Límite real **8K TPM**: solo prompts muy cortos; riesgo de 429 |
+| `cohere-command-a-plus` | Cohere `command-a-plus-05-2026` (vía `openai/` + `/compatibility/v1`) | 436000 | Free tier; **emite etiquetas `<co>...</co: 4:[0]>` al leer/escribir**; no usar como Planner/Executor en edición de archivos |
+
+**Reglas de routing:**
+- **Nunca** usar `openai/` para Groq; usar `groq/openai/gpt-oss-120b` para evitar HTTP 400 por `reasoning_content`.
+- Los 3 alias de NVIDIA NIM comparten ~40 RPM por clave.
+- Para Cohere en `openai-completions`, el único `compat` válido es `maxTokensField: max_tokens`. `supportsStrictTools` y `supportsStrictMode` pertenecen a `anthropic-messages` y provocan error `INVALID_CONFIG`.
+- El endpoint `/compatibility/v1` de Cohere no soporta tool-calling estricto fiable en DSH; produce `all generated tool calls were hallucinated`.
+
+---
+
+## 4. DeepSeek Harness (DSH): Versiones, Perfiles y Migración
+
+### Entorno Node y binario
+- DSH `0.3.0-rc.4` exige **Node >= 24.22.3**.
+- Conflicto común: `~/.local/bin/node` (v22) y `~/.npm-global/bin/dsh` (0.2.2-rc.5) tenían prioridad sobre `nvm`.
+- **Solución:** asegurar que `nvm` cargue al final de `~/.bashrc` (o priorizar su `bin` en `PATH`), ejecutar `nvm use 24`, y eliminar el binario antiguo `rm -f ~/.npm-global/bin/dsh`. Verificar:
+  - `which node` -> `~/.nvm/versions/node/v24.24.0/bin/node`
+  - `dsh --version` -> `0.3.0-rc.4`
+- Lanzar siempre el perfil personalizado sin el subcomando `web`:
+  - Correcto: `dsh --profile web-0.3-test`
+  - Incorrecto: `dsh --profile web-0.3-test web` (`too many arguments`).
+
+### Aislamiento de perfiles y conflicto de parches
+- **Regla de oro:** `llm-pi-ai` y `agent-default-model` que se editan desde la UI de un perfil deben vivir en `~/.dsh/profiles/<perfil>/cordis.patch.yml`, **no** en `~/.dsh/cordis.patch.yml` (home). Si están en home, la UI falla con: `Configuration for "llm-pi-ai" is overridden by a home patch or command-line overlay`.
+- En DSH `0.3.0`, la clave `agents: []` (incluso vacía) fue eliminada y provoca fallo de carga; debe borrarse de los parches.
+- Migración automatizable: `~/.dsh/scripts/migrate_dsh_llm_pi_ai.py` (escribe primero en `profiles/web` y `profiles/headless`, valida, y solo al final quita `llm-pi-ai` de home para no dejar la sesión activa sin adapter `NO_ADAPTER`).
+
+### Gestión de plugins en DSH 0.3.x
+- `dsh plugin --profile <p> add <paquete>` puede requerir `pnpm approve` y añadir `allowBuilds` en `pnpm-workspace.yaml` para scripts nativos (`node-pty`, `cloudflared`, `cpu-features`, `ssh2`).
+- **Verificar siempre peerDependencies antes de instalar:**
+  - `@lovedolove/dsh-codebase-memory-mcp@0.1.10` y `@yukari316/dsh-toolcall-compat@0.1.4` son **incompatibles** con `0.3.0-rc.4`; no forzar con `allow-version`.
+  - `dsh-llm-context-guard` instalado en versión incorrecta dejó `ERR_MODULE_NOT_FOUND` (`patcher.mjs`); eliminarlo con `dsh plugin --profile ... remove`.
+- **Orquestador nativo compatible:** `@aiwayds/dsh-orchestrator@1.8.1` (requiere `>=0.3.0-rc.1 <0.4.0`).
+
+---
+
+## 5. Orquestación en DSH: Plugin Nativo vs Script Externo
+
+### Patrón general (no reinventar la rueda)
+El ciclo **Brief -> Planner -> Tasks atómicas con allowlist -> Executor -> Verify -> Commit** está ampliamente implementado (Ralph loop, Bernstein, loopd, bmad-loop, @aiwayds/dsh-orchestrator, @sshirkit/dsh-orchestrator).
+Valor diferencial del stack local: **coste $0 / free tier vía LiteLLM**, simplicidad auditable y separación de gates pesados fuera del turno del LLM.
+
+### A. Plugin nativo `@aiwayds/dsh-orchestrator` (UI)
+- Requisitos:
+  1. `Enable Orchestrator` marcado en `Orchestrator -> Loop`.
+  2. **Planner y Executor deben ser distintos** en `provider + model + effort`. Si son iguales, la UI no guarda (`Some fields are invalid`) o no arranca el bucle.
+  3. Cambios en UI aplican al instante; cambios manuales en `cordis.patch.yml` requieren reiniciar `dsh`.
+- **Combinación recomendada para trabajo en repos con mucho `AGENTS.md` (ej. `freelancemexico`):**
+  - Planner: `Kimi K3 Pro (NIM)` o `Nemotron Super VL (NIM)` (NO Cohere para edición).
+  - Executor: `Nemotron Lightning (NIM)` (131K ctx, tool-calling estable).
+  - Evitar `Qwen3 8B local` como Executor (8K ctx -> colapso de presupuesto).
+  - Evitar `Kimi K3 Pro` como Executor si el stream de tool_calls se silencia >300 s en NIM.
+- Límites recomendados: `Progress review every N steps: 0`, `Return to planner after N failures: 2`, `Maximum plan send-backs: 2`, `Parallel execution: OFF`.
+- `Decision style`: `Let the agent decide (never ask)` para evitar modales en otros idiomas o bloqueos por aprobación.
+
+### B. Script externo determinista (`orchestrate-feature.py`)
+Ubicación: `~/.dsh/scripts/orchestrate-feature.py`, `~/.dsh/prompts/planner.md`, `~/.dsh/prompts/task.md`, `~/.dsh/orchestrator-config.yaml`.
+- Flujo:
+  1. Lee brief.
+  2. Llama al planner vía LiteLLM (`/chat/completions`) pidiendo JSON estricto con `files` (allowlist), `verify_cmd`, `commit_msg`.
+  3. Ejecuta cada tarea con `timeout <N>s dsh --profile headless "<prompt>"`.
+  4. Comprueba `git status --porcelain`: si aparecen archivos fuera de la allowlist (`stray_files`), aborta sin commitear.
+  5. Limpia `*:Zone.Identifier`, ejecuta `verify_cmd` (si falla -> aborta), y hace `git commit` local atómico.
+- **Lecciones críticas del script:**
+  - Los modelos con *reasoning* (Nemotron Lightning) pueden agotar `max_tokens=1500` en `reasoning_content` y devolver `content: None`. Para planner usar `qwen3-agent-no-think` o subir `max_tokens` a 8192; proteger `strip_json` contra `None`.
+  - `verify_cmd` **debe salir con código != 0 si falla**; prohibido usar `|| echo` o `|| true` que oculten el código de salida. Prohibido inventar variables como `$date` dentro de `grep`.
+  - `--allow-dirty` solo para `--dry-run`; en ejecución real el repo debe estar limpio o `stray_files` abortará.
+  - Los gates pesados (Docker/Playwright/PageSpeed) se ejecutan **después** de commits locales y **antes** de push, nunca mezclados en el mismo turno de edición del LLM.
+
+---
+
+## 6. Codebase Memory MCP y el Bucle del Watcher de Git
+
+- Binario: `/home/merolhack/.local/bin/codebase-memory-mcp` (v0.9.0).
+- En DSH 0.2.x se usó `@lovedolove/dsh-codebase-memory-mcp`; en 0.3.0 ese plugin no es compatible y debe usarse el `mcp-manager` nativo o mantener 0.2.x para ese perfil.
+- **Bucle infinito `watcher.changed` / `watcher.reindex`:**
+  - El watcher usa `strategy=git`; si `git status --porcelain` tiene archivos sucios, reindexa una y otra vez.
+  - **Regla obligatoria:** dejar el repo limpio (`git add/commit` o `git stash`) antes de arrancar `dsh web` o la UI de Codebase Memory.
+  - Ignorar en `.gitignore` carpetas ruidosas generadas por tests (`reports/2026-*/`, `tests/e2e/playwright-report/`).
+- **Puerto `9749` ocupado (`ui.unavailable port=9749 reason=in_use`):**
+  - Ocurre si quedó vivo un proceso `codebase-memory-mcp --ui=true --port=9749` de una ejecución anterior.
+  - Solución: `pkill -f "codebase-memory-mcp.*--ui=true"` o el wrapper `start-dsh-clean.sh` antes de `dsh web`. El servidor MCP por `stdio` no se ve afectado.
+
+---
+
+## 7. Antigravity IDE, SDK y Puente de Autenticación
+
+- **Antigravity IDE de escritorio:** no acepta `baseURL` personalizada en su modo nativo; usa Gemini nativo + MCPs configurados en `~/.gemini/antigravity/mcp_config.json`.
+- **MCPs activos/revisados en IDE:**
+  - `ollama-local`: usar ruta absoluta a `Python312\python.exe` (no `"command": "python"`), `MAX_NON_OFFLINE_PROMPT_BYTES=8192`, default `offline_only=True` (para evitar `[ROUTE_TO_GROQ]` en prompts legítimos). En Windows el Modelfile de `qwen3:8b-agent` quedó en 8192 para no dar OOM.
+  - `codebase-memory`: invocar desde Windows con `wsl.exe -d Ubuntu-20.04 -- /home/merolhack/.local/bin/codebase-memory-mcp`.
+  - `ai-router`, `nvidia-nim`, `groq-cloud`, `litellm` (deshabilitado), `wordpress`, etc.
+- **SDK `google-antigravity`:**
+  - `LocalOpenAIAgentConfig` ignora `api_key`/headers personalizados.
+  - Solución: puente local `scripts/litellm_auth_bridge.py` (`127.0.0.1:4001 -> 127.0.0.1:4000`) que añade `Authorization: Bearer <LITELLM_MASTER_KEY>`.
+  - Validado E2E con `test_antigravity_litellm.py` contra NIM y Ollama local (cuando `num_ctx` quedó en 4096/8192).
+
+---
+
+## 8. Imagen y Video: Qué Funciona y Qué No
+
+- **Ollama en Windows:** NO sirve para generar imagen/video (`x/flux2-klein` falla por requerir MLX; `qwen3-vl` solo analiza). No perder tiempo reintentando.
+- **Pollinations (`image.pollinations.ai`):** **OK gratuito sin clave** (`HTTP 200`, JPEG ~20 KB, 1.43 s). Proveedor remoto principal de imagen.
+- **Hugging Face Inference (`hf-inference`):** retirado (`HTTP 410 deprecated`). `router.huggingface.co/v1/images/generations` da `404`. Descartado.
+- **Together AI:** requiere tarjeta/$5 mínimo -> omitido.
+- **Gemini Nano Banana Pro (`gemini-3-pro-image`):** `HTTP 200` pagado (2.6 MB, 11.43 s), útil solo si se asume coste.
+- **Video API (`gemini-omni-1.1-flash`):** `HTTP 400` por `:generateContent`; requiere Interactions API (fuera del probe actual).
+- **Video local en RTX 4060 8GB:** posible vía `stable-diffusion.cpp` + Z-Image Turbo GGUF (~4 GB) o WanGP con Wan2.2 1.3B cuantizado; no cableado al bench todavía.
+
+---
+
+## 9. Benchmarks Realizados y Conclusiones
+
+- **Agentes de código (`component-test`, n=10, `opencode` vs `dsh`, `cbm=off`, `nemotron-lightning-nvidia`):**
+  - Paridad funcional: `9/10` passed en ambos.
+  - `dsh` consumió **3.3x menos input nuevo** de forma estadísticamente significativa (`p Holm = 0.0090`, `Cliff delta = +0.80`).
+  - Tiempo y peticiones favorecieron a `dsh` en medianas, pero sin significancia por 2 outliers de `dsh` (posible latencia/reintentos NIM).
+  - Conclusión: una sola tarea no generaliza; usar `dsh` como ejecutor principal en tareas de código por eficiencia de tokens.
+- **Media endpoints probe:** Pollinations principal; HF descartado; Gemini pagado anotado; video nativo pendiente.
+- **DSH Orchestrator:** validado ciclo Planner -> Executor -> Review en `agent-orchestration-bench`, pero **la validación de diff real es obligatoria** (el contador `Tasks 0/5` y el mensaje "Orchestration completed" pueden no reflejar corrupción de archivos).
+
+---
+
+## 10. Lecciones Aprendidas (Errores y Soluciones)
+
+| Error / Síntoma | Causa raíz | Solución aplicada |
+| :--- | :--- | :--- |
+| `Output token limit reached` | `max_tokens efectivo = min(declarado, cap_proveedor, contextWindow - prompt - 4096)`; si es negativo se clamp a 1 | Usar modelos de 131K/436K en repos grandes; no usar 8K como Executor; subir `maxTokens` a 16384 en NIM/Cohere |
+| `no adapter registered for provider "litellm"` (`NO_ADAPTER`) | Se quitó `llm-pi-ai` de home antes de copiarlo al perfil web activo | Migrar con `migrate_dsh_llm_pi_ai.py`: escribir primero en `profiles/web` y `headless`, validar, y al final retirar de home |
+| `Configuration for "llm-pi-ai" is overridden by a home patch` | `llm-pi-ai` definido en `~/.dsh/cordis.patch.yml` (home) pisa al perfil `web` | Mantener `llm-pi-ai` solo en `profiles/<perfil>/cordis.patch.yml`; `agent-default-model` puede quedar en home |
+| `too many arguments. Expected 0 arguments but got 1: web` | Usar `dsh --profile custom web` | Para perfil custom usar `dsh --profile web-0.3-test` sin subcomando |
+| `summary is not smaller than the shadowed content` (bucle de compactación) | Bloque `compaction` con umbral agresivo o historial muy fragmentado | Eliminar bloque `compaction` manual del perfil; abrir **New Session** |
+| `incompatible with dsh 0.2.2-rc.5` al instalar plugins | `dsh` seguía apuntando a `~/.npm-global/bin/dsh` y Node 22 | `nvm use 24`, eliminar `~/.npm-global/bin/dsh`, reinstalar DSH 0.3.0-rc.4 con `--allow-scripts` |
+| `all generated tool calls were hallucinated` | Cohere `/compatibility/v1` no cumple tool-calling estricto OpenAI | No usar Cohere como Executor en edición; usar NIM (`Nemotron Lightning` / `Kimi K3 Pro`) |
+| `INVALID_CONFIG` por `supportsStrictTools` en Cohere | `supportsStrictTools` no pertenece a `openai-completions` | Dejar en `compat` solo `maxTokensField: max_tokens` (o eliminarlo) |
+| Commit corrupto con `<co>...</co: 4:[0]>` en `README.md` | Cohere inyecta etiquetas de citación en el contenido leído/escrito | Descartar commit corrupto (`git reset --hard HEAD~1`); no usar Cohere como Planner/Executor de edición |
+| `dsh-llm-context-guard ... patcher.mjs not found` | Paquete instalado bajo 0.2.x/incompleto en 0.3.0 | `dsh plugin --profile <p> remove dsh-llm-context-guard` |
+| `pi-ai stream idle timeout after 300000ms` | Kimi K3 Pro en NIM tarda >5 min y bufferea `tool_calls` | Subir `streamIdleTimeoutMs: 1200000`; si cambia a `terminated`, plugin `dsh-undici-timeout-fix`; o cambiar de modelo |
+| Bucle `watcher.changed` / `watcher.reindex` | Repo sucio (`git status` no vacío) con `strategy=git` | Dejar el repo limpio (`commit`/`stash`) antes de `dsh web`; ignorar `reports/2026-*/` |
+| `ui.unavailable port=9749 reason=in_use` | Proceso viejo `codebase-memory-mcp --ui=true` vivo | `pkill -f "codebase-memory-mcp.*--ui=true"` o usar `start-dsh-clean.sh` |
+| `client_secret_*.json` dentro del repo | Archivos OAuth dejados en `wiki/raw` / `wiki/sources` | Mover fuera del repo a `Documents/Freelances/google_secrets/`; ignorar `wiki/raw/*client_secret*.json` |
+| `ERROR_NETNAME_DELETED` en Docker Desktop | `wsl --shutdown` con Docker abierto | Cerrar Docker Desktop primero; deshabilitar Kubernetes; probar `networkingMode=NAT` si `mirrored` falla |
+| `cudaMalloc failed: out of memory` en Ollama | `num_ctx 16384` + overhead WDDM supera 8 GB | Fijar `PARAMETER num_ctx 8192` en Modelfile (6.2 GB, 100% GPU) |
+
+---
+
+## 11. Mejores Prácticas Operativas y Reglas Anti-Bucle
+
+### Reglas de Oro (Anti-Bucle / Anti-Hang)
+1. **Máximo 2 intentos por comando**; si falla dos veces, registrar bloqueo y cambiar de enfoque.
+2. **Límite de 15–25 llamadas a herramientas** por tarea; si no termina, entregar avance parcial.
+3. **WSL nativo:** nunca ejecutar `wsl -d ...`, `powershell.exe` directo ni `cmd.exe` dentro de WSL; si se requiere Windows, usar wrappers `~/bin/win-ps`, `~/bin/win-ps-file`, `~/bin/win-svc`.
+4. **Prohibido imprimir `.env` o claves**; validar existencia con `grep -c '^KEY=.'` sin mostrar valores.
+5. **Repos limpios antes de agente/watcher:** `git status --porcelain` vacío (o stash) evita reindexados infinitos y `stray_files`.
+6. **Cero secretos en VCS:** `.env`, `logs/`, `work/`, `*client_secret*.json` fuera de Git; rotar cualquier clave expuesta accidentalmente en prompts.
+7. **Cero `*:Zone.Identifier`:** limpiar antes de commitear (`find . -not -path './.git/*' -name '*:Zone.Identifier' -delete`).
+8. **Cero LaTeX / MathJax:** usar Unicode (`->`, `<=`, `>=`, `!=`, `x`) en documentación y bitácoras.
+
+### Skill global `~/.agents/skills/anti-loop/SKILL.md`
+- Frontmatter estricto (`name`, `description`); las 8 reglas base + regla WSL (no `wsl -d`) + regla Codebase Memory (usar MCP `cbm_*` primero) + regla de no buscar `.env` en workspace.
+
+### Wrapper de arranque limpio `~/.dsh/scripts/start-dsh-clean.sh`
+1. Mata proceso viejo en `:9749` si existe (`lsof -t -i :9749`).
+2. Comprueba `http://127.0.0.1:4000/health/liveliness` hasta 5 veces (2 s); si no es `200`, sale con `exit 1`.
+3. Advierte si `git status --short` en el repo tiene cambios sucios.
+4. Lanza `exec dsh web "$@"`.
+
+### Separación de responsabilidades
+- **LLM / Agente (DSH):** edición atómica, exploración acotada, `verify_cmd` rápido, commit local.
+- **Script orquestador (`orchestrate-feature.py`):** plantillas, allowlist `files`, verificación de `stray_files`, rollback lógico (no commit si falla), reporte JSONL.
+- **Humano / Antigravity / Windows:** reiniciar `LiteLLM-Proxy` u `Ollama-Serve` tras cambiar `config.yaml`/`.env`, aprobar gates pesados (`Docker/Playwright/PageSpeed`), decidir `git push`.
+
+### Estándares de Wiki (Karpathy + Google OKF)
+- `wiki/raw/` inmutable; páginas modulares <= 150–200 líneas con frontmatter OKF (`type`, `title`, `description`, `tags`, `timestamp`, `sources`, `related`).
+- `wiki/index.md` catálogo maestro; `wiki/log.md` append-only; enlaces relativos bidireccionales.
+- Reindexar `codebase-memory` tras cambios de código (sin gastar cuota LLM con CLI directo).
+
+---
+
+## 12. Runbooks: Arranque Limpio y Comandos de Referencia
+
+### Arranque diario en WSL
+```bash
+# 1) Verificar Node/DSH correctos
+nvm use 24
+which node && node -v        # v24.x
+which dsh  && dsh --version  # 0.3.0-rc.4
+
+# 2) Arrancar perfil de prueba o estable
+cd ~/fl/agent-orchestration-bench
+~/.dsh/scripts/start-dsh-clean.sh
+# o manual:
+# dsh --profile web-0.3-test
+```
+
+### Verificación de LiteLLM y modelos
+```bash
+curl -s -o /dev/null -w "%{http_code}\n" http://127.0.0.1:4000/health/liveliness
+export LITELLM_MASTER_KEY=$(grep '^LITELLM_MASTER_KEY=' ~/fl/agent-orchestration-bench/.env | cut -d= -f2)
+curl -s http://127.0.0.1:4000/v1/models -H "Authorization: Bearer $LITELLM_MASTER_KEY" | python3 -m json.tool
+```
+
+### Probar un modelo aislado (prueba de humo)
+```bash
+curl -s -X POST http://127.0.0.1:4000/v1/chat/completions \
+  -H "Authorization: Bearer $LITELLM_MASTER_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{"model":"nemotron-lightning-nvidia","messages":[{"role":"user","content":"Responde OK"}],"max_tokens":32}'
+```
+
+### Limpieza de procesos LiteLLM en Windows (PowerShell)
+```powershell
+Stop-ScheduledTask -TaskName "LiteLLM-Proxy" -ErrorAction SilentlyContinue
+Get-CimInstance Win32_Process |
+  Where-Object { $_.CommandLine -match 'litellm\.exe|run-litellm-daemon' } |
+  ForEach-Object { Stop-Process -Id $_.ProcessId -Force -ErrorAction SilentlyContinue }
+Start-Sleep -Seconds 2
+netstat -ano | findstr :4000
+Start-ScheduledTask -TaskName "LiteLLM-Proxy"
+Start-Sleep -Seconds 5
+curl.exe -s -o NUL -w "%{http_code}\n" http://127.0.0.1:4000/health/liveliness
+```
+
+### Script externo de orquestación (dry-run y real)
+```bash
+cd ~/fl/freelancemexico
+# Dry-run (solo planner)
+~/.dsh/scripts/orchestrate-feature.py \
+  --brief "Añadir comentario HTML <!-- orchestrator-test --> al final de README.md" \
+  --dry-run --allow-dirty
+
+# Ejecución real (repo debe estar limpio)
+~/.dsh/scripts/orchestrate-feature.py \
+  --brief "Añadir comentario HTML <!-- orchestrator-test --> al final de README.md" \
+  --branch feature/readme-test \
+  --auto-approve-plan
+```
+
+### Validación obligatoria tras cada ejecución del Orchestrator
+```bash
+git status --short
+git log -2 --oneline
+git show --stat HEAD
+git show HEAD -- <archivo_modificado>
+```
+Confirmar que el diff es exactamente el esperado y que no hay etiquetas `<co>` ni archivos fuera del alcance.
+
+### Higiene de secretos y `Zone.Identifier`
+```bash
+# Mover secretos fuera del repo
+mv wiki/raw/client_secret_*.json /mnt/c/Users/lenin/Documents/Freelances/google_secrets/ 2>/dev/null || true
+
+# Asegurar ignores
+grep -qxF 'reports/2026-*/' .gitignore || echo 'reports/2026-*/' >> .gitignore
+grep -qxF 'wiki/raw/*client_secret*.json' .gitignore || echo 'wiki/raw/*client_secret*.json' >> .gitignore
+
+# Limpiar Zone.Identifier
+find . -not -path './.git/*' -name '*:Zone.Identifier' -type f -delete
+```
+
+### Rollback seguro de un commit corrupto de prueba
+```bash
+git checkout HEAD~1 -- <archivo_corrupto>
+git diff --cached HEAD~1 -- <archivo_corrupto>   # debe salir vacío
+git reset --hard HEAD~1                          # descartar commit de prueba
+```
+
+---
+
+*Fin del documento. Mantener actualizado en `wiki/` conforme evolucionen los modelos, límites gratuitos y versiones de DSH.*
+
+
+================================================================================
+# FILE: wiki/raw/common-operations.md
+================================================================================
+
+---
+type: runbook
+title: "Operaciones comunes: Codebase Memory, Docker, Git, servicios y procesos"
+description: "Prompts y comandos reutilizables para las 8 operaciones recurrentes en WSL y Windows del stack DSH + LiteLLM + Ollama."
+tags: [runbook, operaciones, codebase-memory, docker, git, wsl, windows, litellm, ollama, historical]
+timestamp: 2026-12-20T00:00:00Z
+status: historical
+archived_at: 2026-12-20
+superseded_by:
+  - wiki/guides/common-operations-prompts-and-executors.md
+sources:
+  - "wiki/runbooks/full-stack-startup-guide.md"
+  - "wiki/runbooks/dsh-anti-loop-and-boundaries.md"
+  - "wiki/runbooks/dsh-all-models-litellm.md"
+related:
+  - "wiki/runbooks/full-stack-startup-guide.md"
+  - "wiki/runbooks/dsh-anti-loop-and-boundaries.md"
+  - "wiki/runbooks/antigravity-sdk-litellm-bridge.md"
+---
+
+> **Estado:** Documento **histórico** (conservado sin borrado como referencia base). La versión vigente, adaptada al plano de control web (`ollama-agent`, `LiteLLM`, `dsh`) y multi-stack (WordPress, Node.js, Python), fue ingerida en [common-operations-prompts-and-executors.md](../guides/common-operations-prompts-and-executors.md).
+
+# Operaciones Comunes
+
+Prompts reutilizables para el agente y comandos reales por entorno (WSL vs Windows).
+Aplican las reglas de `dsh-anti-loop-and-boundaries.md` y `full-stack-startup-guide.md`.
+
+## 0. Reglas generales aplicables a todos los prompts
+
+- Maximo 2 intentos por comando; si falla, reportar bloqueo y cambiar de enfoque.
+- WSL nunca ejecuta `wsl -d ...`, `powershell.exe` ni `cmd.exe` directo. Si necesita Windows, usar wrappers `~/bin/win-ps`, `~/bin/win-ps-file` o `~/bin/win-svc`.
+- No imprimir `.env` ni claves; validar con `grep -c '^KEY=.'`.
+- No hacer commit ni push salvo indicacion explicita del usuario.
+- Limpiar `*:Zone.Identifier` antes de cualquier commit.
+- Cambios del lado Windows (config.yaml, .env, servicios) son responsabilidad del usuario o Antigravity IDE; no de `dsh`.
+
+## 1. Actualizar indice en Codebase Memory
+
+Prompt:
+> Actualiza el indice de Codebase Memory del repo actual. Usa primero MCP `cbm_*` (`index_status`, `index_repository`); si no responde, invoca el CLI directamente (nunca `wsl -d ...`). Reporta nodos/aristas y estado final.
+
+Comando (WSL, sin cuota LLM):
+
+```bash
+/home/merolhack/.local/bin/codebase-memory-mcp cli index_repository \
+  '{"repo_path":"/home/merolhack/fl/<repo>"}'
+```
+
+## 2. Levantar contenedor Docker
+
+Prompt:
+> Levanta el stack Docker del repo (`docker compose up -d --wait`), verifica `docker ps` y que el servicio HTTP responda 200. Al terminar, ejecuta `docker compose down -v --remove-orphans` y reporta estado final.
+
+Comandos (WSL):
+
+```bash
+cd ~/fl/<repo>
+docker compose up -d --wait
+docker ps
+curl -s -o /dev/null -w "%{http_code}\n" http://localhost:8085/
+# ... trabajo ...
+docker compose down -v --remove-orphans
+```
+
+## 3. Actualizar archivo `.md`
+
+Prompt:
+> Anade una sola linea al final de `wiki/log.md` con formato `## [YYYY-MM-DD] <verbo> | <resumen breve>`. No reescribas el archivo completo. Verifica con `git diff --stat wiki/log.md` que solo se anadio esa linea.
+
+Comando (WSL):
+
+```bash
+printf '\n## [%s] update | %s\n' "$(date +%F)" "resumen breve" >> wiki/log.md
+git diff --stat wiki/log.md
+```
+
+Para `wiki/INDEX.md` usar edicion acotada a la fila exacta; nunca `cat >` del archivo entero.
+
+## 4. Realizar git status
+
+Prompt:
+> Ejecuta `git status --short`, `git diff --stat` y `git log -3 --oneline`. Reporta archivos modificados, pendientes de commit y ultimos 3 commits. No hagas commit ni push salvo indicacion explicita.
+
+Comandos (WSL):
+
+```bash
+git status --short
+git diff --stat
+git log -3 --oneline
+```
+
+## 5. Revisar servicio en Windows 11
+
+Prompt:
+> Verifica que las tareas programadas `LiteLLM-Proxy` y `Ollama-Serve` esten `Running` y que sus endpoints devuelvan 200. Si LiteLLM no responde, reportalo pero no intentes reiniciarlo desde WSL.
+
+Comandos (PowerShell):
+
+```powershell
+Get-ScheduledTask -TaskName "LiteLLM-Proxy" | Select-Object TaskName, State
+Get-ScheduledTask -TaskName "Ollama-Serve"  | Select-Object TaskName, State
+curl.exe -s -o NUL -w "%{http_code}\n" http://127.0.0.1:4000/health/liveliness
+curl.exe -s -o NUL -w "%{http_code}\n" http://127.0.0.1:11434/api/tags
+```
+
+Desde WSL via wrapper:
+
+```bash
+~/bin/win-svc get LiteLLM-Proxy
+~/bin/win-svc get Ollama-Serve
+```
+
+Usar `/health/liveliness`, no `/health`.
+
+## 6. Revisar servicio en WSL
+
+Prompt:
+> Verifica el estado de los servicios en WSL: `docker`, UI de Codebase Memory (`:9749`) y `dsh web` (`:3080`). Reporta que responde y que procesos estan activos.
+
+Comandos (WSL):
+
+```bash
+docker ps
+curl -s -o /dev/null -w "%{http_code}\n" http://127.0.0.1:9749/
+curl -s -o /dev/null -w "%{http_code}\n" http://127.0.0.1:3080/
+ps aux | grep -E 'dsh|codebase-memory' | grep -v grep
+```
+
+## 7. Revisar procesos en Windows 11
+
+Prompt:
+> Lista los procesos de Windows relacionados con `litellm` y `ollama`, muestra que escucha en `:4000` y `:11434`, y verifica el uso de VRAM con `nvidia-smi`.
+
+Comandos (PowerShell):
+
+```powershell
+Get-CimInstance Win32_Process |
+  Where-Object { $_.CommandLine -match 'litellm|ollama' } |
+  Select-Object ProcessId, Name, CommandLine
+netstat -ano | findstr :4000
+netstat -ano | findstr :11434
+nvidia-smi
+```
+
+`netstat` debe mostrar un solo PID en `:4000`; si hay varios, son procesos huerfanos.
+
+## 8. Revisar procesos en WSL
+
+Prompt:
+> Lista los procesos en WSL relacionados con `dsh`, `litellm`, `codebase-memory`, `chrome` y `playwright`. Verifica que escucha en `:9749` y `:3080` y si hay procesos colgados.
+
+Comandos (WSL):
+
+```bash
+ps aux | grep -E 'dsh|litellm|codebase-memory|chrome|playwright' | grep -v grep
+lsof -i :9749
+lsof -i :3080
+```
+
+Matar UI vieja de Codebase Memory:
+
+```bash
+pkill -f "codebase-memory-mcp.*--ui=true"
+```
+
+El servidor MCP por `stdio` no se ve afectado.
+
+
+================================================================================
 # FILE: wiki/log.md (HISTORIAL Y BITÁCORA RECIENTE)
 ================================================================================
 
-   - **Diagnóstico IPv4/IPv6:** `litellm-mcp-server@latest` fallaba con `fetch failed` usando `http://localhost:4000` (resolución IPv6 `::1` de Node.js en Windows frente a Uvicorn en `0.0.0.0:4000`). Corregido a `http://127.0.0.1:4000` en `mcp_config.json`.
-   - **Validación:** Tras refrescar *Manage MCP servers* (`litellm 11/11`), `litellm:list_models` devolvió los `5` modelos activos. Documentado en `wiki/systems/litellm-opentelemetry-jaeger-observability.md` (sección 6).
-
-88. **Actualización de Modelos Ollama, Alineación `qwen3:8b-8k` (LiteLLM ↔ MCP) y Limpieza Operativa (2026-12-04):**
-   - **Modelos y Modelfiles:** Ejecutado `ollama pull qwen3-vl:8b-instruct`; creado `Modelfile.8k` y actualizado `Modelfile` para derivar ambos (`qwen3:8b-8k` y `qwen3:8b-agent`) directamente `FROM qwen3:8b` sin dependencia en cadena; creado `update-models.ps1` y recreados ambos derivados.
-   - **Alineación óptima:** Unificado `ollama_mcp_server.py` (`LOCAL_MODEL = "qwen3:8b-8k"`) con `config.yaml` de LiteLLM (`100% GPU`, `6.2 GB` VRAM en RTX 4060 `8 GB`, evitando *thrashing* en VRAM y spillover a CPU) y actualizado `AGENTS.md` (Mandato 1). Validado `py_compile` en `ollama_mcp_server.py`.
-   - **Limpieza y arquitectura:** Eliminada carpeta literal anómala `%USERPROFILE%\.cache\codebase-memory-mcp\_config.db` en `qwen3-8b-8k\`. Documentada en `wiki/systems/local-autonomous-agent-stack-vixl-litellm.md` (sección 16) la decisión de mantener el runtime Ollama/LiteLLM/MCP en Windows nativo desacoplado de `xeon-nexus-sentinel` (WSL2).
-
-89. **Alineación por Proyecto de Gobernanza MCP, Eficiencia de Tokens y Scripts Anti-Quoting (2026-12-08):**
-   - **Instrucciones y Wiki:** Actualizados `AGENTS.md`, `wiki/concepts/dual-mcp-governance-ollama-and-nvidia.md`, `wiki/concepts/token-orchestration-and-budget.md` y `wiki/entities/windows-laptop-node.md` para alinear el enrutamiento único `ai-router` → `delegar_ia(prompt, task_type, sensitive)` (`groq-cloud` `openai/gpt-oss-120b`/`20b` sin secretos con fallback `nvidia-nim` `lightning`; `nvidia-nim` `lightning`/`super_vl` para arquitectura P0–P3/visión; `ollama-local` `qwen3:8b-agent` `offline_only=True` fail-closed ≤ 1.5 KB para secretos/offline), control de historial (1 fase por conversación, handoff ≤ 2 KB + `/compact`) y regla PowerShell 5.1 → WSL anti-quoting.
-   - **Scripts operativos Python 3.8+ stdlib:** Creados `scripts/mcp_budget_ledger.py` (lectura de `.metrics/ai_telemetry.jsonl` y log global `agent-telemetry.jsonl`, columnas `Fallo %`, `P95`, alertas de cuota ≤ 20%, `ALERTA ESTABILIDAD` y `ALERTA ROUTING`) y `scripts/clean_ntfs_zones.py` (con `--dry-run`, excluyendo `.git`, `node_modules`, `vendor`, `.metrics`).
-   - **Configuración de proyecto:** Añadidos `ops:ledger` y `ops:clean-ntfs` en `package.json`, y `.metrics/` en `.gitignore`.
-
-90. **Lección Aprendida: Regla de Rutas POSIX en WSL para `codebase-memory` (2026-12-08):**
-   - **Incidente:** Al invocar `codebase-memory:index_repository` con la ruta UNC de Windows (`\\wsl.localhost\ubuntu-20.04\home\merolhack\fl\xeon-nexus-sentinel`), el worker del servidor MCP (que corre dentro de WSL/Linux) falló con `Indexing worker crashed on a file` (`exit_nonzero`), y `index_status` con nombre corto devolvió `project not found or not indexed`.
-   - **Diagnóstico y Solución:** Se verificó mediante `list_projects` que el servidor está sano con 17 proyectos activos y que el proyecto `home-merolhack-fl-xeon-nexus-sentinel` estaba en estado `ready` (`2016` nodos, `3244` aristas, `head_sha: 5fa1c4b`) usando la ruta POSIX `/home/merolhack/fl/xeon-nexus-sentinel`.
-   - **Documentación preventiva:** Actualizados `AGENTS.md` (Mandato 4) y `wiki/concepts/dual-mcp-governance-ollama-and-nvidia.md` (sección 4.3) prohibiendo rutas UNC en `codebase-memory` y exigiendo el flujo `list_projects` → ruta POSIX `/home/merolhack/fl/xeon-nexus-sentinel` y nombre canónico `home-merolhack-fl-xeon-nexus-sentinel`.
-
-- [2026-12-15] LiteLLM multi-provider orquestación alineación:
-   - **Autor / Agente:** lead (root agent)
-   - **Objetivo:** Alinear qwen3 contextWindow a 8192, documentar enrutamiento multi-provider LiteLLM, actualizar config/cordis.patch.yml y runbook
-   - **Cambios realizados:**
-     - `cordis.patch.yml`: contextWindow qwen3-agent-no-think 16384→8192
-     - `wiki/runbooks/dsh-litellm-multi-provider.md`: nuevo runbook ≤150 líneas
-     - `wiki/index.md`: agregada entrada al runbook
-     - Sin cambios en OpenRouter (KEY no configurada)
-   - **Validaciones:** `/health/liveliness` 200, `/v1/models` autenticado, modelos listados correctamente
-
-
-- [2026-12-19] Documentación del directorio `passive-income/`:
-   - **Autor / Agente:** Antigravity IDE
-   - **Cambios realizados:** Creado `passive-income/README.md` (servicios Docker Compose PacketStream/Pawns/EarnApp/MystNodes, variables `.env` con placeholders, uso y diagnóstico `test_pawns.py`). Sin valores reales de `.env`.
-
-- [2026-12-19] Ingesta de `passive-income` (PacketStream + EarnApp en ejecución):
-   - **Autor / Agente:** Antigravity IDE
-   - **Cambios realizados:** README actualizado (EarnApp activo con volumen `earnapp-data`, sección de monitoreo remoto); creada `wiki/systems/passive-income-bandwidth-sharing.md`; enlazada en `index.md` y `wiki/systems/nextjs-dashboard.md`.
-   - **Decisión de diseño:** Contenedores monitoreados vía extensión del daemon (`passive_income.containers`) → Cloud Relay → componente `PassiveIncome.tsx`. Las ganancias no tienen API pública oficial (PacketStream/EarnApp); se propone `earnings.json` manual como vía recomendada, colector no oficial solo en servidor como alternativa frágil. Pendiente de implementación.
-
-- [2026-12-19] Integración de `telemetry-watcher` en el dashboard (Fase 1 de monitoreo de contenedores):
-   - **Autor / Agente:** Antigravity IDE
-   - **Decisión:** el borrador `app/api/metrics/route.ts` se descartó porque el dashboard es un export estático (`output: 'export'`, GitHub Pages) sin runtime de servidor; además tenía `GET` público y almacenamiento volátil sin límite. Se implementó `POST/GET /api/metrics` en el Cloud Relay (token Bearer para ingesta, JWT para lectura).
-   - **Cambios:** `cloud-relay/app/{main,store}.py`, `dashboard/src/{lib/api.ts,components/TrafficPanel.tsx,app/page.tsx}`, `passive-income/{watcher.py,docker-compose.yml}` (estado por `/json`, `one-shot`, logs rotados, `host.docker.internal`), `render.yaml` y `.env.example` (`METRICS_API_TOKEN`).
-   - **Validación:** relay local + watcher → `[OK 200]`; `GET /api/metrics` con JWT devolvió `packetstream` y `earnapp` `running` con RX/TX; sin credenciales → 401; `tsc --noEmit` OK.
-   - **Pendiente:** redeploy del relay en Render y apuntar `METRICS_API_URL` a producción; ganancias (vía A/B/C); deltas diarios de tráfico.
-
-- [2026-12-19] Cierre de pendientes de `passive-income`:
    - **Decisión:** ganancias = **solo tráfico** (sin colector de saldos; saldos en los paneles oficiales).
    - **Cambios:** `watcher.py` calcula `rx_today`/`tx_today` por deltas (maneja recreación de contenedor y cambio de día, estado en `passive-income/watcher-state/`); `TrafficPanel.tsx` muestra "Hoy" y total. Prueba local: segundo ciclo `rx_today` 1538 / 4013 bytes; test unitario de deltas OK.
    - **Despliegue:** commit `11a3de0` en `main` (autoDeploy Render + GitHub Pages). Pendiente manual: definir `METRICS_API_TOKEN` en Render, copiarlo a `passive-income/.env` y apuntar `METRICS_API_URL` a producción; el sondeo de `/api/metrics` agotó timeout (relay free dormido o desplegando).
@@ -6437,4 +7331,50 @@ Prepara perfiles/plantillas o endpoints *allowlisted* para operar los 4 casos de
 - [2026-12-20] Ingesta modular de carga fría en VRAM (Ollama RTX 4060) y sincronización con Gemini Notebook:
    - **Wiki modular creada:** `wiki/concepts/ollama-vram-cold-load-timeouts.md` (registrada en `wiki/index.md`) documentando el timeout inicial `>25–30 s` vs `91–398 ms` en caliente (`qwen3:8b-8k`, `6.18 GB` VRAM en RTX 4060 `8 GB`), comandos de diagnóstico (`/api/ps`, `nvidia-smi`) y mitigaciones (`warmup`, `OLLAMA_TIMEOUT.read`, `OLLAMA_KEEP_ALIVE`).
    - **Commit previo verificado:** `17e1c66` (`main`, `9/9 BDD/E2E PASS`, `0` secretos, `0` archivos `Zone.Identifier`).
+
+- [2026-12-20] Revisión, marcado histórico e ingesta modular de `wiki/raw/` + limpieza `/tmp/xeon-bdd-serve`:
+   - **Documentos raw marcados como `status: historical` (sin borrado):** `wiki/raw/runbook-operacion-remota-p0-p2-nextjs-ia.md` y `wiki/raw/dsh-litellm-ollama-lessons-learned.md`, enlazados en `wiki/index.md`.
+   - **Wiki modular creada:**
+     - `wiki/concepts/dsh-litellm-troubleshooting-and-quirks.md` — matriz de errores/soluciones de DSH `0.3.0-rc.4`, LiteLLM Windows, Groq, Cohere, NIM, Codebase Memory y Docker/WSL2, endpoints de media y exclusiones explícitas frente a `AGENTS.md` (`MAX_NON_OFFLINE_PROMPT_BYTES=8192` no adoptado; `clean_ntfs_zones.py` prevalece sobre `find -delete`).
+     - `wiki/guides/remote-operations-p0-p2-checklist.md` — planos Zero Trust, arranque rápido tras reinicio (`--profile web-0.3-test` sin `web` vs `dsh web` default), contratos verificados (`POST/DELETE /api/agents/jobs` con `{"job": ...}`, 6 alias `litellm:*`, 5 servicios allowlisted), Fase P2 HP ProLiant y riesgos continuos.
+   - **Limpieza temporal en WSL:** eliminado `/tmp/xeon-bdd-serve`.
+
+- [2026-12-20] Ingesta de `common-operations.md`, auditoría multi-repo (`cadensa-web`/`freelancemexico`/`dqro.mx`) y benchmark `dsh-orchestrator`:
+   - **Documento raw marcado `status: historical`:** `wiki/raw/common-operations.md` (sin borrado).
+   - **Wiki modular creada:** `wiki/guides/common-operations-prompts-and-executors.md` (registrada en `wiki/index.md`).
+   - **Compatibilidad CBM / `dsh`:** los 5 repos (`cadensa-web`, `freelancemexico`, `dqro.mx`, `xeon-nexus-sentinel`, `agent-orchestration-bench`) están indexados en `codebase-memory`. Hallazgos clave: `DSH_ALLOWED_REPOS` por defecto solo permite `xeon-nexus-sentinel,agent-orchestration-bench`; `~/.dsh/cordis.patch.yml` fija globalmente `workspaceRoot: /home/merolhack/fl/dqro.mx`; `freelancemexico` tiene `AGENTS.md` de `35.4 KB` y `7` archivos `dirty` (riesgo watcher loop y desborde 8K).
+   - **Benchmark vivo `dsh-orchestrator` vía LiteLLM (`:4000`):** `nemotron-super-vl-nvidia` (`6.41 s`, `valid_json=True`) y `qwen3-agent-no-think` (`12.65 s` frío, `valid_json=True`) superaron a `cohere-command-a-plus` (`valid_json=False`, `1,852` chars) y `kimi-k3-pro-nvidia` (`ReadTimeout` `30 s`). `nemotron-lightning-nvidia` agotó `max_tokens=1024` en `reasoning_content` (`chars=0`), confirmando la necesidad de `maxTokens >= 4096` (`16384` en `web-0.3-test`).
+   - **Logs revisados:** `dsh` (`20261218-081231.jsonl`, `t1` `ok` `220.5 s`), LiteLLM (`logs/llm_calls.jsonl` con `HTTP 429` reales en ráfagas rápidas a NIM) y Ollama (`/api/ps` frío, `0.40.25`).
+   - **Cambio aplicado en `~/.dsh/profiles/web-0.3-test/cordis.patch.yml`:** `planner.model` cambiado de `cohere-command-a-plus` a `nemotron-super-vl-nvidia` (respaldo en `cordis.patch.yml.bak-20261220`).
+
+- [2026-12-20] Expansión de `DSH_ALLOWED_REPOS` a los 16 repos Git de `/home/merolhack/fl` y análisis de performance:
+   - **`.env` actualizado (ignorado por Git):** añadidos los 16 repositorios Git de `/home/merolhack/fl` (`acurast` .. `xeon-nexus-sentinel`); excluidos 5 directorios sin `.git` (`aider-cli`, `frutadeshidratada`, `github`, `open-fiscal-mx`, `pan.senado.gob.mx`). Validado con `CHECK_ONLY=1 bash scripts/start-ollama-agent.sh` (`Runtime deps: OK`).
+   - **Análisis de performance (`dsh_runner.py`):** impacto prácticamente nulo (`frozenset` cargado una vez al inicio, validación O(1), ~300 B extra en JSON, límite fijo de 1 worker secuencial). Documentado el riesgo de seguridad (mayor radio de impacto mitigado por Bearer + Tailscale `tailnet only` + sin `git push`) y la recomendación de ajustar `sandbox-policy.workspaceRoot` global en `~/.dsh/cordis.patch.yml` a `/home/merolhack/fl`.
+   - **Wiki actualizada:** `wiki/guides/common-operations-prompts-and-executors.md`.
+
+- [2026-12-20] Desacoplo de `DSH_ALLOWED_REPOS` fuera de `.env` (fix `dsh-app-boot`), `sandbox-policy` global y arranque en vivo:
+   - **`sandbox-policy` global actualizado:** `/home/merolhack/.dsh/cordis.patch.yml` → `workspaceRoot: /home/merolhack/fl` (respaldo `.bak-20261220`).
+   - **Hallazgo y fix `dsh-app-boot`:** `dsh 0.3.0-rc.4` rechaza cualquier variable `DSH_*` dentro del `.env` del CWD. Movido `DSH_ALLOWED_REPOS` (16 repos Git) a `~/.config/xeon-nexus/ollama-agent.env` (`chmod 600`) y actualizado `scripts/start-ollama-agent.sh` (`load_env_file` opcional). Verificado `CHECK_ONLY=1` (`16` repos, `Runtime deps: OK`) y `dsh --profile web-0.3-test --dump-config` desde `xeon-nexus-sentinel` (`exit=0`).
+   - **Documentado en:** `wiki/concepts/dsh-litellm-troubleshooting-and-quirks.md`.
+   - **Daemons verificados en vivo:** `ollama-agent` (`:8765`, `16` repos, `5` servicios con `dsh-web: running`) y `dsh --profile web-0.3-test` (`:3080` → Tailscale `:8443`, `HTTP 401` pairing).
+
+- [2026-12-20] Regla operativa en `AGENTS.md` (no pedir confirmación visual de NotebookLM):
+   - Actualizada la Regla 5 y el paso 9 de `AGENTS.md`: tras sincronizar con Gemini Notebook, reportar resumen técnico (archivos, caracteres, SHA-256) y **proponer próximos pasos y pruebas BDD** en lugar de pedir verificación visual del cuaderno.
+
+- [2026-12-20] Pruebas en vivo `BDD-1`..`BDD-4` y fix real en `ollama-agent/app/dsh_runner.py`:
+   - **Bug detectado en `BDD-1`:** `dsh_runner.py` invocaba `orchestrate-feature.py` con `--max-tasks` (flag inexistente → `returncode: 2` en `0.04 s`) y sin `--auto-approve-plan` (riesgo de `EOFError` en `input()`). Corregido creando un `--config` YAML temporal (`max_tasks: <n>`, limpiado en `finally`) y añadiendo `--auto-approve-plan`.
+   - **Test de regresión y validación:** `ollama-agent` unittest → **`35/35 OK`** (`0.773 s`). Re-ejecución `BDD-1` en vivo sobre `cadensa-web` → **`PASS`** (`POST 202` → `running` → `DELETE 200 cancelling` → `cancelled`, `rc=-15`, repo limpio).
+   - **`BDD-2` / `BDD-3` / `BDD-4`:** Planner `nemotron-super-vl-nvidia` (`PASS`, JSON válido), Executor `nemotron-lightning-nvidia` no-streaming (`ReadTimeout >40 s`, usar streaming en `dsh`), Tailscale Serve HTTPS (`BDD-3A/3B/3C PASS`), higiene 16 repos (`9` limpios / `7` sucios).
+
+- [2026-12-20] Job E2E `dsh` sobre `acurast` → catch `PATH` `nvm` en `start-ollama-agent.sh` y cierre pre-HP ProLiant:
+   - **Hallazgo real en `orchestrator-reports/logs/20261220-120833-t1.log`:** `timeout: failed to run command 'dsh': No such file or directory` (`rc=4`, `8.21 s`) porque `wsl.exe` no carga `nvm` en `PATH`.
+   - **Fix en `scripts/start-ollama-agent.sh`:** si `dsh` no está en `PATH`, añade automáticamente `$HOME/.nvm/versions/node/v24.*/bin` (o `*`). `acurast` permaneció limpio (`head=da6bf39`, `dirty=0`).
+   - **Gemini Notebook sincronizado:** `68` archivos, `553,053` caracteres, SHA-256 `57979050421e...`.
+
+- [2026-12-20] Validación remota, ajuste de energía CA y pausa WU en laptop Windows 11 + E2E BDD en producción (`12/12 PASS`):
+   - **Antes (`validar-remoto.ps1`):** sin reinicio pendiente WU/CBS; `PauseUpdatesExpiryTime` vacío; plan `Gaming` con `STANDBYIDLE=0x00000000`, `VIDEOIDLE=0x00000384` (900 s), `LIDACTION` oculto en `/query`.
+   - **Después (`aplicar-energia.ps1` + pausa manual WU completada):** `STANDBYIDLE=0x00000000`, `HIBERNATEIDLE=0x00000000`, `VIDEOIDLE=0x00000000`, `LIDACTION=0x00000000` (CA; DC `0x00000001` = suspender); **`PauseUpdatesExpiryTime: 2027-01-06T03:43:36Z`** (`ActiveHoursStart: 8`, `ActiveHoursEnd: 17`); `Tailscale` `Running`/`Automatic`.
+   - **E2E BDD en producción (`2026-12-20 21:49`, `12/12 PASS`, `17 s`):** Plano 3 (`LiteLLM :4000` `200`, `Ollama :11434` `200` `0.40.25`), Plano 1 (Render `/api/health` `200` `0.3 s` `supabase=True`, JWT `401` en `/api/ai/summary` y `/api/agents/runs`), Plano 2 (Tailscale Serve `401` sin auth, `/api/models` `6` `litellm:*`, `/api/services` `5` con `dsh-web: running`, `/api/cbm/projects` `22`, allowlist `403`, `/api/agents/jobs` `16` repos, job `dsh` real `202` → `cancelled` `rc=-15`, `/api/chat` `propose_diff` SSE `stack=python`).
+   - **Pendientes reales (NO realizados aún):** (1) prueba final desde `moto-g17-power` por datos móviles 4G/5G con tapa cerrada 2–3 min; (2) limpiar los 7 repos sucios (`servicio-pineda.com`, `freelancemexico`, `mach-playbook`, etc.) antes de abrirlos en `dsh web`; (3) Fase P2 en HP ProLiant (`AlmaLinux 9`) cuando se encienda el servidor físico.
+   - **Documentación modular creada/actualizada:** `wiki/guides/remote-operations-windows11-laptop.md`, `wiki/guides/README.md` y `wiki/index.md`.
 
