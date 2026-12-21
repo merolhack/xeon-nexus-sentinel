@@ -78,6 +78,7 @@ Bienvenido a la memoria central de **Xeon-Nexus-Sentinel**. Este índice es la r
 * [tailscale-proliant-enrollment.md](guides/tailscale-proliant-enrollment.md) — Guía reproducible y rollback para enrolar el HP ProLiant ML150 G6 en Tailscale.
 * [remote-operations-p0-p2-checklist.md](guides/remote-operations-p0-p2-checklist.md) — Checklist vigente (P0–P2): planos Zero Trust, arranque de `ollama-agent` y `dsh web`, contratos verificados, Fase P2 HP ProLiant y mitigación de riesgos.
 * [common-operations-prompts-and-executors.md](guides/common-operations-prompts-and-executors.md) — Matriz multi-stack (WordPress/Node.js/Python) de prompts por ejecutor, compatibilidad de repos en `/home/merolhack/fl/` y benchmark `Planner`/`Executor` en `dsh-orchestrator`.
+* [remote-operations-windows11-laptop.md](guides/remote-operations-windows11-laptop.md) — Operación remota en laptop Windows 11: energía CA (`0x00000000`), pausa de Windows Update, scripts PowerShell, prueba móvil 4G/5G y riesgos (luz/internet/calor).
 * [wiki/synthesis/README.md](synthesis/README.md) — Índice de síntesis transversales del ecosistema.
 * [weekly-telemetry-audit-2026-w49.md](synthesis/weekly-telemetry-audit-2026-w49.md) — Auditoría semanal de telemetría JSONL (2026 W49): consumo por proveedor, latencias y tasa de fallback.
 * [telemetry-evolution-and-external-consumers.md](synthesis/telemetry-evolution-and-external-consumers.md) — Indicadores antes/después (colectores, relay, Supabase, dashboard) y contrato de lectura para DeepSeek harness (`dsh`) y otros servicios externos.
