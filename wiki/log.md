@@ -588,3 +588,12 @@ Registro cronológico acumulativo (append-only) de decisiones de diseño, tareas
    - **E2E BDD en producción (`2026-12-20 21:49`, `12/12 PASS`, `17 s`):** Plano 3 (`LiteLLM :4000` `200`, `Ollama :11434` `200` `0.40.25`), Plano 1 (Render `/api/health` `200` `0.3 s` `supabase=True`, JWT `401` en `/api/ai/summary` y `/api/agents/runs`), Plano 2 (Tailscale Serve `401` sin auth, `/api/models` `6` `litellm:*`, `/api/services` `5` con `dsh-web: running`, `/api/cbm/projects` `22`, allowlist `403`, `/api/agents/jobs` `16` repos, job `dsh` real `202` → `cancelled` `rc=-15`, `/api/chat` `propose_diff` SSE `stack=python`).
    - **Pendientes reales (NO realizados aún):** (1) prueba final desde `moto-g17-power` por datos móviles 4G/5G con tapa cerrada 2–3 min; (2) limpiar los 7 repos sucios (`servicio-pineda.com`, `freelancemexico`, `mach-playbook`, etc.) antes de abrirlos en `dsh web`; (3) Fase P2 en HP ProLiant (`AlmaLinux 9`) cuando se encienda el servidor físico.
    - **Documentación modular creada/actualizada:** `wiki/guides/remote-operations-windows11-laptop.md`, `wiki/guides/README.md` y `wiki/index.md`.
+
+- [2026-12-20] Prueba móvil 4G/5G con tapa cerrada (`PASS`) y limpieza `16/16` repos Git:
+   - **Prueba remota móvil (`moto-g17-power`, 4G/5G sin Wi-Fi, tapa cerrada 2–3 min):** **`PASS`** (`2026-12-20 22:06:13 -06:00`, laptop respondió sin suspenderse vía Antigravity Remote Control).
+   - **Limpieza `16/16 repos CLEAN (dirty_total=0)` en `/home/merolhack/fl`:**
+     - `servicio-pineda.com`: eliminados `29` artefactos `:Zone.Identifier` NTFS + commit `chore: remove tracked NTFS Zone.Identifier artifacts`.
+     - `pressvitals-pay-with-codi`: restaurado `+x` en `3` scripts `.sh` + eliminados `2` artefactos `:OECustomProperty`.
+     - `xeon-nexus-sentinel`: restaurados `2` raw CRLF-only + commit `chore(wiki): update master-wiki-bundle.md`.
+     - `freelancemexico`, `mach-playbook`, `pressvitals-site-auditor`, `agent-orchestration-bench`: preservados al 100% con `git stash push -u -m "wip: pre-dsh-clean 2026-12-20"`.
+   - **Único pendiente mayor:** Fase P2 en **HP ProLiant (`AlmaLinux 9`)** cuando se encienda el servidor físico.
