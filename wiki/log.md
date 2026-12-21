@@ -597,3 +597,9 @@ Registro cronológico acumulativo (append-only) de decisiones de diseño, tareas
      - `xeon-nexus-sentinel`: restaurados `2` raw CRLF-only + commit `chore(wiki): update master-wiki-bundle.md`.
      - `freelancemexico`, `mach-playbook`, `pressvitals-site-auditor`, `agent-orchestration-bench`: preservados al 100% con `git stash push -u -m "wip: pre-dsh-clean 2026-12-20"`.
    - **Único pendiente mayor:** Fase P2 en **HP ProLiant (`AlmaLinux 9`)** cuando se encienda el servidor físico.
+
+- [2026-12-21] Integración de Honeygain en `passive-income` y `telemetry-watcher`:
+   - Credenciales (`HONEYGAIN_EMAIL`, `HONEYGAIN_PASSWORD`) agregadas únicamente a `passive-income/.env` (ignorado por Git); plantilla con placeholders añadida en `.env.example`.
+   - Servicio `honeygain` (`honeygain/honeygain:latest`, `mem_limit: 128m`, `-device ${DEVICE_NAME}`, rotación `json-file`) añadido en `passive-income/docker-compose.yml` y desplegado en estado `Up` (`Honeygain service is connected and running`).
+   - `passive-income/watcher.py`: `TARGET_CONTAINERS` por defecto actualizado a `packetstream,earnapp,honeygain`; `telemetry-watcher` reiniciado reportando `HTTP 200` al Cloud Relay.
+   - Verificado en `dashboard.honeygain.com`: `My active devices: 1`, balance `3,013.41` créditos (`$3.01/20`, bono de lealtad `5%`).

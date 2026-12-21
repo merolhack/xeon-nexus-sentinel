@@ -12,7 +12,7 @@ from http.client import HTTPConnection
 API_URL = os.environ["METRICS_API_URL"]
 API_TOKEN = os.environ["METRICS_API_TOKEN"]
 DEVICE_NAME = os.environ.get("DEVICE_NAME", "win11-laptop")
-TARGETS = [t.strip() for t in os.environ.get("TARGET_CONTAINERS", "packetstream,earnapp").split(",") if t.strip()]
+TARGETS = [t.strip() for t in os.environ.get("TARGET_CONTAINERS", "packetstream,earnapp,honeygain").split(",") if t.strip()]
 INTERVAL = int(os.environ.get("INTERVAL_SEC", "120"))
 CHECK_INTERVAL = max(5, min(int(os.environ.get("CHECK_INTERVAL_SEC", "30")), INTERVAL))
 STATE_FILE = os.environ.get("STATE_FILE", "/data/state.json")

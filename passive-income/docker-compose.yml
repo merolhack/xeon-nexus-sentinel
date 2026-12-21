@@ -27,6 +27,18 @@ services:
         max-size: "10m"
         max-file: "2"
 
+  honeygain:
+    image: honeygain/honeygain:latest
+    container_name: honeygain
+    restart: unless-stopped
+    command: -tou-accept -email ${HONEYGAIN_EMAIL} -pass ${HONEYGAIN_PASSWORD} -device ${DEVICE_NAME}
+    mem_limit: 128m
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "10m"
+        max-file: "2"
+
   telemetry-watcher:
     image: python:3.12-alpine
     container_name: telemetry-watcher
