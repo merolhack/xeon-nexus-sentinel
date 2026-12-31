@@ -107,3 +107,7 @@ Bienvenido a la memoria central de **Xeon-Nexus-Sentinel**. Este índice es la r
 - [Arquitectura Híbrida: Laptop RTX 4060 + Servidor HP 24/7](concepts/hybrid-ai-and-crypto-synergy.md)
 - [Topología de Red Autónoma: Repetidor AC1200 y Multi-ISP](systems/dual-wan-and-repeater-network-topology.md)
 - [Stack de Agente Autónomo Local: Vixl, LiteLLM y Ollama](systems/local-autonomous-agent-stack-vixl-litellm.md)
+
+## Income Automation & Passive-Income Validation
+- [passive-income-validation-prompt.md](passive-income-validation-prompt.md) — Validation prompt (`2026-12-31`)
+- [passive-income-validation-response.md](passive-income-validation-response.md) — Grounded Gemini Notebook validation response (`2026-12-31`)
