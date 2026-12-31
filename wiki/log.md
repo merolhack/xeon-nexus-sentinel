@@ -603,3 +603,25 @@ Registro cronológico acumulativo (append-only) de decisiones de diseño, tareas
    - Servicio `honeygain` (`honeygain/honeygain:latest`, `mem_limit: 128m`, `-device ${DEVICE_NAME}`, rotación `json-file`) añadido en `passive-income/docker-compose.yml` y desplegado en estado `Up` (`Honeygain service is connected and running`).
    - `passive-income/watcher.py`: `TARGET_CONTAINERS` por defecto actualizado a `packetstream,earnapp,honeygain`; `telemetry-watcher` reiniciado reportando `HTTP 200` al Cloud Relay.
    - Verificado en `dashboard.honeygain.com`: `My active devices: 1`, balance `3,013.41` créditos (`$3.01/20`, bono de lealtad `5%`).
+   - Verificado en `telemetry-watcher` (`HTTP 200`): `honeygain` reportando tráfico real (`116,130,818` B RX / `99,124,482` B TX).
+
+- [2026-12-21] Diagnóstico Fase P2 HP ProLiant (`AlmaLinux 9`) en pausa + `notebooklm-mcp` reactivado:
+   - Peers Tailscale confirmados: `freelance-work` (`100.75.93.45`, Windows) y `moto-g17-power` (`100.96.140.44`, Android). El HP ProLiant aún no está enrolado.
+   - Diagnóstico físico/red: `2` beeps cortos al POST (Smart Array P410 / CMOS CR2032 descargada esperando `F1`). Enlace `Ethernet` (`192.168.137.1`) pasó de `100 Mbps` a `1 Gbps` tras pulsar `F1`, sin tráfico DHCP/ARP de `44:1e:a1:6e:d2:e4` ni puertos `22`/`9090` abiertos; posteriormente quedó en `Disconnected`.
+   - Se reactivó `notebooklm-mcp` (`authenticated: true`, cuaderno `1bd607be-628c-4228-a1f5-5b4f5dd59093`). Último chat registrado: `2026-12-21 03:55 UTC`.
+   - **Fase P2 en pausa** a solicitud del usuario; pendiente para retomar: resolver POST (`F1` / bahías SAS), levantar SSH en `192.168.137.50:22`, confirmar `--ssh-user` no-root y ejecutar `setup-remote-admin-almalinux.sh --check-only` → `--apply --phone-ip 100.96.140.44 --ssh-user <CUENTA> --confirm-firewall-lockdown`.
+
+- [2026-12-27] Auditoría de solo lectura de ingresos pasivos en Windows 11 + WSL2 (sin commit/push):
+   - **Activos verificados:** `MystNodes` nativo (`v1.42.0`, `299h 44m`, **`33.591784 MYST`** acumulado, **`1.6992 MYST`** reclamable, `22.052986 MYST` en `201` sesiones; alerta CPU alta en UI Electron `mystnodes`: `630,980.6 s`), `honeygain` (`Up 6 d`, `11.0/9.67 GB`, `~2.07 GB` hoy), `earnapp` (`Up 8 d healthy`, `4.85/4.28 GB`, `~510 MB` hoy), `packetstream` (`Up 8 d`, `245/250 MB`, `~25.9 MB` hoy) y `telemetry-watcher` (`[OK 200]` continuo).
+   - **Saldos solo en web (sin inventar cifras):** Honeygain (`3,013.41` créditos al `2026-12-21` en `wiki/log.md`), EarnApp (`earnapp.com/dashboard`) y PacketStream (`packetstream.io/dashboard`).
+   - **Sin tarifa CFE/watts en registros:** neto eléctrico no estimable sin datos del recibo y medidor.
+   - **Wiki modular creada:** `wiki/synthesis/passive-income-audit-2026-12-27.md`.
+
+## 2026-12-31 — Iteration 1 & 2 Audit (Local Only)
+- **Iter 1:** Audited `cloud-relay/Dockerfile` (`python:3.12-slim` OK), preserved 4 pre-existing uncommitted files.
+- **Iter 2:** Added non-root `appuser` and `HEALTHCHECK` to `cloud-relay/Dockerfile`. No publish/push.
+
+## 2026-12-31 — Passive-Income Validation (Gemini Notebook, Local Only)
+- Prompt saved: `wiki/passive-income-validation-prompt.md`
+- Actual Notebook response saved: `wiki/passive-income-validation-response.md` (16183 chars, Notebook ID `xeon-nexus-sentinel`).
+- Private Notebook only; no purchases, publishing, pushing, or submissions.
