@@ -28,6 +28,7 @@ updated: 2026-12-31
 ## 2. Hardware & CPU Placement Analysis
 
 - [`proliant-cpu-analysis-and-project-fit.md`](proliant-cpu-analysis-and-project-fit.md) — Grounded comparison of `Intel Xeon E5504` (1x current), `Dual Xeon E5504`, `Dual Xeon X5670`, `Dual Xeon X5675` vs. `THUNDEROBOT ZERO` (`i9-13900HX + RTX 4060 8 GB`) and Cloud/Static hosts, incorporating CFE `$4.70 MXN/kWh` Excedente economics, SSE4.2 limits, RDIMM rules, and per-project workload fit.
+- [`continuation-2026-12-31-part2.md`](continuation-2026-12-31-part2.md) — Continuation re-verification & `check_sites_readiness.py` 512 KB fix (`freelancemexico` `90 → 100/100`, `merolhack.github.io` `90 → 95/100`).
 
 ## 3. Global Manual / Excluded Actions Still Pending
 

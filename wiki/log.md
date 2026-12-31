@@ -632,3 +632,8 @@ Registro cronológico acumulativo (append-only) de decisiones de diseño, tareas
 - Recorded final `dqro.mx` status: commits `ab29d40`, `5478f22`, `87097ce` pushed (`656258a..87097ce main -> main`) after fixing 10 full-file `email-debugger.log` OOM reads; `.githooks/pre-push` passed (`312/312` Node, `809` Playwright E2E passed, `21` skipped, `0` failed); IONOS deploy run `53005470275` passed `3/3` jobs; live HTTP `200`.
 - Grounded ProLiant CPU analysis covers `1x Xeon E5504`, `Dual Xeon E5504`, `Dual Xeon X5670`, `Dual Xeon X5675` vs. `THUNDEROBOT ZERO` (`i9-13900HX + RTX 4060 8 GB`) and CFE `$4.70 MXN/kWh` Excedente economics.
 - Preserved pre-existing dirty files untouched (`wiki/master-wiki-bundle.md`, `wiki/synthesis/ci-failure-diagnosis-2026-12-20.md`, `wiki/synthesis/passive-income-audit-2026-12-27.md`).
+
+## 2026-12-31 (Part 2) — Continuation Re-Verification & `check_sites_readiness.py` Fix
+- Re-verified all 6 projects (`main...origin/main`, live HTTP `200`, all latest deploys `success`).
+- Fixed truncated 120 KB HTML read in `dqro.mx/scripts/check_sites_readiness.py` (`read_bytes=120000 → 512000`), resolving false negatives: `freelancemexico.com.mx` `90/100 (N/N/N)` → `100/100 (Y/Y/Y)` and `merolhack.github.io` `90/100 (N/N/Y)` → `95/100 (Y/N/Y)`.
+- Added modular continuation page `wiki/synthesis/run-2026-12-31/continuation-2026-12-31-part2.md` and linked it in `wiki/synthesis/run-2026-12-31/README.md`.
