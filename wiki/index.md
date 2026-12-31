@@ -111,3 +111,8 @@ Bienvenido a la memoria central de **Xeon-Nexus-Sentinel**. Este índice es la r
 ## Income Automation & Passive-Income Validation
 - [passive-income-validation-prompt.md](passive-income-validation-prompt.md) — Validation prompt (`2026-12-31`)
 - [passive-income-validation-response.md](passive-income-validation-response.md) — Grounded Gemini Notebook validation response (`2026-12-31`)
+
+## 6-Project Synchronized Run Backup & ProLiant CPU Fit (2026-12-31)
+- [run-2026-12-31/README.md](synthesis/run-2026-12-31/README.md) — Common index of the 2026-12-31 run across all 6 projects (`dqro`, `freelancemexico`, `cadensa`, `mach`, `sat-fiscal`, `xeon`)
+- [run-2026-12-31/proliant-cpu-analysis-and-project-fit.md](synthesis/run-2026-12-31/proliant-cpu-analysis-and-project-fit.md) — HP ProLiant CPU models (`E5504`, `Dual E5504`, `Dual X5670`, `Dual X5675`) vs `THUNDEROBOT ZERO` (`i9-13900HX + RTX 4060`) workload placement & CFE economics
+- Per-project modules: [dqro-mx.md](synthesis/run-2026-12-31/dqro-mx.md) | [freelancemexico.md](synthesis/run-2026-12-31/freelancemexico.md) | [cadensa-web.md](synthesis/run-2026-12-31/cadensa-web.md) | [mach-playbook.md](synthesis/run-2026-12-31/mach-playbook.md) | [sat-fiscal-toolkit.md](synthesis/run-2026-12-31/sat-fiscal-toolkit.md) | [xeon-nexus-sentinel.md](synthesis/run-2026-12-31/xeon-nexus-sentinel.md)

@@ -625,3 +625,10 @@ Registro cronológico acumulativo (append-only) de decisiones de diseño, tareas
 - Prompt saved: `wiki/passive-income-validation-prompt.md`
 - Actual Notebook response saved: `wiki/passive-income-validation-response.md` (16183 chars, Notebook ID `xeon-nexus-sentinel`).
 - Private Notebook only; no purchases, publishing, pushing, or submissions.
+
+## 2026-12-31 — 6-Project Synchronized Run Backup & HP ProLiant CPU Analysis
+- Created modular backup under `wiki/synthesis/run-2026-12-31/` (8 files): `README.md` (common index), `dqro-mx.md`, `freelancemexico.md`, `cadensa-web.md`, `mach-playbook.md`, `sat-fiscal-toolkit.md`, `xeon-nexus-sentinel.md`, and `proliant-cpu-analysis-and-project-fit.md`.
+- Cross-linked from `wiki/index.md` and `wiki/synthesis/README.md`.
+- Recorded final `dqro.mx` status: commits `ab29d40`, `5478f22`, `87097ce` pushed (`656258a..87097ce main -> main`) after fixing 10 full-file `email-debugger.log` OOM reads; `.githooks/pre-push` passed (`312/312` Node, `809` Playwright E2E passed, `21` skipped, `0` failed); IONOS deploy run `53005470275` passed `3/3` jobs; live HTTP `200`.
+- Grounded ProLiant CPU analysis covers `1x Xeon E5504`, `Dual Xeon E5504`, `Dual Xeon X5670`, `Dual Xeon X5675` vs. `THUNDEROBOT ZERO` (`i9-13900HX + RTX 4060 8 GB`) and CFE `$4.70 MXN/kWh` Excedente economics.
+- Preserved pre-existing dirty files untouched (`wiki/master-wiki-bundle.md`, `wiki/synthesis/ci-failure-diagnosis-2026-12-20.md`, `wiki/synthesis/passive-income-audit-2026-12-27.md`).
